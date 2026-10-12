@@ -1,0 +1,1900 @@
+/* Extracted from index.html — DO NOT CHANGE VISUALS */
+
+:root {
+    --primary: #0d6efd;
+    --bg: #f0f2f5;
+    --card: #fff;
+    --muted: #6c757d;
+    --ok: #28a745;
+    --warn: #ffc107;
+    --bad: #dc3545;
+    --als: #2f6fff;
+    --auto: #e63946;
+    --ils: #6c757d;
+    --cmr: #8e44ad;
+    --psaut: #f59e0b;
+}
+
+* {
+    box-sizing: border-box
+}
+
+html, body {
+    height: 100%
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column
+}
+
+/* niente bordo di focus su poligoni/marker Leaflet */
+.leaflet-container .leaflet-interactive:focus,
+.leaflet-container .leaflet-interactive:focus-visible,
+.leaflet-container .leaflet-marker-icon:focus,
+.leaflet-container .leaflet-marker-icon:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+header {
+    background: linear-gradient(135deg, #0d6efd 0%, #2f6fff 60%, #6aa2ff 100%);
+    color: #fff;
+    padding: 18px 24px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    box-shadow: 0 6px 18px rgba(13, 110, 253, .25)
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: .3px
+}
+
+header .kpi {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+    flex-wrap: wrap
+}
+
+.pill {
+    background: rgba(255, 255, 255, .18);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px
+}
+
+
+.container {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    flex: 1 1 auto;
+    min-height: 0
+}
+
+.panel {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0
+}
+
+.left {
+    width: 380px;
+    min-width: 300px;
+    max-width: 520px
+}
+
+.left h2 {
+    margin: 6px 0 8px 0;
+    font-size: 16px
+}
+
+.toolbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px
+}
+
+.toolbar label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f7f7f9;
+    border: 1px solid #eee;
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 12px
+}
+
+.list {
+    overflow: auto;
+    border-top: 1px solid #eee;
+    min-height: 100px
+}
+
+.item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 4px;
+    border-bottom: 1px solid #f1f1f1
+}
+
+
+.crit-label .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+
+.crit-label .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: -1px;
+}
+
+.item .icon {
+    width: 28px;
+    text-align: center
+}
+
+.item .title {
+    font-weight: 600
+}
+
+.item .sub {
+    font-size: 12px;
+    color: var(--muted)
+}
+
+.map-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+}
+
+.map-area {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 360px
+}
+
+#map {
+    height: 100%;
+    border-radius: 10px
+}
+
+.legend {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.4
+}
+
+.legend .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0
+}
+
+.swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%
+}
+
+.footer b {
+    color: #333
+}
+
+.runbox {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px
+}
+
+.row {
+    display: flex;
+    gap: 8px
+}
+
+.row > * {
+    flex: 1
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--muted)
+}
+
+.muted {
+    color: var(--muted)
+}
+
+
+/* Nuovi controlli */
+.group {
+    background: #f7f7f9;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 10px
+}
+
+.group h3 {
+    margin: 0 0 8px 0;
+    font-size: 13px
+}
+
+.control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0
+}
+
+.control label {
+    min-width: 70px;
+    font-size: 12px;
+    color: #333
+}
+
+.control output {
+    min-width: 42px;
+    text-align: right;
+    font-variant-numeric: tabular-nums
+}
+
+input[type=range] {
+    width: 100%
+}
+
+input[type=number], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fafafa;
+    font-size: 12px
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #0d6efd;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    cursor: pointer
+}
+
+.btn.secondary {
+    background: #6c757d
+}
+
+.btn.ghost {
+    background: #eef2ff;
+    color: #0d6efd
+}
+
+pre.log {
+    background: #0b1020;
+    color: #d1e7ff;
+    border-radius: 10px;
+    padding: 10px;
+    overflow: auto;
+    font-size: 12px;
+    line-height: 1.45
+}
+
+/* Nasconde i vecchi input testuali sostituiti dai controlli nuovi */
+.hidden-prop {
+    display: none
+}
+
+/* --- extra look & feel --- */
+header .kpi .pill {
+    background: rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, .25);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12)
+}
+
+#map {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e6e9ef
+}
+
+.units-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+}
+
+.units-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px
+}
+
+.units-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.units-actions input {
+    padding: 8px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fafafa;
+    font-size: 12px;
+    min-width: 260px
+}
+
+.toolbar label {
+    background: #f4f6ff;
+    border-color: #e6e9ff
+}
+
+.toolbar input[type=checkbox] {
+    accent-color: #0d6efd
+}
+
+.list {
+    border-top: none
+}
+
+.item {
+    background: #fff;
+    border: 1px solid #eef0f4;
+    border-radius: 12px;
+    margin: 6px 0;
+    padding: 10px 8px;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .06)
+}
+
+.item:hover {
+    box-shadow: 0 4px 14px rgba(16, 24, 40, .10);
+    transform: translateY(-1px);
+    transition: all .15s ease
+}
+
+.group {
+    background: #fbfbfe;
+    border-color: #eef0f4
+}
+
+input[type=range] {
+    height: 6px;
+    border-radius: 999px
+}
+
+input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #0d6efd;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .25)
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #dbe7ff, #eef2ff)
+}
+
+.btn {
+    box-shadow: 0 2px 6px rgba(13, 110, 253, .25)
+}
+
+.btn:hover {
+    filter: brightness(1.05)
+}
+
+.legend {
+    border: 1px solid #e6e9ef
+}
+
+/* Tooltip "?" */
+.help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #0d6efd;
+    font-weight: 700;
+    font-size: 11px;
+    cursor: help
+}
+
+.help:focus {
+    outline: 2px solid #bfd3ff;
+    outline-offset: 2px
+}
+
+.help .tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 50;
+    max-width: 280px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #0b1020;
+    color: #d1e7ff;
+    border: 1px solid #1b2a4a;
+    box-shadow: 0 8px 20px rgba(2, 6, 23, .35);
+    font-size: 12px;
+    line-height: 1.35;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .15s ease, transform .15s ease
+}
+
+.help:hover .tip, .help:focus .tip {
+    opacity: 1;
+    transform: translateY(0)
+}
+
+/* Avanzate nascoste di default */
+.advanced {
+    display: none
+}
+
+.runbox.show-adv .advanced {
+    display: flex
+}
+
+/* Output accanto agli slider */
+.control output {
+    min-width: 3.5ch;
+    display: inline-block;
+    text-align: right;
+    margin-left: 8px;
+    font-variant-numeric: tabular-nums
+}
+
+/* --- Tooltip "?" e Avanzate --- */
+.help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #0d6efd;
+    font-weight: 700;
+    font-size: 11px;
+    cursor: help;
+}
+
+.help:focus {
+    outline: 2px solid #bfd3ff;
+    outline-offset: 2px;
+}
+
+.help .tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 50;
+    max-width: 260px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #0b1020;
+    color: #d1e7ff;
+    border: 1px solid #1b2a4a;
+    box-shadow: 0 8px 20px rgba(2, 6, 23, .35);
+    font-size: 12px;
+    line-height: 1.3;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .15s ease, transform .15s ease;
+}
+
+.help:hover .tip, .help:focus .tip {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.advanced {
+    display: none;
+}
+
+/* righe avanzate nascoste di default */
+.runbox.show-adv .advanced {
+    display: flex;
+}
+
+/* mostrale quando attivo il toggle */
+/* Tabella costi */
+.costs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px
+}
+
+.costs-table th, .costs-table td {
+    padding: 6px 8px;
+    border-top: 1px solid #eee;
+    text-align: right
+}
+
+.costs-table th:first-child, .costs-table td:first-child {
+    text-align: left
+}
+
+.costs-table tfoot td {
+    font-weight: 700;
+    border-top: 2px solid #ddd
+}
+
+.costs-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #0d6efd;
+    font-weight: 600;
+    font-size: 11px;
+    margin-left: 6px
+}
+
+/* --- Riepilogo costi: look pro --- */
+#costsBox {
+    background: #fff;
+    border: 1px solid #eef0f4;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, .06);
+    padding: 12px
+}
+
+.costs-kpis {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 6px 0 10px
+}
+
+.kchip {
+    background: #f4f6ff;
+    border: 1px solid #e3e8ff;
+    color: #0d46bd;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px
+}
+
+.kchip b {
+    margin-left: 6px;
+    color: #0d6efd
+}
+
+.costs-table-wrap {
+    overflow: auto;
+    border: 1px solid #e9edff;
+    border-radius: 12px;
+    background: #fff
+}
+
+.costs-table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+.costs-table thead th {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(0deg, #fafbff, #fff);
+    border-bottom: 1px solid #e8ecf8;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 10px;
+    text-align: right;
+    white-space: nowrap
+}
+
+.costs-table thead th:first-child {
+    text-align: left
+}
+
+.costs-table tbody td {
+    padding: 10px;
+    border-top: 1px solid #f1f3fa;
+    font-size: 12px;
+    text-align: right;
+    vertical-align: middle
+}
+
+.costs-table tbody td:first-child {
+    text-align: left
+}
+
+.costs-table tbody tr:nth-child(even) {
+    background: #fafbff
+}
+
+.costs-table tbody tr:hover {
+    background: #f1f4ff
+}
+
+.costs-table tfoot td {
+    padding: 12px 10px;
+    border-top: 2px solid #dfe6ff;
+    font-weight: 700;
+    text-align: right
+}
+
+.num {
+    font-variant-numeric: tabular-nums
+}
+
+.costs-bar {
+    height: 8px;
+    background: #eef2ff;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px
+}
+
+.costs-bar > span {
+    display: block;
+    height: 100%;
+    width: var(--w, 0%);
+    background: #0d6efd
+}
+
+@media (max-width: 900px) {
+    .costs-table thead th, .costs-table tbody td {
+        padding: 8px 6px;
+        font-size: 11px
+    }
+}
+
+/* Doctor-codes: usa tutto lo spazio e non deborda */
+#docCodesRow {
+    display: grid; /* niente flex, niente overflow */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#docCodesRow > label.switch {
+    min-width: 0
+}
+
+/* evita larghezze minime strane */
+#docCodesRow .switch span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Su schermi stretti il gruppo va a 2 colonne */
+@media (max-width: 560px) {
+    #docCodesRow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Il tooltip “?” non esce dal pannello */
+.group .help .tip {
+    right: 0;
+    left: auto;
+}
+
+/* Griglia che usa tutto lo spazio disponibile */
+#docCodesRow {
+    display: grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 560px) {
+    #docCodesRow {
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Toggle icona */
+.iconcheck {
+    display: block;
+    position: relative;
+}
+
+.iconcheck input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* “Chip” con pallino colorato */
+.chip {
+    --c: #0d6efd; /* colore del codice (inline via style) */
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 1px solid #e6e9ef;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+.chip::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--c);
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .06);
+}
+
+/* Stato attivo (checked) */
+.iconcheck input:checked + .chip {
+    border-color: var(--c);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent);
+    transform: translateY(-1px);
+}
+
+/* Hover/focus */
+.iconcheck:hover .chip {
+    box-shadow: 0 3px 10px rgba(16, 24, 40, .12);
+}
+
+.iconcheck:focus-within .chip {
+    outline: 2px solid color-mix(in srgb, var(--c) 45%, transparent);
+    outline-offset: 2px;
+}
+
+/* Variante “BIANCO”: pallino bianco con bordo visibile */
+.chip-white::before {
+    background: #fff;
+    box-shadow: 0 0 0 2px #cfd4dc inset;
+}
+
+/* Evita che i tooltip "?" escano dal pannello */
+.group .help .tip {
+    right: 0;
+    left: auto;
+}
+
+/* La sidebar riempie l'altezza e scorre */
+.left {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.runbox {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Barra azioni sempre visibile in basso */
+.run-actions {
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(251, 251, 254, 0), #fbfbfe 65%);
+    padding-top: 8px;
+    margin-top: auto;
+    border-top: 1px solid #eef0f4;
+}
+
+.run-actions .btn {
+    width: 100%;
+}
+
+/* Sidebar: niente scroll orizzontale, solo verticale */
+.left {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.runbox {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto; /* scroll solo verticale */
+    overflow-x: hidden; /* niente barra in basso */
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: auto; /* evita micro-shift */
+}
+
+/* Budget: non “stirare” il bottone in fondo */
+#mode-budget .run-actions {
+    position: sticky; /* resta appiccicato se si scorre */
+    bottom: 0;
+    margin-top: 8px; /* ← invece di margin-top:auto */
+    border-top: 1px solid #eef0f4;
+    background: linear-gradient(180deg, rgba(251, 251, 254, 0), #fbfbfe 65%);
+}
+
+/* (già dal messaggio prima) niente riserva fissa della scrollbar */
+#mode-budget .runbox {
+    scrollbar-gutter: auto;
+}
+
+/* Evita che i figli “spingano” oltre il contenitore */
+.left .group,
+.left .row,
+.left .control,
+#docCodesRow,
+#docCodesRow .iconcheck {
+    min-width: 0;
+}
+
+.left input[type=number],
+.left select,
+.left input[type=range] {
+    max-width: 100%;
+}
+
+/* Barra azioni sempre in basso (già fatto) */
+.run-actions {
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(251, 251, 254, 0), #fbfbfe 65%);
+    padding-top: 8px;
+    margin-top: auto;
+    border-top: 1px solid #eef0f4;
+}
+
+.run-actions .btn {
+    width: 100%;
+}
+
+/* Pannello mappa scrollabile (solo verticale) */
+.map-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto; /* scroll interno al pannello */
+    overflow-x: hidden; /* niente barra orizzontale */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* Mappa con altezza responsiva, il resto scorre sotto */
+.map-area {
+    flex: 0 0 auto; /* non “spingere” oltre */
+    height: clamp(340px, 48vh, 560px); /* scegli tu i limiti */
+}
+
+/* Robuste contro overflow laterali */
+.units-panel,
+.units-head,
+.units-actions,
+.units-actions input,
+.units-panel .group,
+.units-panel .toolbar {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* (opzionale) tieni la mappa “appiccicata” in alto mentre scorri */
+.map-wrap.sticky-map .map-area {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* --- Unità attive a griglia --- */
+#unit-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    padding: 6px;
+    border-top: 0; /* niente riga superiore */
+    overflow: visible; /* nessuna barra orizzontale */
+}
+
+#unit-list .item {
+    margin: 0;
+    background: #fff;
+    border: 1px solid #eef0f4;
+    border-left: 4px solid transparent; /* accent color per tipo */
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .06);
+    display: grid;
+    grid-template-columns:36px 1fr; /* icona + contenuto */
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+}
+
+/* accento per tipo mezzo */
+#unit-list .item[data-type="AUTO_MED"] {
+    border-left-color: var(--auto);
+}
+
+#unit-list .item[data-type="AMB_ALS"] {
+    border-left-color: var(--als);
+}
+
+#unit-list .item[data-type="AMB_ILS"] {
+    border-left-color: var(--ils);
+}
+
+#unit-list .item[data-type="PSAUT"] {
+    border-left-color: var(--psaut);
+}
+
+#unit-list .item .icon {
+    width: 36px;
+    text-align: center;
+}
+
+#unit-list .item .title {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#unit-list .item .sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* hover gradevole */
+#unit-list .item:hover {
+    box-shadow: 0 4px 14px rgba(16, 24, 40, .10);
+    transform: translateY(-1px);
+    transition: .15s;
+}
+
+/* responsive: più fitto su desktop larghi, più compatto su schermi stretti */
+@media (min-width: 1400px) {
+    #unit-list {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    #unit-list {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+
+/* Budget: due colonne perfettamente allineate, con ? accanto al titolo */
+#budgetRow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: end; /* allinea i controlli sul fondo */
+}
+
+#budgetRow > label {
+    display: grid;
+    grid-template-columns: 1fr 18px; /* titolo + ? */
+    grid-template-rows: auto auto; /* riga titolo, riga input/select */
+    column-gap: 6px;
+    row-gap: 6px;
+    min-width: 0;
+}
+
+#budgetRow > label > b {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+}
+
+#budgetRow > label > .help {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+}
+
+#budgetRow input, #budgetRow select {
+    grid-column: 1 / -1;
+    grid-row: 2; /* il controllo occupa tutta la riga sotto */
+    width: 100%;
+}
+
+/* Stack verticale su schermi stretti */
+@media (max-width: 560px) {
+    #budgetRow {
+        grid-template-columns:1fr;
+    }
+}
+
+/* Bottoni download report */
+.dl-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto
+}
+
+.dl-buttons .btn {
+    padding: 6px 10px;
+    font-size: 12px
+}
+
+@media (max-width: 900px) {
+    .dl-buttons {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start
+    }
+}
+
+/* Editor su mappa: badge conteggi e stato attivo */
+.mp-badge {
+    background: #111827;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, .3);
+}
+
+. /* --- Pulsanti ordinati --- */
+.btn-row {
+    display: grid;
+    grid-template-columns:1fr 1fr;
+    gap: 8px;
+}
+
+.btn.block {
+    width: 100%;
+}
+
+.btn.small {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* Download: usa l'attributo [hidden] e non togglare display inline */
+#dlBox[hidden] {
+    display: none !important;
+}
+
+/* Barra download allineata a destra e compatta */
+.units-actions {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dl-buttons {
+    margin-left: auto;
+    gap: 8px;
+}
+
+.dl-buttons .btn {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* Bottoni disabilitati visibili e non cliccabili */
+.btn[disabled], .btn[aria-disabled="true"] {
+    opacity: .55;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(15%);
+}
+
+/* ====== Layout pulito per "Editor su mappa" ====== */
+#map-plan-editor {
+    --gap: 8px;
+}
+
+#map-plan-editor h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Riga Tipo / Quantità / Sorgente in griglia */
+#map-plan-editor > .row:first-of-type {
+    display: grid;
+    grid-template-columns: auto minmax(130px, 1fr) auto 90px auto minmax(150px, 1fr);
+    align-items: center;
+    gap: var(--gap);
+}
+
+/* Riga "Comune" */
+#map-plan-editor .commune-row {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--gap);
+}
+
+/* Campi compatti e coerenti */
+#map-plan-editor label {
+    font-size: 12px;
+    color: #374151;
+    min-width: 70px;
+}
+
+#map-plan-editor input[type="number"],
+#map-plan-editor input[list],
+#map-plan-editor select {
+    height: 34px;
+    padding: 6px 10px;
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* Pulsanti: due colonne, pieni */
+#map-plan-editor .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+}
+
+#map-plan-editor .btn.block {
+    width: 100%;
+}
+
+#map-plan-editor .btn.small {
+    padding: 6px 10px;
+}
+
+/* Tabella piano: look pulito */
+#map-plan-editor .plan-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#map-plan-editor .plan-table th,
+#map-plan-editor .plan-table td {
+    padding: 8px 6px;
+    border-top: 1px solid #eef0f4;
+    font-size: 12px;
+}
+
+#map-plan-editor .plan-table th {
+    text-align: left;
+    color: #374151;
+    background: #fafbff;
+}
+
+#map-plan-editor .plan-table td:nth-child(2),
+#map-plan-editor .plan-table td:nth-child(3),
+#map-plan-editor .plan-table td:nth-child(4) {
+    text-align: center;
+}
+
+/* Mobile: impila bene */
+@media (max-width: 560px) {
+    #map-plan-editor > .row:first-of-type {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #map-plan-editor .commune-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- FIX scrollbar nel pannello Algoritmo --- */
+aside.panel.left { /* la sidebar deve poter “stringere” verticalmente */
+    min-height: 0;
+}
+
+.mode-pane { /* fa da contenitore flessibile */
+    display: flex;
+    flex-direction: column;
+    min-height: 0; /* IMPORTANT: permette al figlio di overfloware */
+}
+
+.mode-pane[hidden] { /* quando nascosto, non occupa spazio */
+    display: none !important;
+}
+
+.runbox { /* l'area che deve scrollare */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+}
+
+/* Evidenziazione card collegata al marker */
+.item.is-active {
+    outline: 2px solid #0d6efd;
+    background: #eef5ff;
+    transition: outline-color .15s ease, background-color .15s ease;
+}
+
+.item.is-hover {
+    background: #f4f8ff;
+}
+
+@keyframes ping {
+    0% {
+        box-shadow: 0 0 0 0 rgba(13, 110, 253, .45);
+    }
+    100% {
+        box-shadow: 0 0 0 12px rgba(13, 110, 253, 0);
+    }
+}
+
+.item.pulse {
+    animation: ping .9s ease 2;
+}
+
+.mode-switch .tab {
+    flex: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* attiva */
+.mode-switch .tab[aria-selected="true"],
+.mode-switch .tab.is-active {
+    background: #fff;
+    border-color: #e6e9ff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+/* inattiva */
+.mode-switch .tab[aria-selected="false"] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* Legenda criticità */
+#critLegend {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 500;
+    background: #fff;
+    border: 1px solid #e6e9ef;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+#critLegend .bar {
+    width: 160px;
+    height: 10px;
+    border-radius: 999px;
+    margin: 6px 0;
+    background: linear-gradient(90deg, #28a745, #f59e0b, #dc3545); /* verde→giallo→rosso */
+}
+
+#critLegend .scale {
+    display: flex;
+    justify-content: space-between;
+    color: #6b7280;
+}
+
+
+#mp-top-controls {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr; /* Tipo | Qty | Sorgente */
+    gap: 8px;
+    align-items: end;
+}
+
+#mp-top-controls .ctrl {
+    display: grid;
+    grid-template-rows: auto auto; /* label sopra, controllo sotto */
+    gap: 6px;
+    min-width: 0;
+}
+
+#mp-top-controls .ctrl > span {
+    font-size: 12px;
+    color: #374151;
+}
+
+#mp-top-controls select, #mp-top-controls input[type="number"] {
+    height: 34px;
+    padding: 6px 10px;
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 12px;
+    width: 100%;
+    min-width: 140px;
+}
+
+
+#mp-top-controls {
+    display: grid;
+    grid-template-columns: 1fr; /* 1 colonna → più righe */
+    gap: 8px;
+    align-items: end;
+}
+
+/* La Quantità occupa sempre tutta la riga quando siamo in 1–2 colonne */
+#mp-top-controls .qty {
+    grid-column: 1 / -1;
+}
+
+/* Da 600px in su: 2 colonne (Tipo | Sorgente) e Quantità sotto */
+@media (min-width: 600px) {
+    #mp-top-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Da 1000px in su: torna a 3 colonne come nello screenshot (opzionale) */
+@media (min-width: 1000px) {
+    #mp-top-controls {
+        grid-template-columns: 1fr auto 1fr; /* Tipo | Quantità | Sorgente */
+    }
+
+    #mp-top-controls .qty {
+        grid-column: auto;
+    }
+
+    /* non più full-width */
+}
+
+/* Default: ogni controllo su UNA riga */
+#mp-top-controls {
+    display: grid;
+    grid-template-columns: 1fr; /* 1 colonna → più righe */
+    gap: 8px;
+    align-items: end;
+}
+
+/* La Quantità occupa sempre tutta la riga quando siamo in 1–2 colonne */
+#mp-top-controls .qty {
+    grid-column: 1 / -1;
+}
+
+/* Da 600px in su: 2 colonne (Tipo | Sorgente) e Quantità sotto */
+@media (min-width: 600px) {
+    #mp-top-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Da 1000px in su: torna a 3 colonne come nello screenshot (opzionale) */
+@media (min-width: 1000px) {
+    #mp-top-controls {
+        grid-template-columns: 1fr auto 1fr; /* Tipo | Quantità | Sorgente */
+    }
+
+    #mp-top-controls .qty {
+        grid-column: auto;
+    }
+
+    /* non più full-width */
+}
+
+/* 1 colonna: ogni controllo va su una riga */
+#mp-top-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-items: end;
+}
+
+/* Stepper quantità sempre in linea */
+#mp-top-controls .qty .qtywrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#mp-top-controls .qty .step {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-weight: 700;
+    line-height: 1;
+}
+
+#mp-top-controls #mp-qty {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto; /* evita di mandarlo a capo */
+}
+
+
+/* Quantità: centrato e senza spin native */
+#mp-top-controls input#mp-qty {
+    text-align: center;
+}
+
+#mp-top-controls input#mp-qty::-webkit-outer-spin-button,
+#mp-top-controls input#mp-qty::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#mp-top-controls input#mp-qty {
+    -moz-appearance: textfield;
+}
+
+/* bottone step disabilitato */
+#mp-top-controls .qty .step[disabled] {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+/* Pannello operazioni: tab ARIA */
+.mode-switch .tab {
+    border: 1px solid #e6e9ff;
+    background: #fff;
+    padding: .35rem .6rem;
+    border-radius: .6rem;
+    font-size: .9rem;
+    cursor: pointer;
+}
+
+.mode-switch .tab[aria-selected="true"] {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, .15);
+}
+
+/* Nascondi i pannelli non attivi */
+[role="tabpanel"][hidden] {
+    display: none;
+}
+
+/* Dropzone per import JSON */
+.dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: .75rem;
+    padding: 1rem;
+    background: #fff;
+}
+
+.dropzone.dragging {
+    background: #f8fafc;
+    border-color: #3b82f6;
+}
+
+.muted {
+    color: #6b7280;
+    font-size: .9rem;
+}
+
+.summary-kv {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 6px 10px;
+    font-size: 12px
+}
+
+.summary-kv .k {
+    color: var(--muted)
+}
+
+.summary-kv .v {
+    font-weight: 600;
+    word-break: break-word
+}
+
+.btn.small {
+    padding: 6px 8px;
+    font-size: 11px
+}
+
+/* Box parametri: look pulito */
+.param-summary.clean {
+    background: #fff;
+    border: 1px solid #e6e9ef;
+    border-radius: 12px;
+    padding: 10px
+}
+
+/* Header riga titolo + bottone */
+.ps-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px
+}
+
+.ps-row h3 {
+    margin: 0;
+    font-size: 13px
+}
+
+/* Glance: 2–4 info essenziali a chip */
+.ps-glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px
+}
+
+.ps-glance .chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    font-size: 12px;
+    line-height: 1.2
+}
+
+.ps-glance .chip .k {
+    color: #64748b;
+    font-weight: 600
+}
+
+.ps-glance .chip .v {
+    font-weight: 600
+}
+
+/* Dettagli espandibili */
+.ps-details summary {
+    cursor: pointer;
+    color: #4b5563;
+    font-size: 12px;
+    margin-bottom: 6px
+}
+
+.ps-details[open] summary {
+    margin-bottom: 8px
+}
+
+/* Tabella chiave/valore */
+.kv {
+    display: grid;
+    grid-template-columns:140px 1fr;
+    gap: 4px 10px;
+    font-size: 12px
+}
+
+.kv .k {
+    color: #64748b
+}
+
+.kv .v {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums
+}
+
+/* Piccolo padding destro per non toccare la scrollbar della colonna */
+.mode-pane .runbox {
+    padding-right: 6px
+}
+
+.notice {
+    border: 1px solid #e9edff;
+    background: #f7f9ff;
+    border-radius: 12px;
+    padding: 10px
+}
+
+.notice.info {
+    border-color: #e3e8ff;
+    background: #f6f8ff
+}
+
+.recap-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px
+}
+
+.recap-title b {
+    margin-right: 8px
+}
+
+/* piccoli "chip" opzionali per i 3-4 dati chiave */
+.costs-kpis .kchip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    font-size: 12px;
+    margin-left: 6px
+}
+
+.costs-kpis .kchip .k {
+    color: #64748b;
+    font-weight: 600
+}
+
+.costs-kpis .kchip .v {
+    font-weight: 600
+}
+
+.recap-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center
+}
+
+.recap-actions {
+    display: flex;
+    gap: 6px
+}
+
+.btn.small {
+    padding: 6px 8px;
+    font-size: 11px;
+    border-radius: 8px
+}
+
+
+/* === PARAM SUMMARY === */
+.param-card {
+    --bg: #fff;
+    --muted: #6b7280;
+    --ring: #e5e7eb;
+    --chip: #f3f4f6;
+    background: var(--bg);
+    border: 1px solid var(--ring);
+    border-radius: 14px;
+    padding: 12px;
+}
+
+.param-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.param-head .actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}
+
+.param-head .btn-s {
+    padding: 4px 8px;
+    border: 1px solid var(--ring);
+    border-radius: 10px;
+    background: #fafafa;
+    cursor: pointer;
+}
+
+.param-head .btn-s:active {
+    transform: translateY(1px);
+}
+
+.param-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    column-gap: 12px;
+}
+
+.param-grid dt {
+    color: #374151;
+    font-weight: 600;
+}
+
+.param-grid dd {
+    margin: 0;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.kv {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+}
+
+.kv .pill {
+    background: var(--chip);
+    border: 1px solid var(--ring);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kv .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.badges {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--ring);
+    background: #fff;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+}
+
+.dot.rosso {
+    background: #ef4444;
+}
+
+.dot.giallo {
+    background: #f59e0b;
+}
+
+.dot.verde {
+    background: #10b981;
+}
+
+.dot.bianco {
+    background: #d1d5db;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.warn {
+    color: #b45309;
+}
+
+.ok {
+    color: #065f46;
+}
+
+.sep {
+    height: 1px;
+    background: var(--ring);
+    margin: 8px 0;
+}
+
+.small {
+    font-size: 12px;
+    color: #4b5563;
+}
+
+
+/* === STOP overflow in "Parametri correnti" === */
+
+/* 1) Lasciare che la seconda colonna (dd) si restringa e vada a capo */
+.param-card .param-grid {
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+}
+.param-card .param-grid dd { min-width: 0; } /* fondamentale per evitare allargamenti */
+
+@media (max-width: 960px) {
+  .param-card .param-grid { grid-template-columns: 1fr !important; } /* una colonna su mobile */
+}
+
+/* 2) Le pill si dispongono a griglia, riempiendo la riga e andando a capo senza uscire */
+.param-card .kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 6px 8px;
+  align-items: stretch;
+}
+
+.param-card .kv .pill {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;          /* consenti 2+ righe */
+  word-break: break-word;
+  overflow-wrap: anywhere;      /* spezza anche stringhe lunghe tipo AUTO_MED=1.00x */
+}
+
+@media (max-width: 420px) {
+  .param-card .kv { grid-template-columns: 1fr; } /* telefoni stretti: 1 pill per riga */
+}
+
+/* 3) (facoltativo) evita che eventuali sbordamenti visivi superino il bordo card */
+/* === Config caricata: match stile Valutazione === */
+#cfgLoadRecap .val-head{
+  display:flex; gap:8px; align-items:baseline; justify-content:space-between;
+}
+#cfgLoadRecap .val-head h3{ margin:0; }
+#cfgLoadRecap .val-head .muted{ color: var(--muted, #6b7280); font-size:12px; }
+
+#cfgLoadRecap .pillbar{ display:flex; flex-wrap:wrap; gap:8px; margin:.25rem 0 .5rem 0; }
+#cfgLoadRecap .pill{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; border-radius:999px;
+  background: var(--pill-bg, #eef2ff);
+  border:1px solid var(--pill-brd, #e5e7ff);
+  font-size:12px; line-height:1.1; white-space:nowrap;
+}
+#cfgLoadRecap .pill .k{ color:#374151; font-weight:600; }
+#cfgLoadRecap .pill .v{ color:#111827; }
+
+#cfgLoadRecap .val-kv{
+  display:grid; grid-template-columns:minmax(140px, 0.8fr) 1.2fr; gap:8px 12px;
+}
+#cfgLoadRecap .val-kv dt{ color:#374151; font-weight:600; align-self:start; }
+#cfgLoadRecap .val-kv dd{ margin:0; min-width:0; }
+
+#cfgLoadRecap .kv-lines{ list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+#cfgLoadRecap .kv-lines li{
+  position:relative; padding-left:12px; word-break:break-word;
+}
+#cfgLoadRecap .kv-lines li::before{
+  content:""; position:absolute; left:0; top:.55em; width:6px; height:6px; border-radius:50%;
+  background:#94a3b8;
+}
+
+@media (max-width: 900px){
+  #cfgLoadRecap .val-kv{ grid-template-columns: 1fr; }
+}
+
+
+
+
+
