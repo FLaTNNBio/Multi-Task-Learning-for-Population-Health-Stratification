@@ -18,13 +18,14 @@ from flask import Flask, request, jsonify, redirect, send_from_directory
 # Path base del progetto (cartella di server.py + index.html)
 BASE_DIR = Path(__file__).resolve().parent
 SCRIPT = BASE_DIR / "allocator_cp_sat.py"
+SCRIPT2 = BASE_DIR / "allocator_v2.py"
 
 # ✅ DATA DIR di default (assoluto, su disco)
-DEFAULT_DATA_DIR = Path(r"C:\Users\andre\Desktop\Ambulanze\AmbulanzeASL\dataset\data")
+DEFAULT_DATA_DIR = Path(r"C:\Users\andre\Desktop\Ambulanze_v2\AmbulanzeASL\dataset\data")
 
 # ✅ Cartelle su disco per servire dataset e runs
 DATA_DIR_FS = DEFAULT_DATA_DIR
-RUNS_DIR_FS = Path(r"C:\Users\andre\Desktop\Ambulanze\AmbulanzeASL\runs")
+RUNS_DIR_FS = Path(r"C:\Users\andre\Desktop\Ambulanze_v2\AmbulanzeASL\runs")
 
 # ✅ Mount web (URL) per dataset e runs
 DATA_MOUNT = "/dataset/data"
@@ -72,10 +73,13 @@ def preflight(base: Path):
     demand_used = str(demA if _exists(demA) else (demB if _exists(demB) else "")) or None
     return (len(missing) == 0, missing, demand_used)
 
+def _script_for(p: dict) -> Path:
+    return SCRIPT2 if str(p.get("algo")) == "2" else SCRIPT
 
-def has_flag(flag: str) -> bool:
+
+def has_flag(flag: str, script: Path = SCRIPT) -> bool:
     try:
-        r = subprocess.run([_which_py(), str(SCRIPT), "-h"],
+        r = subprocess.run([_which_py(), str(script), "-h"],
                            cwd=BASE_DIR, capture_output=True, text=True)
         h = (r.stdout or "") + "\n" + (r.stderr or "")
         return flag in h
@@ -84,7 +88,8 @@ def has_flag(flag: str) -> bool:
 
 
 def build_cmd(p: dict):
-    args = [_which_py(), str(SCRIPT)]
+    script = _script_for(p)
+    args = [_which_py(), str(script)]
 
     # DATA DIR (assoluto su disco)
     data_dir = str(DEFAULT_DATA_DIR.resolve())

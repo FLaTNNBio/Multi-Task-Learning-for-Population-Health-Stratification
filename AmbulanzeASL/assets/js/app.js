@@ -2655,6 +2655,9 @@ async function init() {
     const btnRun = document.getElementById('btnRun');
     btnRun && (btnRun.onclick = runAlgorithm);
 
+    const btnRun2 = document.getElementById('btnRun2');
+    btnRun2 && (btnRun2.onclick = () => runAlgorithm({alg: 2}));
+
     // Filtri lista/mappa
     document.querySelectorAll('.flt').forEach(chk => {
         chk.addEventListener('change', () => {
@@ -2779,7 +2782,7 @@ function estimateDoctorsFromPlan(plan) {
 }
 
 // ---- RUN ----
-async function runAlgorithm() {
+async function runAlgorithm(opts = {}) {
     resetRunView({keepExtent: true});
     const log = document.getElementById('log');
     const spin = document.getElementById('spin');
@@ -2843,6 +2846,9 @@ async function runAlgorithm() {
     // (opzionale) allarga anche lo spazio decisionale
     // body.bases = 'ALL';
     // body.reloc_psaut = 'on';
+
+    // set parametro algoritmo scelto
+    body.alg = (opts.alg === 2) ? 2 : 1;
 
     // DEBUG: vedi esattamente cosa invii al backend
     console.log('[DEBUG /api/run payload]', body);
