@@ -1,0 +1,27 @@
+slot_idx,site_id,tipo,base_comune,is_fixed,is_existing,reloc_family,purchase_cost,opex_cost,doctors_need,nurses_need
+342,FIX_005@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_005,0.0,0.0,0.0,2.0
+420,FIX_006@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_006,0.0,0.0,0.0,2.0
+498,FIX_007@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_007,0.0,0.0,0.0,2.0
+576,FIX_008@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_008,0.0,0.0,0.0,2.0
+654,FIX_009@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_009,0.0,0.0,0.0,2.0
+732,FIX_010@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_010,0.0,0.0,0.0,2.0
+1014,FIX_014,PSAUT,Cerreto Sannita,1,1,,0.0,0.0,6.0,1.0
+1015,FIX_015,PSAUT,San Bartolomeo In Galdo,1,1,,0.0,0.0,6.0,1.0
+1177,AUTO_MED_PURCH@Arpaise,AUTO_MED,Arpaise,0,0,,500000.0,295000.0,6.0,1.0
+1178,AUTO_MED_PURCH@Baselice,AUTO_MED,Baselice,0,0,,500000.0,295000.0,6.0,1.0
+1180,AUTO_MED_PURCH@Bonea,AUTO_MED,Bonea,0,0,,500000.0,295000.0,6.0,1.0
+1184,AUTO_MED_PURCH@Campolattaro,AUTO_MED,Campolattaro,0,0,,500000.0,295000.0,6.0,1.0
+1192,AUTO_MED_PURCH@Cautano,AUTO_MED,Cautano,0,0,,500000.0,295000.0,6.0,1.0
+1196,AUTO_MED_PURCH@Colle Sannita,AUTO_MED,Colle Sannita,0,0,,500000.0,295000.0,6.0,1.0
+1213,AUTO_MED_PURCH@Montefalcone Di Val Fortore,AUTO_MED,Montefalcone Di Val Fortore,0,0,,500000.0,295000.0,6.0,1.0
+1217,AUTO_MED_PURCH@Pago Veiano,AUTO_MED,Pago Veiano,0,0,,500000.0,295000.0,6.0,1.0
+1236,AUTO_MED_PURCH@San Martino Sannita,AUTO_MED,San Martino Sannita,0,0,,500000.0,295000.0,6.0,1.0
+1240,AUTO_MED_PURCH@Sant'Agata De' Goti,AUTO_MED,Sant'Agata De' Goti,0,0,,500000.0,295000.0,6.0,1.0
+1246,AUTO_MED_PURCH@Telese Terme,AUTO_MED,Telese Terme,0,0,,500000.0,295000.0,6.0,1.0
+1332,CMR_PURCH@Arpaia,CMR,Arpaia,0,0,,450000.0,220000.0,6.0,0.0
+1353,CMR_PURCH@Cusano Mutri,CMR,Cusano Mutri,0,0,,450000.0,220000.0,6.0,0.0
+1354,CMR_PURCH@Dugenta,CMR,Dugenta,0,0,,450000.0,220000.0,6.0,0.0
+1360,CMR_PURCH@Fragneto L'Abate,CMR,Fragneto L'Abate,0,0,,450000.0,220000.0,6.0,0.0
+1372,CMR_PURCH@Paduli,CMR,Paduli,0,0,,450000.0,220000.0,6.0,0.0
+1389,CMR_PURCH@San Lorenzo Maggiore,CMR,San Lorenzo Maggiore,0,0,,450000.0,220000.0,6.0,0.0
+1404,CMR_PURCH@Torrecuso,CMR,Torrecuso,0,0,,450000.0,220000.0,6.0,0.0

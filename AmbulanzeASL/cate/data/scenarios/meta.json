@@ -1,0 +1,88 @@
+{
+  "creato": "2026-10-31T19:19:36",
+  "versione_codice": "34a6633-dirty",
+  "n_scenari": 1000,
+  "scenario_seed": 20261031,
+  "split_seed": 20261101,
+  "split_shares": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "intervalli": {
+    "doctors_total": [
+      40,
+      160
+    ],
+    "nurses_total": [
+      40,
+      160
+    ],
+    "budget_unlimited_share": 0.5,
+    "budget_total": [
+      1000000,
+      15000000
+    ],
+    "threshold_factor": [
+      0.8,
+      1.2
+    ],
+    "total_missions": [
+      15000,
+      25000
+    ],
+    "demand_seed": [
+      1000,
+      1000000
+    ]
+  },
+  "scenario_riferimento": {
+    "scenario_id": "REF",
+    "demand_seed": 118,
+    "total_missions": 20000,
+    "doctors_total": 120,
+    "nurses_total": 120,
+    "budget_total": null,
+    "threshold_factor": 1.0
+  },
+  "generatore_domanda": "dataset\\build_severita_comuni.py",
+  "generatore_parametri_fissi": {
+    "mix_high": "0.25,0.40,0.30,0.05",
+    "mix_med": "0.15,0.35,0.40,0.10",
+    "mix_low": "0.08,0.25,0.50,0.17",
+    "tier_shares": "ALTA=0.25,MEDIA=0.45,BASSA=0.30",
+    "tier_weights": "ALTA=1.30,MEDIA=1.10,BASSA=1.00",
+    "lea_base": "ROSSO=8,GIALLO=20,VERDE=30,BIANCO=45",
+    "lea_delta": "ALTA=-2,MEDIA=-1,BASSA=0"
+  },
+  "oracolo_config_fissa": {
+    "type-speed": "AUTO_MED=0.90,AMB_ALS=0.98,AMB_ILS=1.00,CMR=1.00,PSAUT=0.90",
+    "purchase-costs": "AUTO_MED=500000,AMB_ALS=350000,AMB_ILS=250000,PSAUT=0,CMR=450000",
+    "opex-costs": "AUTO_MED=250000,AMB_ALS=200000,AMB_ILS=150000,PSAUT=0,CMR=220000",
+    "bases": "ATT_POT",
+    "limit-bases": "0",
+    "full-coverage": "strict",
+    "doctor-codes": "ROSSO,GIALLO",
+    "doctor-cover": "strict",
+    "staff-per-type": "PSAUT=6,AUTO_MED=6,AMB_ALS=6,CMR=6",
+    "doctors-budget-mode": "absolute",
+    "reloc-psaut": "off",
+    "psaut-min": "2",
+    "psaut-exact": "2",
+    "threads": "8",
+    "relax-weights": "COV=1e9,DOC=8e8,PSAUT=8e8,DOCTORS=8e8,BUDGET=8e8",
+    "nurses-per-type": "PSAUT=1,AUTO_MED=1,AMB_ALS=2,AMB_ILS=2",
+    "nurse-unit-opex": "45000",
+    "auto-med-transport": "off",
+    "auto-transport-delay": "5",
+    "objective": "max_cover_budget",
+    "lambda-cost": "0",
+    "turnoff-doctor-families": "auto"
+  },
+  "conteggio_split": {
+    "train": 700,
+    "val": 150,
+    "test": 150,
+    "ref": 1
+  }
+}

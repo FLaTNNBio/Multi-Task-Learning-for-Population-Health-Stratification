@@ -21,6 +21,7 @@ Uso per la verifica (dalla cartella AmbulanzeASL):
 """
 
 import argparse
+import copy
 import re
 import sys
 from dataclasses import dataclass, field
@@ -100,13 +101,7 @@ class CoverageSimulator:
         self.cidx: Dict[str, int] = {c: i for i, c in enumerate(self.communes)}
         C = len(self.communes)
 
-        demand_df = alloc.load_demand(self.data_dir)
-        M = np.zeros((C, 4), dtype=float)
-        for cm, k, v in zip(demand_df["comune"], demand_df["codice_invio"], demand_df["chiamate"]):
-            cm = alloc.norm_commune(cm)
-            if cm in self.cidx:
-                M[self.cidx[cm], alloc.CODE_IDX[str(k).upper()]] += float(v)
-        self.demand = M
+        self.demand = self._demand_matrix(alloc.load_demand(self.data_dir))
 
         # --- tempi OD comune→comune: una riga per ogni comune di origine presente nel file
         sites = alloc.load_or_build_sites(self.data_dir)
@@ -123,6 +118,30 @@ class CoverageSimulator:
 
         self.thr_vec = self.params.thr_vec()
         self.doc_code_mask = np.array([c in self.params.doctor_codes for c in CODES], dtype=bool)
+
+    def _demand_matrix(self, demand_df: pd.DataFrame) -> np.ndarray:
+        """Matrice C × 4 dalla domanda nel formato di alloc.load_demand (comune, codice_invio, chiamate)."""
+        M = np.zeros((len(self.communes), 4), dtype=float)
+        for cm, k, v in zip(demand_df["comune"], demand_df["codice_invio"], demand_df["chiamate"]):
+            cm = alloc.norm_commune(cm)
+            if cm in self.cidx:
+                M[self.cidx[cm], alloc.CODE_IDX[str(k).upper()]] += float(v)
+        return M
+
+    # --- scenari
+
+    def for_scenario(self, weighted_demand: pd.DataFrame,
+                     thresholds: Optional[Dict[str, float]] = None) -> "CoverageSimulator":
+        """Nuovo simulatore per uno scenario: stessa matrice dei tempi OD (condivisa, non ricaricata),
+        domanda e soglie dello scenario. `weighted_demand` ha il formato di weighted_demand_by_comune_code.csv
+        (colonne comune, codice, n_missioni_pesate), come restituito da cate.scenarios.load_scenario_demand."""
+        sim = copy.copy(self)   # copia superficiale: od, communes e indici restano gli stessi oggetti
+        sim.params = copy.deepcopy(self.params)
+        if thresholds is not None:
+            sim.params.thresholds = {**sim.params.thresholds, **thresholds}
+        sim.thr_vec = sim.params.thr_vec()
+        sim.demand = self._demand_matrix(weighted_to_internal(weighted_demand))
+        return sim
 
     # --- singolo mezzo
 
@@ -191,6 +210,19 @@ class CoverageSimulator:
                                  "covered": bool(cov[c, k]),
                                  "uncovered": 0.0 if cov[c, k] else float(calls)})
         return pd.DataFrame(rows)
+
+
+def weighted_to_internal(df: pd.DataFrame) -> pd.DataFrame:
+    """Converte una tabella come weighted_demand_by_comune_code.csv nel formato interno dell'oracolo,
+    con la stessa trasformazione di alloc.load_demand (che però legge solo da file)."""
+    code_col = next(c for c in df.columns if str(c).lower().strip() in {"codice", "codice_invio", "colore", "code"})
+    out = pd.DataFrame({
+        "comune": df["comune"].astype(str).map(alloc.norm_commune),
+        "codice_invio": df[code_col].astype(str).str.upper().str.strip(),
+        "chiamate": pd.to_numeric(df["n_missioni_pesate"], errors="coerce").fillna(0.0),
+    })
+    out = out[out["codice_invio"].isin(CODES)]
+    return out.groupby(["comune", "codice_invio"], as_index=False)["chiamate"].sum()
 
 
 def plan_from_chosen_slots(path: Path) -> List[Tuple[str, str]]:

@@ -1,0 +1,126 @@
+# -*- coding: utf-8 -*-
+"""
+cate/config.py — Configurazione congelata del progetto CATE.
+
+Contiene:
+  - percorsi (dati di input, dati generati, risultati, interprete);
+  - configurazione FISSA dell'oracolo, copiata dal run di riferimento
+    runs/run_20261024_192627 (vedi riferimento.txt in quella cartella);
+  - INTERVALLI dei parametri che variano tra gli scenari (passo 6 del CLAUDE.md);
+  - seed.
+
+Tutti gli altri moduli leggono da qui: per cambiare un intervallo o un seed si modifica solo questo file.
+"""
+
+from pathlib import Path
+
+# -------------------- Percorsi --------------------
+
+ROOT = Path(__file__).resolve().parent.parent            # cartella AmbulanzeASL
+DATA_DIR = ROOT / "dataset" / "data"                      # CSV di input originali (non si modificano)
+ORACLE_SCRIPT = ROOT / "allocator_cp_sat.py"
+DEMAND_GENERATOR = ROOT / "dataset" / "build_severita_comuni.py"   # generatore della domanda sintetica
+PYTHON_EXE = Path(r"C:\Users\andre\Desktop\Ambulanze\venv\Scripts\python.exe")
+
+CATE_DIR = Path(__file__).resolve().parent
+GEN_DATA_DIR = CATE_DIR / "data"                          # dati generati (parquet)
+SCENARIOS_DIR = GEN_DATA_DIR / "scenarios"                # tabella scenari + domanda per scenario
+ORACLE_DATA_DIR = GEN_DATA_DIR / "oracle_inputs"          # cartelle dati per lanciare l'oracolo su uno scenario
+RESULTS_DIR = CATE_DIR / "results"
+ORACLE_RUNS_DIR = RESULTS_DIR / "oracle_runs"             # uscite dell'oracolo sugli scenari
+
+REFERENCE_RUN_DIR = ROOT / "runs" / "run_20261024_192627"
+
+# File di input che l'oracolo legge dalla --data-dir e che NON cambiano tra scenari.
+# (load_communes, load_or_build_sites senza sites.csv, load_od_any, build_reloc_families)
+ORACLE_FIXED_FILES = ["comuni.csv", "presidi_attuali.csv", "presidi_potenziali.csv", "od_time_min.csv"]
+
+# File scritti dal generatore della domanda (uno per scenario).
+DEMAND_FILES = ["demand_by_comune_code.csv", "weighted_demand_by_comune_code.csv",
+                "severita_comuni.csv", "thresholds_by_comune.csv"]
+
+# -------------------- Codici e bracci --------------------
+
+CODES = ["ROSSO", "GIALLO", "VERDE", "BIANCO"]
+BASE_THRESHOLDS = {"ROSSO": 8.0, "GIALLO": 20.0, "VERDE": 30.0, "BIANCO": 45.0}
+
+# Bracci del trial emulato (W): 0 = nessun mezzo (controllo). PSAUT esclusi.
+ARMS = ["NONE", "AUTO_MED", "AMB_ALS", "AMB_ILS", "CMR"]
+
+# -------------------- Configurazione fissa dell'oracolo (run di riferimento) --------------------
+# Valori come stringhe nel formato della CLI di allocator_cp_sat.py.
+# Le opzioni che variano tra scenari (--T, --doctors-total, --nurses-total, --budget-total)
+# non sono qui: le aggiunge cate/scenarios.py.
+
+ORACLE_FIXED = {
+    "type-speed": "AUTO_MED=0.90,AMB_ALS=0.98,AMB_ILS=1.00,CMR=1.00,PSAUT=0.90",
+    "purchase-costs": "AUTO_MED=500000,AMB_ALS=350000,AMB_ILS=250000,PSAUT=0,CMR=450000",
+    "opex-costs": "AUTO_MED=250000,AMB_ALS=200000,AMB_ILS=150000,PSAUT=0,CMR=220000",
+    "bases": "ATT_POT",
+    "limit-bases": "0",
+    "full-coverage": "strict",
+    "doctor-codes": "ROSSO,GIALLO",
+    "doctor-cover": "strict",
+    "staff-per-type": "PSAUT=6,AUTO_MED=6,AMB_ALS=6,CMR=6",
+    "doctors-budget-mode": "absolute",
+    "reloc-psaut": "off",
+    "psaut-min": "2",
+    "psaut-exact": "2",
+    "threads": "8",
+    "relax-weights": "COV=1e9,DOC=8e8,PSAUT=8e8,DOCTORS=8e8,BUDGET=8e8",
+    "nurses-per-type": "PSAUT=1,AUTO_MED=1,AMB_ALS=2,AMB_ILS=2",
+    "nurse-unit-opex": "45000",
+    "auto-med-transport": "off",
+    "auto-transport-delay": "5",
+    "objective": "max_cover_budget",
+    "lambda-cost": "0",
+    # Il server passa prima "on" e poi "auto": argparse tiene l'ultimo, quindi vale "auto".
+    "turnoff-doctor-families": "auto",
+}
+ORACLE_VERBOSE = True
+
+# -------------------- Scenario di riferimento --------------------
+
+REFERENCE_SCENARIO = {
+    "scenario_id": "REF",
+    "demand_seed": 118,            # seed usato per generare i file di domanda attuali
+    "total_missions": 20000,
+    "doctors_total": 120,
+    "nurses_total": 120,
+    "budget_total": None,          # None = nessun limite (come nel run di riferimento)
+    "threshold_factor": 1.0,
+}
+
+# -------------------- Generatore della domanda --------------------
+# Parametri di dataset/build_severita_comuni.py tenuti fissi (sono i suoi default, usati per i file attuali).
+DEMAND_GENERATOR_FIXED = {
+    "mix_high": "0.25,0.40,0.30,0.05",
+    "mix_med": "0.15,0.35,0.40,0.10",
+    "mix_low": "0.08,0.25,0.50,0.17",
+    "tier_shares": "ALTA=0.25,MEDIA=0.45,BASSA=0.30",
+    "tier_weights": "ALTA=1.30,MEDIA=1.10,BASSA=1.00",
+    "lea_base": "ROSSO=8,GIALLO=20,VERDE=30,BIANCO=45",
+    "lea_delta": "ALTA=-2,MEDIA=-1,BASSA=0",
+}
+
+# -------------------- Intervalli dei parametri variabili (da mostrare alla tutor) --------------------
+
+N_SCENARIOS = 1000
+
+SCENARIO_RANGES = {
+    "doctors_total": (40, 160),          # interi, estremi inclusi (rif. 120)
+    "nurses_total": (40, 160),           # interi, estremi inclusi (rif. 120)
+    "budget_unlimited_share": 0.5,       # quota di scenari senza limite di budget
+    "budget_total": (1_000_000, 15_000_000),   # € (uniforme) per gli scenari con limite
+    "threshold_factor": (0.8, 1.2),      # fattore unico su 8/20/30/45 (uniforme)
+    "total_missions": (15_000, 25_000),  # interi, estremi inclusi
+    "demand_seed": (1_000, 1_000_000),   # seed del generatore, estratti senza ripetizione
+}
+THRESHOLD_DECIMALS = 2                   # soglie arrotondate a 2 decimali (minuti)
+BUDGET_ROUND = 1_000                     # budget arrotondato alle migliaia di €
+
+# -------------------- Seed --------------------
+
+SCENARIO_SEED = 20261031                 # estrazione dei parametri degli scenari
+SPLIT_SEED = 20261101                    # assegnazione train / validation / test
+SPLIT_SHARES = {"train": 0.70, "val": 0.15, "test": 0.15}
