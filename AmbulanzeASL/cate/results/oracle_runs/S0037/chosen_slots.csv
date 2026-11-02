@@ -1,20 +1,20 @@
 slot_idx,site_id,tipo,base_comune,is_fixed,is_existing,reloc_family,purchase_cost,opex_cost,doctors_need,nurses_need
-29,FIX_001@Foglianise,AMB_ALS,Foglianise,0,1,FIX_001,0.0,0.0,6.0,2.0
+5,FIX_001@Arpaise,AMB_ALS,Arpaise,0,1,FIX_001,0.0,0.0,6.0,2.0
 122,FIX_002@Paduli,AMB_ALS,Paduli,0,1,FIX_002,0.0,0.0,6.0,2.0
-175,FIX_003@Castelvetere In Val Fortore,AMB_ALS,Castelvetere In Val Fortore,0,1,FIX_003,0.0,0.0,6.0,2.0
-258,FIX_004@Colle Sannita,AMB_ALS,Colle Sannita,0,1,FIX_004,0.0,0.0,6.0,2.0
-316,FIX_005@Arpaia,AMB_ILS,Arpaia,0,1,FIX_005,0.0,0.0,0.0,2.0
-398,FIX_006@Bonea,AMB_ILS,Bonea,0,1,FIX_006,0.0,0.0,0.0,2.0
-531,FIX_007@San Marco Dei Cavoti,AMB_ILS,San Marco Dei Cavoti,0,1,FIX_007,0.0,0.0,0.0,2.0
-601,FIX_008@Reino,AMB_ILS,Reino,0,1,FIX_008,0.0,0.0,0.0,2.0
-634,FIX_009@Buonalbergo,AMB_ILS,Buonalbergo,0,1,FIX_009,0.0,0.0,0.0,2.0
-770,FIX_010@Sant'Agata De' Goti,AMB_ILS,Sant'Agata De' Goti,0,1,FIX_010,0.0,0.0,0.0,2.0
-789,FIX_011@Bucciano,AUTO_MED,Bucciano,0,1,FIX_011,0.0,0.0,6.0,1.0
+171,FIX_003@Castelfranco In Miscano,AMB_ALS,Castelfranco In Miscano,0,1,FIX_003,0.0,0.0,6.0,2.0
+285,FIX_004@Pietrelcina,AMB_ALS,Pietrelcina,0,1,FIX_004,0.0,0.0,6.0,2.0
+370,FIX_005@San Giorgio La Molara,AMB_ILS,San Giorgio La Molara,0,1,FIX_005,0.0,0.0,0.0,2.0
+434,FIX_006@Paduli,AMB_ILS,Paduli,0,1,FIX_006,0.0,0.0,0.0,2.0
+536,FIX_007@Sant'Agata De' Goti,AMB_ILS,Sant'Agata De' Goti,0,1,FIX_007,0.0,0.0,0.0,2.0
+590,FIX_008@Paduli,AMB_ILS,Paduli,0,1,FIX_008,0.0,0.0,0.0,2.0
+627,FIX_009@Apollosa,AMB_ILS,Apollosa,0,1,FIX_009,0.0,0.0,0.0,2.0
+731,FIX_010@Foglianise,AMB_ILS,Foglianise,0,1,FIX_010,0.0,0.0,0.0,2.0
+854,FIX_011@Telese Terme,AUTO_MED,Telese Terme,0,1,FIX_011,0.0,0.0,6.0,1.0
 924,FIX_012@San Nicola Manfredi,AUTO_MED,San Nicola Manfredi,0,1,FIX_012,0.0,0.0,6.0,1.0
 989,FIX_013@Pontelandolfo,AUTO_MED,Pontelandolfo,0,1,FIX_013,0.0,0.0,6.0,1.0
 1014,FIX_014,PSAUT,Cerreto Sannita,1,1,,0.0,0.0,6.0,1.0
 1015,FIX_015,PSAUT,San Bartolomeo In Galdo,1,1,,0.0,0.0,6.0,1.0
-1021,FIX_016@Arpaise,CMR,Arpaise,0,1,FIX_016,0.0,0.0,6.0,0.0
-1145,FIX_017@Pietrelcina,CMR,Pietrelcina,0,1,FIX_017,0.0,0.0,6.0,0.0
-1246,AUTO_MED_PURCH@Telese Terme,AUTO_MED,Telese Terme,0,0,,500000.0,295000.0,6.0,1.0
-1265,AMB_ALS_PURCH@Castelfranco In Miscano,AMB_ALS,Castelfranco In Miscano,0,0,,350000.0,290000.0,6.0,2.0
+1045,FIX_016@Foglianise,CMR,Foglianise,0,1,FIX_016,0.0,0.0,6.0,0.0
+1113,FIX_017@Castelvetere In Val Fortore,CMR,Castelvetere In Val Fortore,0,1,FIX_017,0.0,0.0,6.0,0.0
+1181,AUTO_MED_PURCH@Bucciano,AUTO_MED,Bucciano,0,0,,500000.0,295000.0,6.0,1.0
+1274,AMB_ALS_PURCH@Colle Sannita,AMB_ALS,Colle Sannita,0,0,,350000.0,290000.0,6.0,2.0
