@@ -1,0 +1,313 @@
+comune,codice,chiamate,covered,uncovered
+Airola,ROSSO,79.3,True,0.0
+Airola,GIALLO,161.2,True,0.0
+Airola,VERDE,120.9,True,0.0
+Airola,BIANCO,13.0,True,0.0
+Limatola,ROSSO,89.7,True,0.0
+Limatola,GIALLO,167.7,True,0.0
+Limatola,VERDE,136.5,True,0.0
+Limatola,BIANCO,35.1,True,0.0
+San Giorgio Del Sannio,ROSSO,37.4,True,0.0
+San Giorgio Del Sannio,GIALLO,107.8,True,0.0
+San Giorgio Del Sannio,VERDE,140.8,True,0.0
+San Giorgio Del Sannio,BIANCO,39.6,True,0.0
+San Salvatore Telesino,ROSSO,1.0,True,0.0
+San Salvatore Telesino,GIALLO,1.0,True,0.0
+San Salvatore Telesino,VERDE,5.0,True,0.0
+San Salvatore Telesino,BIANCO,3.0,True,0.0
+Benevento,ROSSO,22.0,True,0.0
+Benevento,GIALLO,57.2,True,0.0
+Benevento,VERDE,50.6,True,0.0
+Benevento,BIANCO,11.0,True,0.0
+Cerreto Sannita,ROSSO,1.1,True,0.0
+Cerreto Sannita,GIALLO,6.6,True,0.0
+Cerreto Sannita,VERDE,6.6,True,0.0
+Cerreto Sannita,BIANCO,1.1,True,0.0
+Ginestra Degli Schiavoni,ROSSO,7.7,False,7.7
+Ginestra Degli Schiavoni,GIALLO,28.6,True,0.0
+Ginestra Degli Schiavoni,VERDE,35.2,True,0.0
+Ginestra Degli Schiavoni,BIANCO,17.6,True,0.0
+Morcone,ROSSO,1.1,False,1.1
+Morcone,GIALLO,2.2,True,0.0
+Morcone,VERDE,6.6,True,0.0
+Morcone,BIANCO,2.2,True,0.0
+San Bartolomeo In Galdo,ROSSO,13.2,True,0.0
+San Bartolomeo In Galdo,GIALLO,34.1,True,0.0
+San Bartolomeo In Galdo,VERDE,44.0,True,0.0
+San Bartolomeo In Galdo,BIANCO,8.8,True,0.0
+Vitulano,ROSSO,53.3,True,0.0
+Vitulano,GIALLO,85.8,True,0.0
+Vitulano,VERDE,61.1,True,0.0
+Vitulano,BIANCO,10.4,True,0.0
+San Marco Dei Cavoti,ROSSO,70.2,True,0.0
+San Marco Dei Cavoti,GIALLO,72.8,True,0.0
+San Marco Dei Cavoti,VERDE,55.9,True,0.0
+San Marco Dei Cavoti,BIANCO,7.8,True,0.0
+Torrecuso,ROSSO,58.3,True,0.0
+Torrecuso,GIALLO,159.5,True,0.0
+Torrecuso,VERDE,176.0,True,0.0
+Torrecuso,BIANCO,56.1,True,0.0
+Amorosi,ROSSO,82.5,True,0.0
+Amorosi,GIALLO,195.8,True,0.0
+Amorosi,VERDE,221.1,True,0.0
+Amorosi,BIANCO,63.8,True,0.0
+Apice,ROSSO,7.7,False,7.7
+Apice,GIALLO,27.5,True,0.0
+Apice,VERDE,23.1,True,0.0
+Apice,BIANCO,4.4,True,0.0
+Apollosa,ROSSO,113.1,True,0.0
+Apollosa,GIALLO,211.9,True,0.0
+Apollosa,VERDE,162.5,True,0.0
+Apollosa,BIANCO,22.1,True,0.0
+Arpaia,ROSSO,214.5,True,0.0
+Arpaia,GIALLO,377.0,True,0.0
+Arpaia,VERDE,266.5,True,0.0
+Arpaia,BIANCO,50.7,True,0.0
+Arpaise,ROSSO,22.0,False,22.0
+Arpaise,GIALLO,81.0,True,0.0
+Arpaise,VERDE,150.0,True,0.0
+Arpaise,BIANCO,51.0,True,0.0
+Baselice,ROSSO,6.6,False,6.6
+Baselice,GIALLO,17.6,True,0.0
+Baselice,VERDE,11.0,True,0.0
+Baselice,BIANCO,3.3,True,0.0
+Bonea,ROSSO,20.9,False,20.9
+Bonea,GIALLO,67.1,True,0.0
+Bonea,VERDE,68.2,True,0.0
+Bonea,BIANCO,13.2,True,0.0
+Bucciano,ROSSO,94.6,True,0.0
+Bucciano,GIALLO,246.4,True,0.0
+Bucciano,VERDE,253.0,True,0.0
+Bucciano,BIANCO,64.9,True,0.0
+Buonalbergo,ROSSO,2.2,True,0.0
+Buonalbergo,GIALLO,14.3,True,0.0
+Buonalbergo,VERDE,16.5,True,0.0
+Buonalbergo,BIANCO,4.4,True,0.0
+Calvi,ROSSO,15.0,True,0.0
+Calvi,GIALLO,43.0,True,0.0
+Calvi,VERDE,89.0,True,0.0
+Calvi,BIANCO,37.0,True,0.0
+Campolattaro,ROSSO,7.7,False,7.7
+Campolattaro,GIALLO,23.1,True,0.0
+Campolattaro,VERDE,41.8,True,0.0
+Campolattaro,BIANCO,9.9,True,0.0
+Campoli Del Monte Taburno,ROSSO,28.6,True,0.0
+Campoli Del Monte Taburno,GIALLO,83.6,True,0.0
+Campoli Del Monte Taburno,VERDE,69.3,True,0.0
+Campoli Del Monte Taburno,BIANCO,16.5,True,0.0
+Casalduni,ROSSO,39.6,True,0.0
+Casalduni,GIALLO,103.4,True,0.0
+Casalduni,VERDE,113.3,True,0.0
+Casalduni,BIANCO,24.2,True,0.0
+Castelfranco In Miscano,ROSSO,13.2,False,13.2
+Castelfranco In Miscano,GIALLO,41.8,True,0.0
+Castelfranco In Miscano,VERDE,39.6,True,0.0
+Castelfranco In Miscano,BIANCO,8.8,True,0.0
+Castelpagano,ROSSO,25.3,True,0.0
+Castelpagano,GIALLO,69.3,True,0.0
+Castelpagano,VERDE,110.0,True,0.0
+Castelpagano,BIANCO,29.7,True,0.0
+Castelpoto,ROSSO,31.9,False,31.9
+Castelpoto,GIALLO,92.4,True,0.0
+Castelpoto,VERDE,91.3,True,0.0
+Castelpoto,BIANCO,25.3,True,0.0
+Castelvenere,ROSSO,40.7,True,0.0
+Castelvenere,GIALLO,89.1,True,0.0
+Castelvenere,VERDE,90.2,True,0.0
+Castelvenere,BIANCO,23.1,True,0.0
+Castelvetere In Val Fortore,ROSSO,1.0,False,1.0
+Castelvetere In Val Fortore,GIALLO,7.0,True,0.0
+Castelvetere In Val Fortore,VERDE,6.0,True,0.0
+Castelvetere In Val Fortore,BIANCO,3.0,True,0.0
+Cautano,ROSSO,22.0,True,0.0
+Cautano,GIALLO,50.6,True,0.0
+Cautano,VERDE,52.8,True,0.0
+Cautano,BIANCO,15.4,True,0.0
+Ceppaloni,ROSSO,4.0,False,4.0
+Ceppaloni,GIALLO,25.0,True,0.0
+Ceppaloni,VERDE,48.0,True,0.0
+Ceppaloni,BIANCO,12.0,True,0.0
+Circello,ROSSO,83.6,True,0.0
+Circello,GIALLO,227.7,True,0.0
+Circello,VERDE,236.5,True,0.0
+Circello,BIANCO,68.2,True,0.0
+Colle Sannita,ROSSO,6.0,True,0.0
+Colle Sannita,GIALLO,24.0,True,0.0
+Colle Sannita,VERDE,63.0,True,0.0
+Colle Sannita,BIANCO,19.0,True,0.0
+Cusano Mutri,ROSSO,19.8,False,19.8
+Cusano Mutri,GIALLO,71.5,True,0.0
+Cusano Mutri,VERDE,101.2,True,0.0
+Cusano Mutri,BIANCO,17.6,True,0.0
+Dugenta,ROSSO,15.0,False,15.0
+Dugenta,GIALLO,43.0,True,0.0
+Dugenta,VERDE,95.0,True,0.0
+Dugenta,BIANCO,34.0,True,0.0
+Durazzano,ROSSO,15.4,True,0.0
+Durazzano,GIALLO,48.4,True,0.0
+Durazzano,VERDE,41.8,True,0.0
+Durazzano,BIANCO,14.3,True,0.0
+Faicchio,ROSSO,73.7,True,0.0
+Faicchio,GIALLO,146.3,True,0.0
+Faicchio,VERDE,192.5,True,0.0
+Faicchio,BIANCO,45.1,True,0.0
+Foglianise,ROSSO,25.3,True,0.0
+Foglianise,GIALLO,70.4,True,0.0
+Foglianise,VERDE,77.0,True,0.0
+Foglianise,BIANCO,33.0,True,0.0
+Foiano Di Val Fortore,ROSSO,29.0,False,29.0
+Foiano Di Val Fortore,GIALLO,94.0,True,0.0
+Foiano Di Val Fortore,VERDE,197.0,True,0.0
+Foiano Di Val Fortore,BIANCO,61.0,True,0.0
+Forchia,ROSSO,24.2,True,0.0
+Forchia,GIALLO,60.5,True,0.0
+Forchia,VERDE,68.2,True,0.0
+Forchia,BIANCO,23.1,True,0.0
+Fragneto Monforte,ROSSO,66.0,True,0.0
+Fragneto Monforte,GIALLO,181.5,True,0.0
+Fragneto Monforte,VERDE,216.7,True,0.0
+Fragneto Monforte,BIANCO,42.9,True,0.0
+Fragneto L'Abate,ROSSO,8.0,True,0.0
+Fragneto L'Abate,GIALLO,27.0,True,0.0
+Fragneto L'Abate,VERDE,68.0,True,0.0
+Fragneto L'Abate,BIANCO,27.0,True,0.0
+Frasso Telesino,ROSSO,4.0,True,0.0
+Frasso Telesino,GIALLO,18.0,True,0.0
+Frasso Telesino,VERDE,46.0,True,0.0
+Frasso Telesino,BIANCO,11.0,True,0.0
+Guardia Sanframondi,ROSSO,153.4,True,0.0
+Guardia Sanframondi,GIALLO,222.3,True,0.0
+Guardia Sanframondi,VERDE,210.6,True,0.0
+Guardia Sanframondi,BIANCO,41.6,True,0.0
+Melizzano,ROSSO,23.4,True,0.0
+Melizzano,GIALLO,26.0,True,0.0
+Melizzano,VERDE,40.3,True,0.0
+Melizzano,BIANCO,10.4,True,0.0
+Moiano,ROSSO,13.2,False,13.2
+Moiano,GIALLO,36.3,True,0.0
+Moiano,VERDE,55.0,True,0.0
+Moiano,BIANCO,9.9,True,0.0
+Molinara,ROSSO,39.6,True,0.0
+Molinara,GIALLO,107.8,True,0.0
+Molinara,VERDE,135.3,True,0.0
+Molinara,BIANCO,26.4,True,0.0
+Montefalcone Di Val Fortore,ROSSO,31.0,False,31.0
+Montefalcone Di Val Fortore,GIALLO,113.0,True,0.0
+Montefalcone Di Val Fortore,VERDE,251.0,True,0.0
+Montefalcone Di Val Fortore,BIANCO,77.0,True,0.0
+Montesarchio,ROSSO,3.3,False,3.3
+Montesarchio,GIALLO,18.7,True,0.0
+Montesarchio,VERDE,19.8,True,0.0
+Montesarchio,BIANCO,7.7,True,0.0
+Paduli,ROSSO,8.0,False,8.0
+Paduli,GIALLO,20.0,True,0.0
+Paduli,VERDE,54.0,True,0.0
+Paduli,BIANCO,18.0,True,0.0
+Pago Veiano,ROSSO,32.5,True,0.0
+Pago Veiano,GIALLO,66.3,True,0.0
+Pago Veiano,VERDE,45.5,True,0.0
+Pago Veiano,BIANCO,7.8,True,0.0
+Pannarano,ROSSO,25.3,False,25.3
+Pannarano,GIALLO,44.0,True,0.0
+Pannarano,VERDE,51.7,True,0.0
+Pannarano,BIANCO,15.4,True,0.0
+Paolisi,ROSSO,18.0,True,0.0
+Paolisi,GIALLO,37.0,True,0.0
+Paolisi,VERDE,121.0,True,0.0
+Paolisi,BIANCO,32.0,True,0.0
+Paupisi,ROSSO,13.0,True,0.0
+Paupisi,GIALLO,38.0,True,0.0
+Paupisi,VERDE,85.0,True,0.0
+Paupisi,BIANCO,36.0,True,0.0
+Pesco Sannita,ROSSO,14.0,True,0.0
+Pesco Sannita,GIALLO,29.0,True,0.0
+Pesco Sannita,VERDE,52.0,True,0.0
+Pesco Sannita,BIANCO,22.0,True,0.0
+Pietraroja,ROSSO,53.3,True,0.0
+Pietraroja,GIALLO,85.8,True,0.0
+Pietraroja,VERDE,58.5,True,0.0
+Pietraroja,BIANCO,6.5,True,0.0
+Pietrelcina,ROSSO,22.0,True,0.0
+Pietrelcina,GIALLO,56.1,True,0.0
+Pietrelcina,VERDE,49.5,True,0.0
+Pietrelcina,BIANCO,12.1,True,0.0
+Ponte,ROSSO,49.5,True,0.0
+Ponte,GIALLO,94.6,True,0.0
+Ponte,VERDE,128.7,True,0.0
+Ponte,BIANCO,34.1,True,0.0
+Pontelandolfo,ROSSO,9.0,False,9.0
+Pontelandolfo,GIALLO,53.0,True,0.0
+Pontelandolfo,VERDE,109.0,True,0.0
+Pontelandolfo,BIANCO,36.0,True,0.0
+Puglianello,ROSSO,88.4,True,0.0
+Puglianello,GIALLO,180.7,True,0.0
+Puglianello,VERDE,111.8,True,0.0
+Puglianello,BIANCO,14.3,True,0.0
+Reino,ROSSO,21.0,True,0.0
+Reino,GIALLO,65.0,True,0.0
+Reino,VERDE,116.0,True,0.0
+Reino,BIANCO,45.0,True,0.0
+San Giorgio La Molara,ROSSO,189.8,True,0.0
+San Giorgio La Molara,GIALLO,232.7,True,0.0
+San Giorgio La Molara,VERDE,174.2,True,0.0
+San Giorgio La Molara,BIANCO,35.1,True,0.0
+San Leucio Del Sannio,ROSSO,9.0,False,9.0
+San Leucio Del Sannio,GIALLO,36.0,True,0.0
+San Leucio Del Sannio,VERDE,70.0,True,0.0
+San Leucio Del Sannio,BIANCO,20.0,True,0.0
+San Lorenzello,ROSSO,23.1,True,0.0
+San Lorenzello,GIALLO,58.3,True,0.0
+San Lorenzello,VERDE,56.1,True,0.0
+San Lorenzello,BIANCO,15.4,True,0.0
+San Lorenzo Maggiore,ROSSO,3.9,False,3.9
+San Lorenzo Maggiore,GIALLO,13.0,True,0.0
+San Lorenzo Maggiore,VERDE,13.0,True,0.0
+San Lorenzo Maggiore,BIANCO,1.3,True,0.0
+San Lupo,ROSSO,30.8,False,30.8
+San Lupo,GIALLO,53.9,True,0.0
+San Lupo,VERDE,72.6,True,0.0
+San Lupo,BIANCO,8.8,True,0.0
+San Martino Sannita,ROSSO,25.3,True,0.0
+San Martino Sannita,GIALLO,52.8,True,0.0
+San Martino Sannita,VERDE,58.3,True,0.0
+San Martino Sannita,BIANCO,9.9,True,0.0
+San Nazzaro,ROSSO,13.0,True,0.0
+San Nazzaro,GIALLO,40.3,True,0.0
+San Nazzaro,VERDE,36.4,True,0.0
+San Nazzaro,BIANCO,1.3,True,0.0
+San Nicola Manfredi,ROSSO,118.8,True,0.0
+San Nicola Manfredi,GIALLO,243.1,True,0.0
+San Nicola Manfredi,VERDE,287.1,True,0.0
+San Nicola Manfredi,BIANCO,74.8,True,0.0
+Sant'Agata De' Goti,ROSSO,68.2,True,0.0
+Sant'Agata De' Goti,GIALLO,156.2,True,0.0
+Sant'Agata De' Goti,VERDE,124.3,True,0.0
+Sant'Agata De' Goti,BIANCO,45.1,True,0.0
+Sant'Angelo A Cupolo,ROSSO,26.0,False,26.0
+Sant'Angelo A Cupolo,GIALLO,62.4,True,0.0
+Sant'Angelo A Cupolo,VERDE,29.9,True,0.0
+Sant'Angelo A Cupolo,BIANCO,11.7,True,0.0
+Sant'Arcangelo Trimonte,ROSSO,10.0,False,10.0
+Sant'Arcangelo Trimonte,GIALLO,41.0,True,0.0
+Sant'Arcangelo Trimonte,VERDE,102.0,True,0.0
+Sant'Arcangelo Trimonte,BIANCO,19.0,True,0.0
+Santa Croce Del Sannio,ROSSO,28.6,False,28.6
+Santa Croce Del Sannio,GIALLO,97.9,True,0.0
+Santa Croce Del Sannio,VERDE,99.0,True,0.0
+Santa Croce Del Sannio,BIANCO,36.3,True,0.0
+Sassinoro,ROSSO,22.0,False,22.0
+Sassinoro,GIALLO,50.0,True,0.0
+Sassinoro,VERDE,164.0,True,0.0
+Sassinoro,BIANCO,46.0,True,0.0
+Solopaca,ROSSO,21.0,True,0.0
+Solopaca,GIALLO,61.0,True,0.0
+Solopaca,VERDE,127.0,True,0.0
+Solopaca,BIANCO,41.0,True,0.0
+Telese Terme,ROSSO,37.4,True,0.0
+Telese Terme,GIALLO,64.9,True,0.0
+Telese Terme,VERDE,85.8,True,0.0
+Telese Terme,BIANCO,22.0,True,0.0
+Tocco Caudio,ROSSO,51.7,True,0.0
+Tocco Caudio,GIALLO,112.2,True,0.0
+Tocco Caudio,VERDE,111.1,True,0.0
+Tocco Caudio,BIANCO,24.2,True,0.0

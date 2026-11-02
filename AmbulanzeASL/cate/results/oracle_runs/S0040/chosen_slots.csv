@@ -1,0 +1,28 @@
+slot_idx,site_id,tipo,base_comune,is_fixed,is_existing,reloc_family,purchase_cost,opex_cost,doctors_need,nurses_need
+383,FIX_005@Santa Croce Del Sannio,AMB_ILS,Santa Croce Del Sannio,0,1,FIX_005,0.0,0.0,0.0,2.0
+461,FIX_006@Santa Croce Del Sannio,AMB_ILS,Santa Croce Del Sannio,0,1,FIX_006,0.0,0.0,0.0,2.0
+539,FIX_007@Santa Croce Del Sannio,AMB_ILS,Santa Croce Del Sannio,0,1,FIX_007,0.0,0.0,0.0,2.0
+617,FIX_008@Santa Croce Del Sannio,AMB_ILS,Santa Croce Del Sannio,0,1,FIX_008,0.0,0.0,0.0,2.0
+695,FIX_009@Santa Croce Del Sannio,AMB_ILS,Santa Croce Del Sannio,0,1,FIX_009,0.0,0.0,0.0,2.0
+773,FIX_010@Santa Croce Del Sannio,AMB_ILS,Santa Croce Del Sannio,0,1,FIX_010,0.0,0.0,0.0,2.0
+1014,FIX_014,PSAUT,Cerreto Sannita,1,1,,0.0,0.0,6.0,1.0
+1015,FIX_015,PSAUT,San Bartolomeo In Galdo,1,1,,0.0,0.0,6.0,1.0
+1173,AUTO_MED_PURCH@Amorosi,AUTO_MED,Amorosi,0,0,,500000.0,295000.0,6.0,1.0
+1178,AUTO_MED_PURCH@Baselice,AUTO_MED,Baselice,0,0,,500000.0,295000.0,6.0,1.0
+1181,AUTO_MED_PURCH@Bucciano,AUTO_MED,Bucciano,0,0,,500000.0,295000.0,6.0,1.0
+1213,AUTO_MED_PURCH@Montefalcone Di Val Fortore,AUTO_MED,Montefalcone Di Val Fortore,0,0,,500000.0,295000.0,6.0,1.0
+1219,AUTO_MED_PURCH@Paolisi,AUTO_MED,Paolisi,0,0,,500000.0,295000.0,6.0,1.0
+1221,AUTO_MED_PURCH@Pesco Sannita,AUTO_MED,Pesco Sannita,0,0,,500000.0,295000.0,6.0,1.0
+1225,AUTO_MED_PURCH@Pontelandolfo,AUTO_MED,Pontelandolfo,0,0,,500000.0,295000.0,6.0,1.0
+1234,AUTO_MED_PURCH@San Lupo,AUTO_MED,San Lupo,0,0,,500000.0,295000.0,6.0,1.0
+1240,AUTO_MED_PURCH@Sant'Agata De' Goti,AUTO_MED,Sant'Agata De' Goti,0,0,,500000.0,295000.0,6.0,1.0
+1246,AUTO_MED_PURCH@Telese Terme,AUTO_MED,Telese Terme,0,0,,500000.0,295000.0,6.0,1.0
+1341,CMR_PURCH@Campoli Del Monte Taburno,CMR,Campoli Del Monte Taburno,0,0,,450000.0,220000.0,6.0,0.0
+1342,CMR_PURCH@Casalduni,CMR,Casalduni,0,0,,450000.0,220000.0,6.0,0.0
+1352,CMR_PURCH@Colle Sannita,CMR,Colle Sannita,0,0,,450000.0,220000.0,6.0,0.0
+1379,CMR_PURCH@Pietrelcina,CMR,Pietrelcina,0,0,,450000.0,220000.0,6.0,0.0
+1385,CMR_PURCH@San Giorgio Del Sannio,CMR,San Giorgio Del Sannio,0,0,,450000.0,220000.0,6.0,0.0
+1386,CMR_PURCH@San Giorgio La Molara,CMR,San Giorgio La Molara,0,0,,450000.0,220000.0,6.0,0.0
+1387,CMR_PURCH@San Leucio Del Sannio,CMR,San Leucio Del Sannio,0,0,,450000.0,220000.0,6.0,0.0
+1394,CMR_PURCH@San Nicola Manfredi,CMR,San Nicola Manfredi,0,0,,450000.0,220000.0,6.0,0.0
+1398,CMR_PURCH@Sant'Arcangelo Trimonte,CMR,Sant'Arcangelo Trimonte,0,0,,450000.0,220000.0,6.0,0.0

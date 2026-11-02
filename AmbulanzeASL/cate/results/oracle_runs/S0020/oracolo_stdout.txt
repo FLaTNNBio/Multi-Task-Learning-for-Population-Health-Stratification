@@ -1,0 +1,2 @@
+[OK] MIP finito in 2.2s. Uncovered=2476.80  Cost=2355000 | Doctors used≈48.00 / 49.00 | Nurses used≈19.00 / 79.00 | ANY≈85.9%
+

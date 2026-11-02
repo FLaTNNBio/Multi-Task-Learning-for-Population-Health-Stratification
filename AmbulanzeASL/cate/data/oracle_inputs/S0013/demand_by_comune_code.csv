@@ -1,0 +1,313 @@
+comune,codice,n_missioni,severity_tier,tier_weight,n_missioni_pesate
+Airola,ROSSO,61,ALTA,1.3,79.3
+Airola,GIALLO,124,ALTA,1.3,161.2
+Airola,VERDE,93,ALTA,1.3,120.9
+Airola,BIANCO,10,ALTA,1.3,13.0
+Limatola,ROSSO,69,ALTA,1.3,89.7
+Limatola,GIALLO,129,ALTA,1.3,167.7
+Limatola,VERDE,105,ALTA,1.3,136.5
+Limatola,BIANCO,27,ALTA,1.3,35.1
+San Giorgio Del Sannio,ROSSO,34,MEDIA,1.1,37.4
+San Giorgio Del Sannio,GIALLO,98,MEDIA,1.1,107.8
+San Giorgio Del Sannio,VERDE,128,MEDIA,1.1,140.8
+San Giorgio Del Sannio,BIANCO,36,MEDIA,1.1,39.6
+San Salvatore Telesino,ROSSO,1,BASSA,1.0,1.0
+San Salvatore Telesino,GIALLO,1,BASSA,1.0,1.0
+San Salvatore Telesino,VERDE,5,BASSA,1.0,5.0
+San Salvatore Telesino,BIANCO,3,BASSA,1.0,3.0
+Benevento,ROSSO,20,MEDIA,1.1,22.0
+Benevento,GIALLO,52,MEDIA,1.1,57.2
+Benevento,VERDE,46,MEDIA,1.1,50.6
+Benevento,BIANCO,10,MEDIA,1.1,11.0
+Cerreto Sannita,ROSSO,1,MEDIA,1.1,1.1
+Cerreto Sannita,GIALLO,6,MEDIA,1.1,6.6
+Cerreto Sannita,VERDE,6,MEDIA,1.1,6.6
+Cerreto Sannita,BIANCO,1,MEDIA,1.1,1.1
+Ginestra Degli Schiavoni,ROSSO,7,MEDIA,1.1,7.7
+Ginestra Degli Schiavoni,GIALLO,26,MEDIA,1.1,28.6
+Ginestra Degli Schiavoni,VERDE,32,MEDIA,1.1,35.2
+Ginestra Degli Schiavoni,BIANCO,16,MEDIA,1.1,17.6
+Morcone,ROSSO,1,MEDIA,1.1,1.1
+Morcone,GIALLO,2,MEDIA,1.1,2.2
+Morcone,VERDE,6,MEDIA,1.1,6.6
+Morcone,BIANCO,2,MEDIA,1.1,2.2
+San Bartolomeo In Galdo,ROSSO,12,MEDIA,1.1,13.2
+San Bartolomeo In Galdo,GIALLO,31,MEDIA,1.1,34.1
+San Bartolomeo In Galdo,VERDE,40,MEDIA,1.1,44.0
+San Bartolomeo In Galdo,BIANCO,8,MEDIA,1.1,8.8
+Vitulano,ROSSO,41,ALTA,1.3,53.3
+Vitulano,GIALLO,66,ALTA,1.3,85.8
+Vitulano,VERDE,47,ALTA,1.3,61.1
+Vitulano,BIANCO,8,ALTA,1.3,10.4
+San Marco Dei Cavoti,ROSSO,54,ALTA,1.3,70.2
+San Marco Dei Cavoti,GIALLO,56,ALTA,1.3,72.8
+San Marco Dei Cavoti,VERDE,43,ALTA,1.3,55.9
+San Marco Dei Cavoti,BIANCO,6,ALTA,1.3,7.8
+Torrecuso,ROSSO,53,MEDIA,1.1,58.3
+Torrecuso,GIALLO,145,MEDIA,1.1,159.5
+Torrecuso,VERDE,160,MEDIA,1.1,176.0
+Torrecuso,BIANCO,51,MEDIA,1.1,56.1
+Amorosi,ROSSO,75,MEDIA,1.1,82.5
+Amorosi,GIALLO,178,MEDIA,1.1,195.8
+Amorosi,VERDE,201,MEDIA,1.1,221.1
+Amorosi,BIANCO,58,MEDIA,1.1,63.8
+Apice,ROSSO,7,MEDIA,1.1,7.7
+Apice,GIALLO,25,MEDIA,1.1,27.5
+Apice,VERDE,21,MEDIA,1.1,23.1
+Apice,BIANCO,4,MEDIA,1.1,4.4
+Apollosa,ROSSO,87,ALTA,1.3,113.1
+Apollosa,GIALLO,163,ALTA,1.3,211.9
+Apollosa,VERDE,125,ALTA,1.3,162.5
+Apollosa,BIANCO,17,ALTA,1.3,22.1
+Arpaia,ROSSO,165,ALTA,1.3,214.5
+Arpaia,GIALLO,290,ALTA,1.3,377.0
+Arpaia,VERDE,205,ALTA,1.3,266.5
+Arpaia,BIANCO,39,ALTA,1.3,50.7
+Arpaise,ROSSO,22,BASSA,1.0,22.0
+Arpaise,GIALLO,81,BASSA,1.0,81.0
+Arpaise,VERDE,150,BASSA,1.0,150.0
+Arpaise,BIANCO,51,BASSA,1.0,51.0
+Baselice,ROSSO,6,MEDIA,1.1,6.6
+Baselice,GIALLO,16,MEDIA,1.1,17.6
+Baselice,VERDE,10,MEDIA,1.1,11.0
+Baselice,BIANCO,3,MEDIA,1.1,3.3
+Bonea,ROSSO,19,MEDIA,1.1,20.9
+Bonea,GIALLO,61,MEDIA,1.1,67.1
+Bonea,VERDE,62,MEDIA,1.1,68.2
+Bonea,BIANCO,12,MEDIA,1.1,13.2
+Bucciano,ROSSO,86,MEDIA,1.1,94.6
+Bucciano,GIALLO,224,MEDIA,1.1,246.4
+Bucciano,VERDE,230,MEDIA,1.1,253.0
+Bucciano,BIANCO,59,MEDIA,1.1,64.9
+Buonalbergo,ROSSO,2,MEDIA,1.1,2.2
+Buonalbergo,GIALLO,13,MEDIA,1.1,14.3
+Buonalbergo,VERDE,15,MEDIA,1.1,16.5
+Buonalbergo,BIANCO,4,MEDIA,1.1,4.4
+Calvi,ROSSO,15,BASSA,1.0,15.0
+Calvi,GIALLO,43,BASSA,1.0,43.0
+Calvi,VERDE,89,BASSA,1.0,89.0
+Calvi,BIANCO,37,BASSA,1.0,37.0
+Campolattaro,ROSSO,7,MEDIA,1.1,7.7
+Campolattaro,GIALLO,21,MEDIA,1.1,23.1
+Campolattaro,VERDE,38,MEDIA,1.1,41.8
+Campolattaro,BIANCO,9,MEDIA,1.1,9.9
+Campoli Del Monte Taburno,ROSSO,26,MEDIA,1.1,28.6
+Campoli Del Monte Taburno,GIALLO,76,MEDIA,1.1,83.6
+Campoli Del Monte Taburno,VERDE,63,MEDIA,1.1,69.3
+Campoli Del Monte Taburno,BIANCO,15,MEDIA,1.1,16.5
+Casalduni,ROSSO,36,MEDIA,1.1,39.6
+Casalduni,GIALLO,94,MEDIA,1.1,103.4
+Casalduni,VERDE,103,MEDIA,1.1,113.3
+Casalduni,BIANCO,22,MEDIA,1.1,24.2
+Castelfranco In Miscano,ROSSO,12,MEDIA,1.1,13.2
+Castelfranco In Miscano,GIALLO,38,MEDIA,1.1,41.8
+Castelfranco In Miscano,VERDE,36,MEDIA,1.1,39.6
+Castelfranco In Miscano,BIANCO,8,MEDIA,1.1,8.8
+Castelpagano,ROSSO,23,MEDIA,1.1,25.3
+Castelpagano,GIALLO,63,MEDIA,1.1,69.3
+Castelpagano,VERDE,100,MEDIA,1.1,110.0
+Castelpagano,BIANCO,27,MEDIA,1.1,29.7
+Castelpoto,ROSSO,29,MEDIA,1.1,31.9
+Castelpoto,GIALLO,84,MEDIA,1.1,92.4
+Castelpoto,VERDE,83,MEDIA,1.1,91.3
+Castelpoto,BIANCO,23,MEDIA,1.1,25.3
+Castelvenere,ROSSO,37,MEDIA,1.1,40.7
+Castelvenere,GIALLO,81,MEDIA,1.1,89.1
+Castelvenere,VERDE,82,MEDIA,1.1,90.2
+Castelvenere,BIANCO,21,MEDIA,1.1,23.1
+Castelvetere In Val Fortore,ROSSO,1,BASSA,1.0,1.0
+Castelvetere In Val Fortore,GIALLO,7,BASSA,1.0,7.0
+Castelvetere In Val Fortore,VERDE,6,BASSA,1.0,6.0
+Castelvetere In Val Fortore,BIANCO,3,BASSA,1.0,3.0
+Cautano,ROSSO,20,MEDIA,1.1,22.0
+Cautano,GIALLO,46,MEDIA,1.1,50.6
+Cautano,VERDE,48,MEDIA,1.1,52.8
+Cautano,BIANCO,14,MEDIA,1.1,15.4
+Ceppaloni,ROSSO,4,BASSA,1.0,4.0
+Ceppaloni,GIALLO,25,BASSA,1.0,25.0
+Ceppaloni,VERDE,48,BASSA,1.0,48.0
+Ceppaloni,BIANCO,12,BASSA,1.0,12.0
+Circello,ROSSO,76,MEDIA,1.1,83.6
+Circello,GIALLO,207,MEDIA,1.1,227.7
+Circello,VERDE,215,MEDIA,1.1,236.5
+Circello,BIANCO,62,MEDIA,1.1,68.2
+Colle Sannita,ROSSO,6,BASSA,1.0,6.0
+Colle Sannita,GIALLO,24,BASSA,1.0,24.0
+Colle Sannita,VERDE,63,BASSA,1.0,63.0
+Colle Sannita,BIANCO,19,BASSA,1.0,19.0
+Cusano Mutri,ROSSO,18,MEDIA,1.1,19.8
+Cusano Mutri,GIALLO,65,MEDIA,1.1,71.5
+Cusano Mutri,VERDE,92,MEDIA,1.1,101.2
+Cusano Mutri,BIANCO,16,MEDIA,1.1,17.6
+Dugenta,ROSSO,15,BASSA,1.0,15.0
+Dugenta,GIALLO,43,BASSA,1.0,43.0
+Dugenta,VERDE,95,BASSA,1.0,95.0
+Dugenta,BIANCO,34,BASSA,1.0,34.0
+Durazzano,ROSSO,14,MEDIA,1.1,15.4
+Durazzano,GIALLO,44,MEDIA,1.1,48.4
+Durazzano,VERDE,38,MEDIA,1.1,41.8
+Durazzano,BIANCO,13,MEDIA,1.1,14.3
+Faicchio,ROSSO,67,MEDIA,1.1,73.7
+Faicchio,GIALLO,133,MEDIA,1.1,146.3
+Faicchio,VERDE,175,MEDIA,1.1,192.5
+Faicchio,BIANCO,41,MEDIA,1.1,45.1
+Foglianise,ROSSO,23,MEDIA,1.1,25.3
+Foglianise,GIALLO,64,MEDIA,1.1,70.4
+Foglianise,VERDE,70,MEDIA,1.1,77.0
+Foglianise,BIANCO,30,MEDIA,1.1,33.0
+Foiano Di Val Fortore,ROSSO,29,BASSA,1.0,29.0
+Foiano Di Val Fortore,GIALLO,94,BASSA,1.0,94.0
+Foiano Di Val Fortore,VERDE,197,BASSA,1.0,197.0
+Foiano Di Val Fortore,BIANCO,61,BASSA,1.0,61.0
+Forchia,ROSSO,22,MEDIA,1.1,24.2
+Forchia,GIALLO,55,MEDIA,1.1,60.5
+Forchia,VERDE,62,MEDIA,1.1,68.2
+Forchia,BIANCO,21,MEDIA,1.1,23.1
+Fragneto Monforte,ROSSO,60,MEDIA,1.1,66.0
+Fragneto Monforte,GIALLO,165,MEDIA,1.1,181.5
+Fragneto Monforte,VERDE,197,MEDIA,1.1,216.7
+Fragneto Monforte,BIANCO,39,MEDIA,1.1,42.9
+Fragneto L'Abate,ROSSO,8,BASSA,1.0,8.0
+Fragneto L'Abate,GIALLO,27,BASSA,1.0,27.0
+Fragneto L'Abate,VERDE,68,BASSA,1.0,68.0
+Fragneto L'Abate,BIANCO,27,BASSA,1.0,27.0
+Frasso Telesino,ROSSO,4,BASSA,1.0,4.0
+Frasso Telesino,GIALLO,18,BASSA,1.0,18.0
+Frasso Telesino,VERDE,46,BASSA,1.0,46.0
+Frasso Telesino,BIANCO,11,BASSA,1.0,11.0
+Guardia Sanframondi,ROSSO,118,ALTA,1.3,153.4
+Guardia Sanframondi,GIALLO,171,ALTA,1.3,222.3
+Guardia Sanframondi,VERDE,162,ALTA,1.3,210.6
+Guardia Sanframondi,BIANCO,32,ALTA,1.3,41.6
+Melizzano,ROSSO,18,ALTA,1.3,23.4
+Melizzano,GIALLO,20,ALTA,1.3,26.0
+Melizzano,VERDE,31,ALTA,1.3,40.3
+Melizzano,BIANCO,8,ALTA,1.3,10.4
+Moiano,ROSSO,12,MEDIA,1.1,13.2
+Moiano,GIALLO,33,MEDIA,1.1,36.3
+Moiano,VERDE,50,MEDIA,1.1,55.0
+Moiano,BIANCO,9,MEDIA,1.1,9.9
+Molinara,ROSSO,36,MEDIA,1.1,39.6
+Molinara,GIALLO,98,MEDIA,1.1,107.8
+Molinara,VERDE,123,MEDIA,1.1,135.3
+Molinara,BIANCO,24,MEDIA,1.1,26.4
+Montefalcone Di Val Fortore,ROSSO,31,BASSA,1.0,31.0
+Montefalcone Di Val Fortore,GIALLO,113,BASSA,1.0,113.0
+Montefalcone Di Val Fortore,VERDE,251,BASSA,1.0,251.0
+Montefalcone Di Val Fortore,BIANCO,77,BASSA,1.0,77.0
+Montesarchio,ROSSO,3,MEDIA,1.1,3.3
+Montesarchio,GIALLO,17,MEDIA,1.1,18.7
+Montesarchio,VERDE,18,MEDIA,1.1,19.8
+Montesarchio,BIANCO,7,MEDIA,1.1,7.7
+Paduli,ROSSO,8,BASSA,1.0,8.0
+Paduli,GIALLO,20,BASSA,1.0,20.0
+Paduli,VERDE,54,BASSA,1.0,54.0
+Paduli,BIANCO,18,BASSA,1.0,18.0
+Pago Veiano,ROSSO,25,ALTA,1.3,32.5
+Pago Veiano,GIALLO,51,ALTA,1.3,66.3
+Pago Veiano,VERDE,35,ALTA,1.3,45.5
+Pago Veiano,BIANCO,6,ALTA,1.3,7.8
+Pannarano,ROSSO,23,MEDIA,1.1,25.3
+Pannarano,GIALLO,40,MEDIA,1.1,44.0
+Pannarano,VERDE,47,MEDIA,1.1,51.7
+Pannarano,BIANCO,14,MEDIA,1.1,15.4
+Paolisi,ROSSO,18,BASSA,1.0,18.0
+Paolisi,GIALLO,37,BASSA,1.0,37.0
+Paolisi,VERDE,121,BASSA,1.0,121.0
+Paolisi,BIANCO,32,BASSA,1.0,32.0
+Paupisi,ROSSO,13,BASSA,1.0,13.0
+Paupisi,GIALLO,38,BASSA,1.0,38.0
+Paupisi,VERDE,85,BASSA,1.0,85.0
+Paupisi,BIANCO,36,BASSA,1.0,36.0
+Pesco Sannita,ROSSO,14,BASSA,1.0,14.0
+Pesco Sannita,GIALLO,29,BASSA,1.0,29.0
+Pesco Sannita,VERDE,52,BASSA,1.0,52.0
+Pesco Sannita,BIANCO,22,BASSA,1.0,22.0
+Pietraroja,ROSSO,41,ALTA,1.3,53.3
+Pietraroja,GIALLO,66,ALTA,1.3,85.8
+Pietraroja,VERDE,45,ALTA,1.3,58.5
+Pietraroja,BIANCO,5,ALTA,1.3,6.5
+Pietrelcina,ROSSO,20,MEDIA,1.1,22.0
+Pietrelcina,GIALLO,51,MEDIA,1.1,56.1
+Pietrelcina,VERDE,45,MEDIA,1.1,49.5
+Pietrelcina,BIANCO,11,MEDIA,1.1,12.1
+Ponte,ROSSO,45,MEDIA,1.1,49.5
+Ponte,GIALLO,86,MEDIA,1.1,94.6
+Ponte,VERDE,117,MEDIA,1.1,128.7
+Ponte,BIANCO,31,MEDIA,1.1,34.1
+Pontelandolfo,ROSSO,9,BASSA,1.0,9.0
+Pontelandolfo,GIALLO,53,BASSA,1.0,53.0
+Pontelandolfo,VERDE,109,BASSA,1.0,109.0
+Pontelandolfo,BIANCO,36,BASSA,1.0,36.0
+Puglianello,ROSSO,68,ALTA,1.3,88.4
+Puglianello,GIALLO,139,ALTA,1.3,180.7
+Puglianello,VERDE,86,ALTA,1.3,111.8
+Puglianello,BIANCO,11,ALTA,1.3,14.3
+Reino,ROSSO,21,BASSA,1.0,21.0
+Reino,GIALLO,65,BASSA,1.0,65.0
+Reino,VERDE,116,BASSA,1.0,116.0
+Reino,BIANCO,45,BASSA,1.0,45.0
+San Giorgio La Molara,ROSSO,146,ALTA,1.3,189.8
+San Giorgio La Molara,GIALLO,179,ALTA,1.3,232.7
+San Giorgio La Molara,VERDE,134,ALTA,1.3,174.2
+San Giorgio La Molara,BIANCO,27,ALTA,1.3,35.1
+San Leucio Del Sannio,ROSSO,9,BASSA,1.0,9.0
+San Leucio Del Sannio,GIALLO,36,BASSA,1.0,36.0
+San Leucio Del Sannio,VERDE,70,BASSA,1.0,70.0
+San Leucio Del Sannio,BIANCO,20,BASSA,1.0,20.0
+San Lorenzello,ROSSO,21,MEDIA,1.1,23.1
+San Lorenzello,GIALLO,53,MEDIA,1.1,58.3
+San Lorenzello,VERDE,51,MEDIA,1.1,56.1
+San Lorenzello,BIANCO,14,MEDIA,1.1,15.4
+San Lorenzo Maggiore,ROSSO,3,ALTA,1.3,3.9
+San Lorenzo Maggiore,GIALLO,10,ALTA,1.3,13.0
+San Lorenzo Maggiore,VERDE,10,ALTA,1.3,13.0
+San Lorenzo Maggiore,BIANCO,1,ALTA,1.3,1.3
+San Lupo,ROSSO,28,MEDIA,1.1,30.8
+San Lupo,GIALLO,49,MEDIA,1.1,53.9
+San Lupo,VERDE,66,MEDIA,1.1,72.6
+San Lupo,BIANCO,8,MEDIA,1.1,8.8
+San Martino Sannita,ROSSO,23,MEDIA,1.1,25.3
+San Martino Sannita,GIALLO,48,MEDIA,1.1,52.8
+San Martino Sannita,VERDE,53,MEDIA,1.1,58.3
+San Martino Sannita,BIANCO,9,MEDIA,1.1,9.9
+San Nazzaro,ROSSO,10,ALTA,1.3,13.0
+San Nazzaro,GIALLO,31,ALTA,1.3,40.3
+San Nazzaro,VERDE,28,ALTA,1.3,36.4
+San Nazzaro,BIANCO,1,ALTA,1.3,1.3
+San Nicola Manfredi,ROSSO,108,MEDIA,1.1,118.8
+San Nicola Manfredi,GIALLO,221,MEDIA,1.1,243.1
+San Nicola Manfredi,VERDE,261,MEDIA,1.1,287.1
+San Nicola Manfredi,BIANCO,68,MEDIA,1.1,74.8
+Sant'Agata De' Goti,ROSSO,62,MEDIA,1.1,68.2
+Sant'Agata De' Goti,GIALLO,142,MEDIA,1.1,156.2
+Sant'Agata De' Goti,VERDE,113,MEDIA,1.1,124.3
+Sant'Agata De' Goti,BIANCO,41,MEDIA,1.1,45.1
+Sant'Angelo A Cupolo,ROSSO,20,ALTA,1.3,26.0
+Sant'Angelo A Cupolo,GIALLO,48,ALTA,1.3,62.4
+Sant'Angelo A Cupolo,VERDE,23,ALTA,1.3,29.9
+Sant'Angelo A Cupolo,BIANCO,9,ALTA,1.3,11.7
+Sant'Arcangelo Trimonte,ROSSO,10,BASSA,1.0,10.0
+Sant'Arcangelo Trimonte,GIALLO,41,BASSA,1.0,41.0
+Sant'Arcangelo Trimonte,VERDE,102,BASSA,1.0,102.0
+Sant'Arcangelo Trimonte,BIANCO,19,BASSA,1.0,19.0
+Santa Croce Del Sannio,ROSSO,26,MEDIA,1.1,28.6
+Santa Croce Del Sannio,GIALLO,89,MEDIA,1.1,97.9
+Santa Croce Del Sannio,VERDE,90,MEDIA,1.1,99.0
+Santa Croce Del Sannio,BIANCO,33,MEDIA,1.1,36.3
+Sassinoro,ROSSO,22,BASSA,1.0,22.0
+Sassinoro,GIALLO,50,BASSA,1.0,50.0
+Sassinoro,VERDE,164,BASSA,1.0,164.0
+Sassinoro,BIANCO,46,BASSA,1.0,46.0
+Solopaca,ROSSO,21,BASSA,1.0,21.0
+Solopaca,GIALLO,61,BASSA,1.0,61.0
+Solopaca,VERDE,127,BASSA,1.0,127.0
+Solopaca,BIANCO,41,BASSA,1.0,41.0
+Telese Terme,ROSSO,34,MEDIA,1.1,37.4
+Telese Terme,GIALLO,59,MEDIA,1.1,64.9
+Telese Terme,VERDE,78,MEDIA,1.1,85.8
+Telese Terme,BIANCO,20,MEDIA,1.1,22.0
+Tocco Caudio,ROSSO,47,MEDIA,1.1,51.7
+Tocco Caudio,GIALLO,102,MEDIA,1.1,112.2
+Tocco Caudio,VERDE,101,MEDIA,1.1,111.1
+Tocco Caudio,BIANCO,22,MEDIA,1.1,24.2

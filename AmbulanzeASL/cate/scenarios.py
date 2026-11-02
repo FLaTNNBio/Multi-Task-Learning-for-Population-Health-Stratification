@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-cate/scenarios.py — Generatore degli scenari (passo 6 del CLAUDE.md).
+cate/scenarios.py — Generatore degli scenari.
 
 Uno scenario è una variante del caso reale: comuni, tempi OD, flotta, basi, velocità e costi restano fissi
 (cate/config.py); variano medici totali, infermieri totali, budget, fattore sulle soglie e domanda.

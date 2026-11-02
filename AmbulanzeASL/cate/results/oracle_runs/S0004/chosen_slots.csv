@@ -1,0 +1,24 @@
+slot_idx,site_id,tipo,base_comune,is_fixed,is_existing,reloc_family,purchase_cost,opex_cost,doctors_need,nurses_need
+74,FIX_001@Telese Terme,AMB_ALS,Telese Terme,0,1,FIX_001,0.0,0.0,6.0,2.0
+136,FIX_002@San Giorgio La Molara,AMB_ALS,San Giorgio La Molara,0,1,FIX_002,0.0,0.0,6.0,2.0
+180,FIX_003@Colle Sannita,AMB_ALS,Colle Sannita,0,1,FIX_003,0.0,0.0,6.0,2.0
+248,FIX_004@Casalduni,AMB_ALS,Casalduni,0,1,FIX_004,0.0,0.0,6.0,2.0
+342,FIX_005@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_005,0.0,0.0,0.0,2.0
+420,FIX_006@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_006,0.0,0.0,0.0,2.0
+498,FIX_007@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_007,0.0,0.0,0.0,2.0
+576,FIX_008@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_008,0.0,0.0,0.0,2.0
+654,FIX_009@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_009,0.0,0.0,0.0,2.0
+732,FIX_010@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_010,0.0,0.0,0.0,2.0
+843,FIX_011@San Marco Dei Cavoti,AUTO_MED,San Marco Dei Cavoti,0,1,FIX_011,0.0,0.0,6.0,1.0
+859,FIX_012@Amorosi,AUTO_MED,Amorosi,0,1,FIX_012,0.0,0.0,6.0,1.0
+936,FIX_013@Airola,AUTO_MED,Airola,0,1,FIX_013,0.0,0.0,6.0,1.0
+1014,FIX_014,PSAUT,Cerreto Sannita,1,1,,0.0,0.0,6.0,1.0
+1015,FIX_015,PSAUT,San Bartolomeo In Galdo,1,1,,0.0,0.0,6.0,1.0
+1087,FIX_016@Santa Croce Del Sannio,CMR,Santa Croce Del Sannio,0,1,FIX_016,0.0,0.0,6.0,0.0
+1135,FIX_017@Montefalcone Di Val Fortore,CMR,Montefalcone Di Val Fortore,0,1,FIX_017,0.0,0.0,6.0,0.0
+1214,AUTO_MED_PURCH@Montesarchio,AUTO_MED,Montesarchio,0,0,,500000.0,295000.0,6.0,1.0
+1223,AUTO_MED_PURCH@Pietrelcina,AUTO_MED,Pietrelcina,0,0,,500000.0,295000.0,6.0,1.0
+1229,AUTO_MED_PURCH@San Giorgio Del Sannio,AUTO_MED,San Giorgio Del Sannio,0,0,,500000.0,295000.0,6.0,1.0
+1270,AMB_ALS_PURCH@Cautano,AMB_ALS,Cautano,0,0,,350000.0,290000.0,6.0,2.0
+1275,AMB_ALS_PURCH@Cusano Mutri,AMB_ALS,Cusano Mutri,0,0,,350000.0,290000.0,6.0,2.0
+1311,AMB_ALS_PURCH@San Lorenzo Maggiore,AMB_ALS,San Lorenzo Maggiore,0,0,,350000.0,290000.0,6.0,2.0

@@ -28,6 +28,8 @@ SCENARIOS_DIR = GEN_DATA_DIR / "scenarios"                # tabella scenari + do
 ORACLE_DATA_DIR = GEN_DATA_DIR / "oracle_inputs"          # cartelle dati per lanciare l'oracolo su uno scenario
 RESULTS_DIR = CATE_DIR / "results"
 ORACLE_RUNS_DIR = RESULTS_DIR / "oracle_runs"             # uscite dell'oracolo sugli scenari
+GATE_DIR = RESULTS_DIR / "gate"                           # risultati del cancello (passo 5)
+GATE_N_SCENARIOS = 10                                     # primi N scenari di validation
 
 REFERENCE_RUN_DIR = ROOT / "runs" / "run_20261024_192627"
 

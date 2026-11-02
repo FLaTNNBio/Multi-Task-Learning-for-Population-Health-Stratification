@@ -1,0 +1,19 @@
+slot_idx,site_id,tipo,base_comune,is_fixed,is_existing,reloc_family,purchase_cost,opex_cost,doctors_need,nurses_need
+70,FIX_001@Sant'Arcangelo Trimonte,AMB_ALS,Sant'Arcangelo Trimonte,0,1,FIX_001,0.0,0.0,6.0,2.0
+144,FIX_002@San Nicola Manfredi,AMB_ALS,San Nicola Manfredi,0,1,FIX_002,0.0,0.0,6.0,2.0
+201,FIX_003@Pago Veiano,AMB_ALS,Pago Veiano,0,1,FIX_003,0.0,0.0,6.0,2.0
+263,FIX_004@Foglianise,AMB_ALS,Foglianise,0,1,FIX_004,0.0,0.0,6.0,2.0
+342,FIX_005@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_005,0.0,0.0,0.0,2.0
+420,FIX_006@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_006,0.0,0.0,0.0,2.0
+498,FIX_007@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_007,0.0,0.0,0.0,2.0
+576,FIX_008@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_008,0.0,0.0,0.0,2.0
+654,FIX_009@Foiano Di Val Fortore,AMB_ILS,Foiano Di Val Fortore,0,1,FIX_009,0.0,0.0,0.0,2.0
+712,FIX_010@Buonalbergo,AMB_ILS,Buonalbergo,0,1,FIX_010,0.0,0.0,0.0,2.0
+833,FIX_011@Pontelandolfo,AUTO_MED,Pontelandolfo,0,1,FIX_011,0.0,0.0,6.0,1.0
+882,FIX_012@Colle Sannita,AUTO_MED,Colle Sannita,0,1,FIX_012,0.0,0.0,6.0,1.0
+937,FIX_013@Amorosi,AUTO_MED,Amorosi,0,1,FIX_013,0.0,0.0,6.0,1.0
+1014,FIX_014,PSAUT,Cerreto Sannita,1,1,,0.0,0.0,6.0,1.0
+1015,FIX_015,PSAUT,San Bartolomeo In Galdo,1,1,,0.0,0.0,6.0,1.0
+1021,FIX_016@Arpaise,CMR,Arpaise,0,1,FIX_016,0.0,0.0,6.0,0.0
+1113,FIX_017@Castelvetere In Val Fortore,CMR,Castelvetere In Val Fortore,0,1,FIX_017,0.0,0.0,6.0,0.0
+1211,AUTO_MED_PURCH@Moiano,AUTO_MED,Moiano,0,0,,500000.0,295000.0,6.0,1.0
