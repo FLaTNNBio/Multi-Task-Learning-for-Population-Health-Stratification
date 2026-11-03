@@ -30,6 +30,7 @@ RESULTS_DIR = CATE_DIR / "results"
 ORACLE_RUNS_DIR = RESULTS_DIR / "oracle_runs"             # uscite dell'oracolo sugli scenari
 GATE_DIR = RESULTS_DIR / "gate"                           # risultati del cancello (passo 5)
 GATE_N_SCENARIOS = 10                                     # primi N scenari di validation
+GATE_VAL150_DIR = RESULTS_DIR / "gate_val150"             # cancello sui 150 scenari di validation
 
 REFERENCE_RUN_DIR = ROOT / "runs" / "run_20261024_192627"
 
@@ -126,3 +127,5 @@ BUDGET_ROUND = 1_000                     # budget arrotondato alle migliaia di â
 SCENARIO_SEED = 20261031                 # estrazione dei parametri degli scenari
 SPLIT_SEED = 20261101                    # assegnazione train / validation / test
 SPLIT_SHARES = {"train": 0.70, "val": 0.15, "test": 0.15}
+RANDOM_PLAN_SEED = 20261103              # piani casuali usati come riferimento basso
+N_RANDOM_PLANS = 10                      # estrazioni per scenario

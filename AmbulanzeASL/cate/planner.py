@@ -95,6 +95,12 @@ class SlotCatalog:
         self.mandatory_families: List[str] = sorted(
             f for f, r in self.family_rows.items() if r["doctors_need"] <= 0)
 
+        # flotta attuale nelle posizioni attuali: i mezzi esistenti negli slot della loro base di oggi
+        existing = sites[sites["is_fixed"] == 1]
+        self.current_fleet: List[str] = [
+            s if s in self.rows else self.family_slot[(s, b)]
+            for s, b in zip(existing["site_id"].astype(str), existing["fixed_commune"])]
+
     def plan_pairs(self, site_ids: Sequence[str]) -> List[Tuple[str, str]]:
         """Piano nel formato del simulatore di copertura: [(tipo, base), ...]."""
         return [(self.rows[s]["tipo"], self.rows[s]["fixed_commune"]) for s in site_ids]
@@ -244,6 +250,24 @@ def _apply(st: _State, cat: SlotCatalog, effects, option: Tuple[str, str, float]
         st.purchased.add(sid)
         _charge(st, r)
     _activate(st, cat, effects, sid)
+
+
+# -------------------- Piano casuale (riferimento basso) --------------------
+
+def random_plan(cat: SlotCatalog, effects, limits: Limits, rng: np.random.Generator) -> List[str]:
+    """Piano casuale ammissibile: ILS esistenti in basi a caso, poi coppie (tipo, base) estratte uniformemente tra
+    quelle ancora ammissibili, finché le risorse lo consentono. Non guarda i guadagni e usa tutte le risorse possibili."""
+    st = _initial_state(cat, effects, limits)
+    for fam in cat.mandatory_families:
+        bases = [b for b in effects.bases if (fam, b) in cat.family_slot]
+        base = bases[int(rng.integers(len(bases)))]
+        _apply(st, cat, effects, (cat.family_slot[(fam, base)], fam, 0.0))
+    while True:
+        options = [opt for tipo in effects.types for base in effects.bases
+                   if (opt := _option(st, cat, tipo, base)) is not None]
+        if not options:
+            return st.plan
+        _apply(st, cat, effects, options[int(rng.integers(len(options)))])
 
 
 # -------------------- Scambi locali --------------------
