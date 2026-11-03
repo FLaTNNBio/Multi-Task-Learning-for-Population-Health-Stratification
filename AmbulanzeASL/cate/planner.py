@@ -270,6 +270,36 @@ def random_plan(cat: SlotCatalog, effects, limits: Limits, rng: np.random.Genera
         _apply(st, cat, effects, options[int(rng.integers(len(options)))])
 
 
+# -------------------- Stati casuali del piano (dataset CATE) --------------------
+
+def random_partial_state(cat: SlotCatalog, effects, limits: Limits, rng: np.random.Generator) -> Tuple[_State, float]:
+    """Stato del piano casuale e quota di risorse estratta. Parte da PSAUT attivi e risorse degli ILS esistenti riservate,
+    estrae una quota uniforme tra 0 e 1 e aggiunge coppie (tipo, base) uniformi tra le ammissibili finché medici o budget
+    disponibili non raggiungono quella quota: l'ultimo mezzo può superarla, mai i limiti dello scenario.
+    Ci si ferma anche quando i medici residui non bastano per un altro mezzo: gli ILS non li consumano, quindi
+    continuare porterebbe ad accumularli a fine sequenza."""
+    st = _initial_state(cat, effects, limits)
+    quota = float(rng.random())
+    doctor_need = max(r["doctors_need"] for r in cat.rows.values())
+    doctors_start, budget_start = st.doctors_left, st.budget_left
+    while True:
+        if doctors_start - st.doctors_left >= quota * doctors_start or st.doctors_left < doctor_need:
+            break
+        if limits.budget_total is not None and budget_start - st.budget_left >= quota * budget_start:
+            break
+        options = [opt for tipo in effects.types for base in effects.bases
+                   if (opt := _option(st, cat, tipo, base)) is not None]
+        if not options:
+            break
+        _apply(st, cat, effects, options[int(rng.integers(len(options)))])
+    return st, quota
+
+
+def is_admissible(st: _State, cat: SlotCatalog, tipo: str, base: str) -> bool:
+    """True se nello stato `st` si può mettere `tipo` in `base`, con le stesse regole del greedy."""
+    return _option(st, cat, tipo, base) is not None
+
+
 # -------------------- Scambi locali --------------------
 
 def improve_by_moves(cat: SlotCatalog, effects, plan: Sequence[str]) -> Tuple[List[str], int]:

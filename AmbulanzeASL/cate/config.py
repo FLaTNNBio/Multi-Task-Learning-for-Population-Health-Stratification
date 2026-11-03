@@ -129,3 +129,21 @@ SPLIT_SEED = 20261101                    # assegnazione train / validation / tes
 SPLIT_SHARES = {"train": 0.70, "val": 0.15, "test": 0.15}
 RANDOM_PLAN_SEED = 20261103              # piani casuali usati come riferimento basso
 N_RANDOM_PLANS = 10                      # estrazioni per scenario
+
+# -------------------- Dataset CATE (passo 7) --------------------
+
+CATE_N_STATES = 5                        # K: stati del piano estratti per scenario
+CATE_STATE_SEED = 20261104               # estrazione degli stati del piano
+CATE_W_SEED = 20261105                   # randomizzazione a blocchi del trattamento W
+N_NEAR_COMMUNES = 5                      # comuni vicini usati per il tempo medio di una base
+NEAR_TIER_CODE = "VERDE"                 # "vicini" per la fascia = comuni entro la soglia di questo codice
+BUDGET_CAP = SCENARIO_RANGES["budget_total"][1]   # valore di budget e residuo quando non c'è limite o lo supera
+
+# Prova pilota del dataset CATE
+CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
+PILOT_RESULTS_DIR = RESULTS_DIR / "pilot_cate"
+PILOT_N_SCENARIOS = 20                   # primi N scenari di train
+PILOT_N_TRAIN = 14                       # scenari per addestrare la mini random forest (gli altri per valutarla)
+PILOT_SPLIT_SEED = 20261106              # divisione degli scenari pilota
+PILOT_RF_SEED = 20261107                 # random forest
+PILOT_RF_TREES = 300
