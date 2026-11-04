@@ -1,2 +1,0 @@
-Doctors required by active slots = 48.00
-Nurses required by active slots  = 19.00

@@ -1,3 +1,0 @@
-=== FEASIBILITY REPORT ===
-Coverage ANY ≈ 89.27%
-Coverage DOC ≈ 88.44%
