@@ -1,0 +1,41 @@
+{
+  "creato": "2026-11-04T20:25:10",
+  "versione_codice": "0ac6700-dirty",
+  "dataset": "cate_pilot",
+  "dataset_creato": "2026-11-04T20:22:54",
+  "anelli_minuti": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    45,
+    60
+  ],
+  "tolleranza_esatto": 1e-06,
+  "seed_rf": 20261107,
+  "scenari_addestramento": [
+    "S0001",
+    "S0003",
+    "S0009",
+    "S0010",
+    "S0011",
+    "S0012",
+    "S0014",
+    "S0015",
+    "S0017",
+    "S0018",
+    "S0019",
+    "S0021",
+    "S0023",
+    "S0026"
+  ],
+  "scenari_valutazione": [
+    "S0005",
+    "S0006",
+    "S0007",
+    "S0008",
+    "S0022",
+    "S0027"
+  ]
+}

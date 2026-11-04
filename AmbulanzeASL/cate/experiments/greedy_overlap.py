@@ -37,7 +37,7 @@ NEAR_COVERAGE = 3.0
 NEAR_DOCTOR = 2
 DOCTOR_TYPES = {"AUTO_MED", "AMB_ALS", "CMR"}
 QUANTILES = {"min": 0, "p10": 0.10, "p25": 0.25, "mediana": 0.50, "p75": 0.75, "p90": 0.90, "max": 1}
-DEFAULT_DATASETS = {"v3": cfg.GEN_DATA_DIR / "cate_pilot_v3", "v4": cfg.CATE_PILOT_DIR}
+DEFAULT_DATASETS = {"v3": cfg.GEN_DATA_DIR / "cate_pilot_v3", "v5": cfg.CATE_PILOT_DIR}   # la v5 ha gli stessi stati della v4
 
 
 def _describe(cov: list, pairs: list) -> dict:

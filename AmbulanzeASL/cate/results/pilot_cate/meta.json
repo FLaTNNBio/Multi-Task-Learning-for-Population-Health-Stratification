@@ -1,8 +1,8 @@
 {
-  "creato": "2026-11-04T13:56:57",
-  "versione_codice": "c5be22c-dirty",
+  "creato": "2026-11-04T20:24:12",
+  "versione_codice": "0ac6700-dirty",
   "dataset": "cate_pilot",
-  "dataset_creato": "2026-11-04T13:56:20",
+  "dataset_creato": "2026-11-04T20:22:54",
   "scenari_addestramento": [
     "S0001",
     "S0003",
@@ -30,7 +30,10 @@
   "seed_split": 20261106,
   "seed_rf": 20261107,
   "alberi": 300,
-  "n_covariate_tutte": 35,
-  "n_covariate_ridotte": 27,
+  "n_covariate": {
+    "tutte": 35,
+    "senza quote di copertura": 27,
+    "anelli": 107
+  },
   "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate."
 }

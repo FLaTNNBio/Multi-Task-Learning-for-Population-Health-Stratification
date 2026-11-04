@@ -2,8 +2,8 @@
 
 *File generato automaticamente da `cate/dataset.py`: non modificarlo a mano.*
 
-- **Creato:** 2026-11-04T13:56:20
-- **Versione del codice:** c5be22c-dirty
+- **Creato:** 2026-11-04T20:22:54
+- **Versione del codice:** 0ac6700-dirty
 - **Scenari:** 20 (train); **stati per scenario (K):** 10; **basi:** 78; **righe:** 15600
 - **Seed:** stati 20261104, W 20261105
 
@@ -16,6 +16,10 @@ Gli stati del piano: PSAUT fissi e risorse degli ILS esistenti riservate; numero
 Non c'è un braccio di controllo: non aggiungere un mezzo copre zero chiamate in più per costruzione, quindi Y è già l'effetto del braccio sorteggiato.
 
 Le soglie sono quelle globali dell'oracolo. A parità di base gli effetti sono ordinati per costruzione (AUTO_MED ≥ AMB_ALS ≥ CMR ≥ AMB_ILS), per velocità e regola del medico.
+
+Anelli di tempo (`ring_*`): cumulativi a 5, 10, 15, 20, 30, 45, 60 minuti dalla base. I confini usano i tempi OD puri, senza velocità e senza soglie; le quote dicono quanta domanda dell'anello è già coperta nello stato, quindi con la velocità dei mezzi piazzati e le soglie dello scenario.
+
+Il dataset conserva tutte le covariate; il modello ne usa un insieme: `tutte` 35 colonne; `senza quote di copertura` 27 colonne; `anelli` 107 colonne (elenco in `cate/features.py`, `FEATURE_SETS`).
 
 ## Identificativi, trattamento ed esito
 
@@ -86,3 +90,87 @@ Le soglie sono quelle globali dell'oracolo. A parità di base gli effetti sono o
 | tier_near_alta | Quota di domanda pesata in comuni ALTA entro la soglia VERDE dalla base | frazione 0-1 | sintetico (derivato) | Gravità della zona attorno alla base |
 | lat | Latitudine del comune base | gradi | reale: centroide Nominatim | Posizione geografica |
 | lon | Longitudine del comune base | gradi | reale: centroide Nominatim | Posizione geografica |
+| ring_dem_5_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 5 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_5_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 5 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_5_VERDE | Domanda pesata del codice VERDE nei comuni entro 5 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_5_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 5 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_5_ROSSO | Quota di ring_dem_5_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_5_GIALLO | Quota di ring_dem_5_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_5_VERDE | Quota di ring_dem_5_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_5_BIANCO | Quota di ring_dem_5_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_5_ROSSO | Quota di ring_dem_5_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_5_GIALLO | Quota di ring_dem_5_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_5_VERDE | Quota di ring_dem_5_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_5_BIANCO | Quota di ring_dem_5_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_dem_10_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 10 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_10_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 10 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_10_VERDE | Domanda pesata del codice VERDE nei comuni entro 10 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_10_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 10 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_10_ROSSO | Quota di ring_dem_10_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_10_GIALLO | Quota di ring_dem_10_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_10_VERDE | Quota di ring_dem_10_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_10_BIANCO | Quota di ring_dem_10_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_10_ROSSO | Quota di ring_dem_10_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_10_GIALLO | Quota di ring_dem_10_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_10_VERDE | Quota di ring_dem_10_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_10_BIANCO | Quota di ring_dem_10_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_dem_15_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 15 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_15_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 15 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_15_VERDE | Domanda pesata del codice VERDE nei comuni entro 15 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_15_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 15 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_15_ROSSO | Quota di ring_dem_15_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_15_GIALLO | Quota di ring_dem_15_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_15_VERDE | Quota di ring_dem_15_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_15_BIANCO | Quota di ring_dem_15_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_15_ROSSO | Quota di ring_dem_15_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_15_GIALLO | Quota di ring_dem_15_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_15_VERDE | Quota di ring_dem_15_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_15_BIANCO | Quota di ring_dem_15_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_dem_20_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 20 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_20_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 20 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_20_VERDE | Domanda pesata del codice VERDE nei comuni entro 20 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_20_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 20 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_20_ROSSO | Quota di ring_dem_20_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_20_GIALLO | Quota di ring_dem_20_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_20_VERDE | Quota di ring_dem_20_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_20_BIANCO | Quota di ring_dem_20_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_20_ROSSO | Quota di ring_dem_20_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_20_GIALLO | Quota di ring_dem_20_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_20_VERDE | Quota di ring_dem_20_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_20_BIANCO | Quota di ring_dem_20_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_dem_30_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 30 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_30_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 30 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_30_VERDE | Domanda pesata del codice VERDE nei comuni entro 30 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_30_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 30 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_30_ROSSO | Quota di ring_dem_30_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_30_GIALLO | Quota di ring_dem_30_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_30_VERDE | Quota di ring_dem_30_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_30_BIANCO | Quota di ring_dem_30_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_30_ROSSO | Quota di ring_dem_30_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_30_GIALLO | Quota di ring_dem_30_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_30_VERDE | Quota di ring_dem_30_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_30_BIANCO | Quota di ring_dem_30_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_dem_45_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 45 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_45_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 45 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_45_VERDE | Domanda pesata del codice VERDE nei comuni entro 45 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_45_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 45 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_45_ROSSO | Quota di ring_dem_45_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_45_GIALLO | Quota di ring_dem_45_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_45_VERDE | Quota di ring_dem_45_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_45_BIANCO | Quota di ring_dem_45_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_45_ROSSO | Quota di ring_dem_45_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_45_GIALLO | Quota di ring_dem_45_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_45_VERDE | Quota di ring_dem_45_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_45_BIANCO | Quota di ring_dem_45_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_dem_60_ROSSO | Domanda pesata del codice ROSSO nei comuni entro 60 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_60_GIALLO | Domanda pesata del codice GIALLO nei comuni entro 60 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_60_VERDE | Domanda pesata del codice VERDE nei comuni entro 60 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_dem_60_BIANCO | Domanda pesata del codice BIANCO nei comuni entro 60 minuti di strada dalla base | chiamate pesate | calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie | Dove sta la domanda attorno alla base |
+| ring_any_60_ROSSO | Quota di ring_dem_60_ROSSO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_60_GIALLO | Quota di ring_dem_60_GIALLO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_60_VERDE | Quota di ring_dem_60_VERDE già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_any_60_BIANCO | Quota di ring_dem_60_BIANCO già coperta entro soglia da un mezzo qualsiasi | frazione 0-1 | calcolato dallo stato | Domanda già servita, senza regola del medico |
+| ring_doc_60_ROSSO | Quota di ring_dem_60_ROSSO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_60_GIALLO | Quota di ring_dem_60_GIALLO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_60_VERDE | Quota di ring_dem_60_VERDE già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |
+| ring_doc_60_BIANCO | Quota di ring_dem_60_BIANCO già coperta entro soglia da un mezzo con medico | frazione 0-1 | calcolato dallo stato | Domanda già servita secondo la regola del medico |

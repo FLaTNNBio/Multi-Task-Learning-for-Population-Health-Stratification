@@ -28,8 +28,8 @@ import pandas as pd
 
 from cate import config as cfg
 from cate import scenarios as sc
-from cate.coverage import CODES, CoverageSimulator
-from cate.features import FEATURE_NAMES, FEATURES, FeatureBuilder, load_coordinates
+from cate.coverage import CODES, CoverageParams, CoverageSimulator
+from cate.features import FEATURE_NAMES, FEATURE_SETS, FEATURES, RINGS, FeatureBuilder, load_coordinates
 from cate.models.true_effects import TrueEffects
 from cate.planner import Limits, SlotCatalog, is_admissible, random_partial_state
 
@@ -115,6 +115,9 @@ def _write_datasheet(out_dir: Path, meta: dict) -> None:
         "Quota e ILS estratti sono in `states.parquet` (`quota_risorse`, `ils_esistenti`); non sono covariate, ma `n_AMB_ILS` conta gli ILS presenti.", "",
         "Non c'è un braccio di controllo: non aggiungere un mezzo copre zero chiamate in più per costruzione, quindi Y è già l'effetto del braccio sorteggiato.", "",
         "Le soglie sono quelle globali dell'oracolo. A parità di base gli effetti sono ordinati per costruzione (AUTO_MED ≥ AMB_ALS ≥ CMR ≥ AMB_ILS), per velocità e regola del medico.", "",
+        f"Anelli di tempo (`ring_*`): cumulativi a {', '.join(map(str, meta['anelli_minuti']))} minuti dalla base. I confini usano i tempi OD puri, senza velocità e senza soglie; "
+        "le quote dicono quanta domanda dell'anello è già coperta nello stato, quindi con la velocità dei mezzi piazzati e le soglie dello scenario.", "",
+        "Il dataset conserva tutte le covariate; il modello ne usa un insieme: " + "; ".join(f"`{n}` {c} colonne" for n, c in meta["insiemi_covariate"].items()) + " (elenco in `cate/features.py`, `FEATURE_SETS`).", "",
         "## Identificativi, trattamento ed esito", "", *table(ids), "",
         "## Effetti veri", "", *table(tau), "",
         "## Ammissibilità", "", *table(adm), "",
@@ -169,6 +172,8 @@ def build_dataset(scenarios: pd.DataFrame, out_dir: Path, k_states: int = cfg.CA
         "n_basi": len(cat.bases),
         "n_righe": len(data),
         "n_covariate": len(FEATURE_NAMES),
+        "anelli_minuti": list(RINGS),
+        "insiemi_covariate": {n: len(c) for n, c in FEATURE_SETS.items()},
         "split": sorted(scenarios["split"].unique().tolist()),
         "scenari": scenarios["scenario_id"].tolist(),
         "parametri": {"budget_cap": cfg.BUDGET_CAP, "n_near_communes": cfg.N_NEAR_COMMUNES, "near_tier_code": cfg.NEAR_TIER_CODE},
@@ -185,9 +190,10 @@ def build_dataset(scenarios: pd.DataFrame, out_dir: Path, k_states: int = cfg.CA
 
 # -------------------- Controlli --------------------
 
-def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6) -> bool:
+def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6, reference: Optional[Path] = None) -> bool:
     """Controlli richiesti più quelli sugli stati. Il ricalcolo usa simulatore, domanda e piani da zero,
-    con sim.coverage invece di TrueEffects."""
+    con sim.coverage invece di TrueEffects. `reference` è una versione precedente con gli stessi stati:
+    le colonne in comune devono coincidere."""
     data = pd.read_parquet(out_dir / "dataset.parquet")
     states = pd.read_parquet(out_dir / "states.parquet")
     meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
@@ -223,6 +229,26 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6) -> 
     report("tau_CMR ricavabile esattamente dalle covariate", (cmr - data["tau_CMR"]).abs().max() < 1e-6,
            f"differenza massima {(cmr - data['tau_CMR']).abs().max():.2e}")
 
+    # anelli di tempo
+    dem = np.stack([data[[f"ring_dem_{m}_{k}" for k in CODES]].to_numpy() for m in RINGS], axis=1)   # n × R × 4
+    report("domanda non decrescente da un anello al successivo", (np.diff(dem, axis=1) >= -tol).all())
+    q_any = data[[f"ring_any_{m}_{k}" for m in RINGS for k in CODES]].to_numpy()
+    q_doc = data[[f"ring_doc_{m}_{k}" for m in RINGS for k in CODES]].to_numpy()
+    report("quote degli anelli tra 0 e 1", min(q_any.min(), q_doc.min()) >= 0 and max(q_any.max(), q_doc.max()) <= 1 + tol)
+    report("quota con medico non superiore alla quota con mezzo qualsiasi", (q_doc <= q_any + tol).all())
+    dem_cols = [f"ring_dem_{m}_{k}" for m in RINGS for k in CODES]
+    report("domanda degli anelli uguale in tutti gli stati", data.groupby(["scenario_id", "base"])[dem_cols].nunique().max().max() == 1)
+    t_max = scen.loc[meta["scenari"], "T_BIANCO"].max() / min(CoverageParams().type_speed[a] for a in ARMS)
+    report("l'ultimo anello contiene ogni comune raggiungibile", t_max <= RINGS[-1] + tol, f"tempo stradale massimo utile {t_max:.2f} min")
+
+    if reference is not None:
+        old = pd.read_parquet(reference / "dataset.parquet")
+        common = [c for c in old.columns if c in data.columns]
+        report(f"colonne in comune con {reference.name} identiche", len(common) == len(old.columns) and old[common].equals(data[common]),
+               f"{len(common)} colonne su {len(old.columns)}")
+        old_states = pd.read_parquet(reference / "states.parquet")
+        report(f"stati identici a {reference.name}", old_states.equals(states[old_states.columns]))
+
     # ricalcolo da zero
     base_sim = CoverageSimulator(cfg.DATA_DIR)
     cat = SlotCatalog(cfg.DATA_DIR)
@@ -239,7 +265,7 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6) -> 
     report("ILS acquistati solo con tutti gli esistenti piazzati",
            (bought_ils[drawn < len(cat.mandatory_families)] == 0).all())
     sample = data.sample(n=min(n_recompute, len(data)), random_state=cfg.CATE_W_SEED)
-    worst, checked, bad_state = 0.0, 0, 0
+    worst, checked, bad_state, worst_ring = 0.0, 0, 0, 0.0
     for (sid, state_id), rows in sample.groupby(["scenario_id", "state_id"]):
         s = scen.loc[sid]
         sim = base_sim.for_scenario(sc.load_scenario_demand(sid), {k: s[f"T_{k}"] for k in CODES})
@@ -251,12 +277,27 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6) -> 
         bad_state += len([v for v in cat.violations(plan + reserve, limits) if "famiglia obbligatoria" not in v])
         pairs = cat.plan_pairs(plan)
         before = sim.coverage(pairs)["total_covered"]
+        any_cov = np.zeros_like(sim.demand, dtype=bool)
+        doc_cov = np.zeros_like(sim.demand, dtype=bool)
+        for t, b in pairs:
+            any_cov |= sim.vehicle_reach(t, b)
+            if sim.has_doctor(t):
+                doc_cov |= sim.vehicle_reach(t, b)
         for r in rows.to_dict("records"):
             for arm in ARMS:
                 gain = sim.coverage(pairs + [(arm, r["base"])])["total_covered"] - before
                 worst = max(worst, abs(gain - r[f"tau_{arm}"]))
                 checked += 1
+            od = sim.od[sim.oidx[r["base"]]]
+            for m in RINGS:
+                for i, k in enumerate(CODES):
+                    inside = od <= m
+                    d = sim.demand[inside, i].sum()
+                    a = sim.demand[inside & any_cov[:, i], i].sum() / d if d > 0 else 0.0
+                    c = sim.demand[inside & doc_cov[:, i], i].sum() / d if d > 0 else 0.0
+                    worst_ring = max(worst_ring, abs(d - r[f"ring_dem_{m}_{k}"]), abs(a - r[f"ring_any_{m}_{k}"]), abs(c - r[f"ring_doc_{m}_{k}"]))
     report(f"{len(sample)} righe ricalcolate da zero ({checked} effetti)", worst < tol, f"differenza massima {worst:.2e}")
+    report("colonne degli anelli ricalcolate da zero", worst_ring < tol, f"differenza massima {worst_ring:.2e}")
     report("stati entro medici, infermieri e budget", bad_state == 0)
 
     # stessa estrazione se si rigenera uno scenario
@@ -276,11 +317,12 @@ def main():
     ap.add_argument("--k", type=int, default=cfg.CATE_N_STATES, help="Stati del piano per scenario")
     ap.add_argument("--potenza", type=float, default=cfg.CATE_GUIDED_POWER, help="Potenza del guadagno negli stati guidati")
     ap.add_argument("--out", default=str(cfg.CATE_PILOT_DIR))
+    ap.add_argument("--rif", help="Cartella di una versione precedente con gli stessi stati, da confrontare in verifica")
     args = ap.parse_args()
     if args.comando == "genera":
         build_dataset(pilot_scenarios(args.n), Path(args.out), args.k, args.potenza)
     else:
-        sys.exit(0 if verify_dataset(Path(args.out)) else 1)
+        sys.exit(0 if verify_dataset(Path(args.out), reference=Path(args.rif) if args.rif else None) else 1)
 
 
 if __name__ == "__main__":

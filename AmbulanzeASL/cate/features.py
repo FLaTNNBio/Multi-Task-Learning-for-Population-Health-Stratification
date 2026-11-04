@@ -71,9 +71,30 @@ FEATURES += [
     _col("lat", "Latitudine del comune base", "gradi", "reale: centroide Nominatim", "Posizione geografica"),
     _col("lon", "Longitudine del comune base", "gradi", "reale: centroide Nominatim", "Posizione geografica"),
 ]
-FEATURE_NAMES: List[str] = [f["colonna"] for f in FEATURES]
 # colonne che, con dem_reach, permettono di ricalcolare l'effetto: servono per misurarne il peso
-COVERAGE_QUOTA_NAMES: List[str] = [n for n in FEATURE_NAMES if n.startswith("quota_")]
+COVERAGE_QUOTA_NAMES: List[str] = [f["colonna"] for f in FEATURES if f["colonna"].startswith("quota_")]
+_CURRENT_NAMES: List[str] = [f["colonna"] for f in FEATURES]
+
+# Anelli cumulativi: i confini usano i tempi OD puri, le quote la copertura reale dello stato (velocità dei mezzi piazzati e soglie).
+RINGS = tuple(cfg.CATE_TIME_RINGS)
+for _m in RINGS:
+    FEATURES += [_col(f"ring_dem_{_m}_{k}", f"Domanda pesata del codice {k} nei comuni entro {_m} minuti di strada dalla base", "chiamate pesate",
+                      "calcolato: domanda sintetica × tempi OD (OSRM), senza velocità e senza soglie", "Dove sta la domanda attorno alla base") for k in CODES]
+    FEATURES += [_col(f"ring_any_{_m}_{k}", f"Quota di ring_dem_{_m}_{k} già coperta entro soglia da un mezzo qualsiasi", "frazione 0-1",
+                      "calcolato dallo stato", "Domanda già servita, senza regola del medico") for k in CODES]
+    FEATURES += [_col(f"ring_doc_{_m}_{k}", f"Quota di ring_dem_{_m}_{k} già coperta entro soglia da un mezzo con medico", "frazione 0-1",
+                      "calcolato dallo stato", "Domanda già servita secondo la regola del medico") for k in CODES]
+RING_NAMES: List[str] = [f["colonna"] for f in FEATURES if f["colonna"].startswith("ring_")]
+FEATURE_NAMES: List[str] = [f["colonna"] for f in FEATURES]
+
+# Insiemi di covariate da confrontare: il dataset le conserva tutte, il modello ne usa un insieme.
+_NO_QUOTA = [n for n in _CURRENT_NAMES if n not in COVERAGE_QUOTA_NAMES]
+FEATURE_SETS: Dict[str, List[str]] = {
+    "tutte": _CURRENT_NAMES,                                                                  # A
+    "senza quote di copertura": _NO_QUOTA,                                                    # B
+    "anelli": [n for n in _NO_QUOTA if not n.startswith("dem_reach_")] + RING_NAMES,          # C
+}
+LAST_RING_NAMES: List[str] = [n for n in RING_NAMES if n.split("_")[2] == str(RINGS[-1])]
 
 
 def load_coordinates(data_dir=cfg.DATA_DIR) -> Dict[str, tuple]:
@@ -108,6 +129,10 @@ class FeatureBuilder:
         od_others = od.copy()
         od_others[np.arange(len(self.bases)), self.base_cidx] = np.inf
         near_mean = np.sort(od_others, axis=1)[:, :cfg.N_NEAR_COMMUNES].mean(axis=1)
+
+        # B × C × R: comuni dentro ogni anello, con i tempi OD puri
+        self.ring_mask = (od[:, :, None] <= np.array(RINGS, dtype=float)[None, None, :]).astype(float)
+        self.ring_dem = np.einsum("bcr,ck->brk", self.ring_mask, sim.demand)   # B × R × 4
 
         has_budget = not pd.isna(scenario["budget_total"])
         self.static = pd.DataFrame({
@@ -158,4 +183,16 @@ class FeatureBuilder:
             out[f"quota_any_{k}"] = q_any[:, i]
         out["t_doc_min"] = t_doc
         out["t_any_min"] = t_any
-        return out[FEATURE_NAMES]
+
+        def ring_quota(covered: np.ndarray) -> np.ndarray:
+            done = np.einsum("bcr,ck->brk", self.ring_mask, covered * sim.demand)
+            return np.divide(done, self.ring_dem, out=np.zeros_like(done), where=self.ring_dem > 0)
+
+        r_any, r_doc = ring_quota(any_cov), ring_quota(doc_cov)
+        rings = {}
+        for r, m in enumerate(RINGS):
+            for i, k in enumerate(CODES):
+                rings[f"ring_dem_{m}_{k}"] = self.ring_dem[:, r, i]
+                rings[f"ring_any_{m}_{k}"] = r_any[:, r, i]
+                rings[f"ring_doc_{m}_{k}"] = r_doc[:, r, i]
+        return pd.concat([out, pd.DataFrame(rings, index=out.index)], axis=1)[FEATURE_NAMES]

@@ -4,7 +4,8 @@ cate/experiments/pilot_compare.py — Confronto tra le versioni del pilota CATE 
 
 v1 = stati tagliati per numero di mezzi; v2 = quota di risorse; v3 = ILS esistenti estratti + quota di risorse
 (cate/data/cate_pilot_vN, cate/results/pilot_cate_vN, 5 bracci e K = 5, conservate così come sono);
-v4 = 4 bracci, K = 10, metà stati uniformi e metà guidati (cate/data/cate_pilot, cate/results/pilot_cate).
+v4 = 4 bracci, K = 10, metà stati uniformi e metà guidati (cate_pilot_v4, pilot_cate_v4);
+v5 = stessi stati della v4 con gli anelli di tempo in più (cate/data/cate_pilot, cate/results/pilot_cate).
 
 Il confronto con i passi del greedy è in cate/experiments/greedy_overlap.py.
 
@@ -29,7 +30,8 @@ VERSIONS = {
     "v1": (cfg.GEN_DATA_DIR / "cate_pilot_v1", cfg.RESULTS_DIR / "pilot_cate_v1"),
     "v2": (cfg.GEN_DATA_DIR / "cate_pilot_v2", cfg.RESULTS_DIR / "pilot_cate_v2"),
     "v3": (cfg.GEN_DATA_DIR / "cate_pilot_v3", cfg.RESULTS_DIR / "pilot_cate_v3"),
-    "v4": (cfg.CATE_PILOT_DIR, cfg.PILOT_RESULTS_DIR),
+    "v4": (cfg.GEN_DATA_DIR / "cate_pilot_v4", cfg.RESULTS_DIR / "pilot_cate_v4"),
+    "v5": (cfg.CATE_PILOT_DIR, cfg.PILOT_RESULTS_DIR),
 }
 
 
@@ -123,8 +125,11 @@ def run(out_dir: Path = cfg.PILOT_RESULTS_DIR) -> None:
     print("Stati\n", states.round(3).to_string(index=False))
     print("\nSorteggi ed effetti\n", draws.round(3).to_string(index=False))
     print("\nQuota di stati per numero di ILS\n", ils.round(3).to_string(index=False))
-    show = [c for c in rf.columns if c in keys or c.endswith(("_v3", "_v4"))]
+    show = [c for c in rf.columns if c in keys or c.endswith(("_v4", "_v5"))]
     print("\nRandom forest\n", rf[show].round(3).to_string(index=False))
+    # stessi dati, seed e colonne: gli insiemi A e B devono ridare i numeri della v4
+    same_rf = np.allclose(rf["r2_rf_v4"], rf["r2_rf_v5"], atol=1e-12) and np.allclose(rf["pehe_rf_v4"], rf["pehe_rf_v5"], atol=1e-12)
+    print("\nInsiemi A e B della v5 identici alla v4:", same_rf)
 
     # stati uniformi: stessi generatori della v3, quindi devono coincidere
     v4 = plans["v4 uniforme"]

@@ -5,7 +5,8 @@ cate/experiments/pilot_cate.py — Analisi della prova pilota del dataset CATE.
 Riporta dimensioni e stime per 1.000 scenari, statistiche degli effetti per braccio, braccio migliore, correlazioni
 tra bracci e una mini random forest per braccio (T-learner): addestrata sugli esiti osservati di PILOT_N_TRAIN scenari,
 valutata sugli effetti veri degli altri (split per scenario) e confrontata con il prevedere la media del train.
-La stessa foresta è ripetuta senza le quote di copertura, che con dem_reach permettono di ricalcolare l'effetto.
+La stessa foresta è ripetuta sui tre insiemi di covariate di features.FEATURE_SETS: (A) attuali con quote, (B) attuali senza
+quote, (C) anelli di tempo. Il controllo su quanto C permetta di ricalcolare gli effetti è in cate/experiments/ring_leakage.py.
 
 Legge cate/data/cate_pilot/ e scrive in cate/results/pilot_cate/.
 
@@ -24,7 +25,7 @@ from sklearn.ensemble import RandomForestRegressor
 from cate import config as cfg
 from cate import scenarios as sc
 from cate.dataset import ARMS
-from cate.features import COVERAGE_QUOTA_NAMES, FEATURE_NAMES
+from cate.features import FEATURE_SETS
 
 ZERO = 1e-9
 FULL_SCENARIOS = cfg.N_SCENARIOS
@@ -103,6 +104,16 @@ def _pehe(y: np.ndarray, pred: np.ndarray) -> float:
     return float(np.sqrt(((y - pred) ** 2).mean()))
 
 
+def pilot_split(ids: list) -> tuple:
+    """Scenari di addestramento e di valutazione del pilota."""
+    perm = np.random.default_rng(cfg.PILOT_SPLIT_SEED).permutation(len(ids))
+    train_ids = sorted(ids[i] for i in perm[:cfg.PILOT_N_TRAIN])
+    test_ids = sorted(ids[i] for i in perm[cfg.PILOT_N_TRAIN:])
+    if set(train_ids) & set(test_ids):
+        raise RuntimeError("Scenari in comune tra addestramento e valutazione")
+    return train_ids, test_ids
+
+
 def random_forests(data: pd.DataFrame, train_ids: list, features: list, label: str):
     train, test = data[data["scenario_id"].isin(train_ids)], data[~data["scenario_id"].isin(train_ids)]
     rows, by_scenario, by_kind = [], [], []
@@ -124,7 +135,8 @@ def random_forests(data: pd.DataFrame, train_ids: list, features: list, label: s
                                 "pehe_rf": _pehe(true[idx], pred[idx]), "pehe_media": _pehe(true[idx], mean_pred[idx])})
         for kind, idx in test.groupby("state_kind").indices.items():
             by_kind.append({"covariate": label, "braccio": arm, "tipo_stato": kind, "media_tau": true[idx].mean(), "r2_rf": _r2(true[idx], pred[idx]),
-                            "pehe_rf": _pehe(true[idx], pred[idx]), "pehe_media": _pehe(true[idx], mean_pred[idx])})
+                            "pehe_rf": _pehe(true[idx], pred[idx]), "pehe_media": _pehe(true[idx], mean_pred[idx]),
+                            "riduzione_pehe": 1 - _pehe(true[idx], pred[idx]) / _pehe(true[idx], mean_pred[idx])})
     return rows, by_scenario, by_kind
 
 
@@ -145,17 +157,11 @@ def run(data_dir: Path = cfg.CATE_PILOT_DIR, out_dir: Path = cfg.PILOT_RESULTS_D
     within = data[tau_cols].sub(data.groupby(["scenario_id", "state_id"])[tau_cols].transform("mean")).corr()
 
     ids = list(meta["scenari"])
-    perm = np.random.default_rng(cfg.PILOT_SPLIT_SEED).permutation(len(ids))
-    train_ids = sorted(ids[i] for i in perm[:cfg.PILOT_N_TRAIN])
-    test_ids = sorted(ids[i] for i in perm[cfg.PILOT_N_TRAIN:])
-    if set(train_ids) & set(test_ids):
-        raise RuntimeError("Scenari in comune tra addestramento e valutazione")
-    reduced = [f for f in FEATURE_NAMES if f not in COVERAGE_QUOTA_NAMES]
-    r1, s1, k1 = random_forests(data, train_ids, FEATURE_NAMES, "tutte")
-    r2, s2, k2 = random_forests(data, train_ids, reduced, "senza quote di copertura")
-    rf = pd.DataFrame(r1 + r2)
-    rf_scen = pd.DataFrame(s1 + s2)
-    rf_kind = pd.DataFrame(k1 + k2)
+    train_ids, test_ids = pilot_split(ids)
+    results = [random_forests(data, train_ids, names, label) for label, names in FEATURE_SETS.items()]
+    rf = pd.DataFrame([x for r in results for x in r[0]])
+    rf_scen = pd.DataFrame([x for r in results for x in r[1]])
+    rf_kind = pd.DataFrame([x for r in results for x in r[2]])
     spread = (rf_scen.groupby(["covariate", "braccio"], sort=False)
               .agg(r2_min=("r2_rf", "min"), r2_max=("r2_rf", "max"), pehe_min=("pehe_rf", "min"), pehe_max=("pehe_rf", "max")).reset_index())
 
@@ -173,7 +179,7 @@ def run(data_dir: Path = cfg.CATE_PILOT_DIR, out_dir: Path = cfg.PILOT_RESULTS_D
         "creato": datetime.now().isoformat(timespec="seconds"), "versione_codice": sc._code_version(),
         "dataset": str(data_dir.name), "dataset_creato": meta["creato"], "scenari_addestramento": train_ids,
         "scenari_valutazione": test_ids, "seed_split": cfg.PILOT_SPLIT_SEED, "seed_rf": cfg.PILOT_RF_SEED, "alberi": cfg.PILOT_RF_TREES,
-        "n_covariate_tutte": len(FEATURE_NAMES), "n_covariate_ridotte": len(reduced),
+        "n_covariate": {label: len(names) for label, names in FEATURE_SETS.items()},
         "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate.",
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 

@@ -138,6 +138,8 @@ CATE_STATE_SEED = 20261104               # estrazione degli stati del piano
 CATE_W_SEED = 20261105                   # randomizzazione a blocchi del trattamento W
 N_NEAR_COMMUNES = 5                      # comuni vicini usati per il tempo medio di una base
 NEAR_TIER_CODE = "VERDE"                 # "vicini" per la fascia = comuni entro la soglia di questo codice
+# Anelli cumulativi di tempo stradale puro dalla base (minuti). Con soglia BIANCO massima 54 e velocità 0,90 serve arrivare a 60.
+CATE_TIME_RINGS = (5, 10, 15, 20, 30, 45, 60)
 BUDGET_CAP = SCENARIO_RANGES["budget_total"][1]   # valore di budget e residuo quando non c'è limite o lo supera
 
 # Prova pilota del dataset CATE

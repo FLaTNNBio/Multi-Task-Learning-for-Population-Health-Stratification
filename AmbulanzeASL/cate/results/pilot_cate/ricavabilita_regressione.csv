@@ -1,0 +1,61 @@
+prova,braccio,valutazione,righe,r2,errore_max,pehe,quota_righe_esatte
+"C, colonne",AUTO_MED,"tutte le righe, nel campione",15600,0.8291469883966034,3126.8922988483628,254.44370152827935,0.0
+"C, colonne",AUTO_MED,"uniforme, nel campione",7800,0.8349641035863311,3126.8922988483628,306.16985736701923,0.0
+"C, colonne",AUTO_MED,"guidato, nel campione",7800,0.6830612280464271,1431.4072084819866,189.05875524472094,0.0
+"C, colonne",AUTO_MED,"6 scenari di valutazione, fuori campione",4680,0.7581721726069799,1343.9578891165904,234.8226616759761,0.0
+"C, colonne",AUTO_MED,"dentro ogni scenario, nel campione",15600,0.916955174662186,1667.3913101532326,177.3930797512373,0.000641025641025641
+"C, colonne",AMB_ALS,"tutte le righe, nel campione",15600,0.82312159838211,2084.3672175629767,228.91812964371363,0.0
+"C, colonne",AMB_ALS,"uniforme, nel campione",7800,0.8301243694267448,2084.3672175629767,275.8067021933434,0.0
+"C, colonne",AMB_ALS,"guidato, nel campione",7800,0.6807544765810158,1275.033182612492,169.5219253795347,0.0
+"C, colonne",AMB_ALS,"6 scenari di valutazione, fuori campione",4680,0.7396908390621343,1339.7503562362697,215.12890214957307,0.0
+"C, colonne",AMB_ALS,"dentro ogni scenario, nel campione",15600,0.9117424860428622,1231.0643182905087,161.7032063289871,0.000641025641025641
+"C, colonne",AMB_ILS,"tutte le righe, nel campione",15600,0.8114078167406793,1932.80455607815,131.28677746340344,0.0
+"C, colonne",AMB_ILS,"uniforme, nel campione",7800,0.8202604943799217,1932.80455607815,167.18030385576787,0.0
+"C, colonne",AMB_ILS,"guidato, nel campione",7800,0.5194725935221791,974.4091368268153,80.76621741881655,0.0
+"C, colonne",AMB_ILS,"6 scenari di valutazione, fuori campione",4680,0.7602197246363338,838.2900522464329,105.57275678590187,0.0
+"C, colonne",AMB_ILS,"dentro ogni scenario, nel campione",15600,0.9068822698751529,1009.2533494857402,92.25190321836354,0.000641025641025641
+"C, colonne",CMR,"tutte le righe, nel campione",15600,0.8219282982816615,2151.29135027866,222.7582245219679,0.0
+"C, colonne",CMR,"uniforme, nel campione",7800,0.8290225054446478,2151.29135027866,268.7543838324589,0.0
+"C, colonne",CMR,"guidato, nel campione",7800,0.6809371985965169,1218.9780359679912,164.35794582311584,0.0
+"C, colonne",CMR,"6 scenari di valutazione, fuori campione",4680,0.736468319177678,1265.1348105866316,210.52366064231524,0.0
+"C, colonne",CMR,"dentro ogni scenario, nel campione",15600,0.9112432337969918,1229.3529663682193,157.26679221069787,0.000641025641025641
+"C, colonne e prodotti",AUTO_MED,"tutte le righe, nel campione",15600,0.9519391048528999,1268.714436592978,134.95106409428973,0.0
+"C, colonne e prodotti",AUTO_MED,"uniforme, nel campione",7800,0.9510444948850931,1268.714436592978,166.7531288935869,0.0
+"C, colonne e prodotti",AUTO_MED,"guidato, nel campione",7800,0.9235924041358887,754.3257854933197,92.82765430926811,0.0
+"C, colonne e prodotti",AUTO_MED,"6 scenari di valutazione, fuori campione",4680,0.9302481918180143,1025.9444858940842,126.11437864610605,0.0
+"C, colonne e prodotti",AUTO_MED,"dentro ogni scenario, nel campione",15600,0.9847524352334883,676.157722206312,76.01173209837081,0.002628205128205128
+"C, colonne e prodotti",AMB_ALS,"tutte le righe, nel campione",15600,0.95178358041822,1177.341791621261,119.51991214350888,0.0
+"C, colonne e prodotti",AMB_ALS,"uniforme, nel campione",7800,0.9513786554901176,1177.341791621261,147.55460117332677,0.0
+"C, colonne e prodotti",AMB_ALS,"guidato, nel campione",7800,0.9244851429947422,746.5178457509669,82.44791367987813,0.0
+"C, colonne e prodotti",AMB_ALS,"6 scenari di valutazione, fuori campione",4680,0.9296344182295885,1143.4551053354226,111.84953325068236,0.0
+"C, colonne e prodotti",AMB_ALS,"dentro ogni scenario, nel campione",15600,0.9846641083752001,724.5342622727851,67.40580532793864,0.002628205128205128
+"C, colonne e prodotti",AMB_ILS,"tutte le righe, nel campione",15600,0.9292703507541873,998.4759915590021,80.40071232025964,0.0
+"C, colonne e prodotti",AMB_ILS,"uniforme, nel campione",7800,0.9306003971374254,998.4759915590021,103.88236575783321,0.0
+"C, colonne e prodotti",AMB_ILS,"guidato, nel campione",7800,0.8425785744841742,554.6921880679838,46.22773158793397,0.0
+"C, colonne e prodotti",AMB_ILS,"6 scenari di valutazione, fuori campione",4680,0.8872470384196491,719.4395724519709,72.39509026545687,0.0
+"C, colonne e prodotti",AMB_ILS,"dentro ogni scenario, nel campione",15600,0.9766558086345036,603.1301534679078,46.190063747235556,0.002628205128205128
+"C, colonne e prodotti",CMR,"tutte le righe, nel campione",15600,0.9525922388921845,1126.0000167216494,114.93730666662672,0.0
+"C, colonne e prodotti",CMR,"uniforme, nel campione",7800,0.9523368365538951,1126.0000167216494,141.8984051845504,0.0
+"C, colonne e prodotti",CMR,"guidato, nel campione",7800,0.9257545338864053,709.6689151484011,79.28437130757584,0.0
+"C, colonne e prodotti",CMR,"6 scenari di valutazione, fuori campione",4680,0.9293634462089134,1100.4397580547666,108.99316108397655,0.0
+"C, colonne e prodotti",CMR,"dentro ogni scenario, nel campione",15600,0.9855349481861811,740.3364982237083,63.48867887887133,0.002628205128205128
+"A, colonne e prodotti (controllo positivo)",AUTO_MED,"tutte le righe, nel campione",15600,0.9622609335532303,1125.244193045979,119.58479463260761,0.0
+"A, colonne e prodotti (controllo positivo)",AUTO_MED,"uniforme, nel campione",7800,0.9601165799919626,1125.244193045979,150.51140840872932,0.0
+"A, colonne e prodotti (controllo positivo)",AUTO_MED,"guidato, nel campione",7800,0.9472641236609763,995.7884665850952,77.11914258772953,0.0
+"A, colonne e prodotti (controllo positivo)",AUTO_MED,"6 scenari di valutazione, fuori campione",4680,0.9545626048251213,905.5261697685346,101.78729718813739,0.0
+"A, colonne e prodotti (controllo positivo)",AUTO_MED,"dentro ogni scenario, nel campione",15600,0.9676210413055959,925.338784572255,110.76736498349791,0.0
+"A, colonne e prodotti (controllo positivo)",AMB_ALS,"tutte le righe, nel campione",15600,0.9924730640922599,488.16092526253374,47.22281751406855,0.0
+"A, colonne e prodotti (controllo positivo)",AMB_ALS,"uniforme, nel campione",7800,0.9922786434243042,488.16092526253374,58.80118508323394,0.0
+"A, colonne e prodotti (controllo positivo)",AMB_ALS,"guidato, nel campione",7800,0.9888642803248776,469.6378539689895,31.660853127186982,0.0
+"A, colonne e prodotti (controllo positivo)",AMB_ALS,"6 scenari di valutazione, fuori campione",4680,0.9914894382888902,456.81135760897246,38.898526237679036,0.0
+"A, colonne e prodotti (controllo positivo)",AMB_ALS,"dentro ogni scenario, nel campione",15600,0.9931705177109108,480.02762292945204,44.98178422201449,0.0
+"A, colonne e prodotti (controllo positivo)",AMB_ILS,"tutte le righe, nel campione",15600,1.0,2.546585164964199e-11,4.677144260581514e-12,1.0
+"A, colonne e prodotti (controllo positivo)",AMB_ILS,"uniforme, nel campione",7800,1.0,2.546585164964199e-11,5.241337468725443e-12,1.0
+"A, colonne e prodotti (controllo positivo)",AMB_ILS,"guidato, nel campione",7800,1.0,1.8189894035458565e-11,4.034815783591111e-12,1.0
+"A, colonne e prodotti (controllo positivo)",AMB_ILS,"6 scenari di valutazione, fuori campione",4680,1.0,7.275957614183426e-12,2.759690746684618e-12,1.0
+"A, colonne e prodotti (controllo positivo)",AMB_ILS,"dentro ogni scenario, nel campione",15600,1.0,1.7280399333685637e-11,5.238435736543212e-12,1.0
+"A, colonne e prodotti (controllo positivo)",CMR,"tutte le righe, nel campione",15600,1.0,4.990852175978944e-11,9.767525322152134e-12,1.0
+"A, colonne e prodotti (controllo positivo)",CMR,"uniforme, nel campione",7800,1.0,4.990852175978944e-11,1.0789332987082484e-11,1.0
+"A, colonne e prodotti (controllo positivo)",CMR,"guidato, nel campione",7800,1.0,3.842615114990622e-11,8.625508421630581e-12,1.0
+"A, colonne e prodotti (controllo positivo)",CMR,"6 scenari di valutazione, fuori campione",4680,1.0,2.091837814077735e-11,6.277045413473417e-12,1.0
+"A, colonne e prodotti (controllo positivo)",CMR,"dentro ogni scenario, nel campione",15600,1.0,5.184119800105691e-11,9.59532797725025e-12,1.0
