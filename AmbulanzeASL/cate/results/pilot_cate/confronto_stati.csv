@@ -1,13 +1,13 @@
-misura,v1,v2,v3
-stati,100.0,100.0,100.0
-stati con meno di 6 medici residui,0.53,0.13,0.15
-stati con 0 infermieri residui,0.01,0.0,0.0
-"medici residui, mediana",5.0,27.5,25.0
-"mezzi per stato, media (PSAUT inclusi)",23.88,11.1,12.69
-"mezzi per stato, massimo",84.0,31.0,28.0
-n_AUTO_MED medio,3.15,2.33,2.35
-n_AMB_ALS medio,3.05,2.29,2.63
-n_CMR medio,2.93,2.38,2.57
-n_AMB_ILS medio,12.75,2.1,3.14
-n_AMB_ILS massimo,65.0,9.0,13.0
-stati con almeno 6 ILS,0.48,0.08,0.14
+misura,v1,v2,v3,v4,v4 uniforme,v4 guidato
+stati,100.0,100.0,100.0,200.0,100.0,100.0
+stati con meno di 6 medici residui,0.53,0.13,0.15,0.14,0.15,0.13
+stati con 0 infermieri residui,0.01,0.0,0.0,0.0,0.0,0.0
+"medici residui, mediana",5.0,27.5,25.0,25.0,25.0,25.0
+"mezzi per stato, media (PSAUT inclusi)",23.88,11.1,12.69,12.33,12.69,11.97
+"mezzi per stato, massimo",84.0,31.0,28.0,29.0,28.0,29.0
+n_AUTO_MED medio,3.15,2.33,2.35,2.83,2.35,3.31
+n_AMB_ALS medio,3.05,2.29,2.63,2.24,2.63,1.85
+n_CMR medio,2.93,2.38,2.57,2.21,2.57,1.85
+n_AMB_ILS medio,12.75,2.1,3.14,3.05,3.14,2.96
+n_AMB_ILS massimo,65.0,9.0,13.0,13.0,13.0,6.0
+stati con almeno 6 ILS,0.48,0.08,0.14,0.14,0.14,0.14

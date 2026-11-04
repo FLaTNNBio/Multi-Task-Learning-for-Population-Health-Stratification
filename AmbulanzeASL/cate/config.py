@@ -47,8 +47,8 @@ DEMAND_FILES = ["demand_by_comune_code.csv", "weighted_demand_by_comune_code.csv
 CODES = ["ROSSO", "GIALLO", "VERDE", "BIANCO"]
 BASE_THRESHOLDS = {"ROSSO": 8.0, "GIALLO": 20.0, "VERDE": 30.0, "BIANCO": 45.0}
 
-# Bracci del trial emulato (W): 0 = nessun mezzo (controllo). PSAUT esclusi.
-ARMS = ["NONE", "AUTO_MED", "AMB_ALS", "AMB_ILS", "CMR"]
+# Bracci del trial emulato (W). PSAUT esclusi; nessun controllo: il suo esito è zero per costruzione.
+ARMS = ["AUTO_MED", "AMB_ALS", "AMB_ILS", "CMR"]
 
 # -------------------- Configurazione fissa dell'oracolo (run di riferimento) --------------------
 # Valori come stringhe nel formato della CLI di allocator_cp_sat.py.
@@ -132,7 +132,8 @@ N_RANDOM_PLANS = 10                      # estrazioni per scenario
 
 # -------------------- Dataset CATE (passo 7) --------------------
 
-CATE_N_STATES = 5                        # K: stati del piano estratti per scenario
+CATE_N_STATES = 10                       # K: stati del piano estratti per scenario (metà uniformi, metà guidati)
+CATE_GUIDED_POWER = 8.0                  # stati guidati: probabilità di un mezzo proporzionale a guadagno ** potenza
 CATE_STATE_SEED = 20261104               # estrazione degli stati del piano
 CATE_W_SEED = 20261105                   # randomizzazione a blocchi del trattamento W
 N_NEAR_COMMUNES = 5                      # comuni vicini usati per il tempo medio di una base

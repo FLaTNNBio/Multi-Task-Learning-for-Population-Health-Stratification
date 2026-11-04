@@ -1,8 +1,8 @@
 {
-  "creato": "2026-11-03T18:05:43",
-  "versione_codice": "7ffb754-dirty",
+  "creato": "2026-11-04T13:56:57",
+  "versione_codice": "c5be22c-dirty",
   "dataset": "cate_pilot",
-  "dataset_creato": "2026-11-03T18:05:27",
+  "dataset_creato": "2026-11-04T13:56:20",
   "scenari_addestramento": [
     "S0001",
     "S0003",
@@ -32,5 +32,5 @@
   "alberi": 300,
   "n_covariate_tutte": 35,
   "n_covariate_ridotte": 27,
-  "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate. Il braccio NONE ha effetto sempre zero e non richiede un modello."
+  "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate."
 }

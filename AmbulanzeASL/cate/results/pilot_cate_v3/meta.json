@@ -1,0 +1,36 @@
+{
+  "creato": "2026-11-03T18:05:43",
+  "versione_codice": "7ffb754-dirty",
+  "dataset": "cate_pilot",
+  "dataset_creato": "2026-11-03T18:05:27",
+  "scenari_addestramento": [
+    "S0001",
+    "S0003",
+    "S0009",
+    "S0010",
+    "S0011",
+    "S0012",
+    "S0014",
+    "S0015",
+    "S0017",
+    "S0018",
+    "S0019",
+    "S0021",
+    "S0023",
+    "S0026"
+  ],
+  "scenari_valutazione": [
+    "S0005",
+    "S0006",
+    "S0007",
+    "S0008",
+    "S0022",
+    "S0027"
+  ],
+  "seed_split": 20261106,
+  "seed_rf": 20261107,
+  "alberi": 300,
+  "n_covariate_tutte": 35,
+  "n_covariate_ridotte": 27,
+  "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate. Il braccio NONE ha effetto sempre zero e non richiede un modello."
+}

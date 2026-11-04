@@ -23,7 +23,7 @@ from sklearn.ensemble import RandomForestRegressor
 
 from cate import config as cfg
 from cate import scenarios as sc
-from cate.dataset import ARMS, VEHICLE_ARMS
+from cate.dataset import ARMS
 from cate.features import COVERAGE_QUOTA_NAMES, FEATURE_NAMES
 
 ZERO = 1e-9
@@ -70,14 +70,14 @@ def _best_counts(tau: np.ndarray, allowed: np.ndarray) -> dict:
 
 
 def best_arm_table(data: pd.DataFrame) -> pd.DataFrame:
-    tau = data[[f"tau_{a}" for a in VEHICLE_ARMS]].to_numpy()
-    adm = data[[f"adm_{a}" for a in VEHICLE_ARMS]].to_numpy()
+    tau = data[[f"tau_{a}" for a in ARMS]].to_numpy()
+    adm = data[[f"adm_{a}" for a in ARMS]].to_numpy()
     every = _best_counts(tau, np.ones_like(adm))
     allowed = _best_counts(tau, adm)
     rows = [{"braccio": a, "tutti_tra_i_migliori": every["tied"][i], "tutti_unico_migliore": every["only"][i],
              "ammessi_tra_i_migliori": allowed["tied"][i], "ammessi_unico_migliore": allowed["only"][i]}
-            for i, a in enumerate(VEHICLE_ARMS)]
-    rows.append({"braccio": "nessun guadagno (NONE)", "tutti_tra_i_migliori": every["no_gain"], "tutti_unico_migliore": every["no_gain"],
+            for i, a in enumerate(ARMS)]
+    rows.append({"braccio": "nessun guadagno", "tutti_tra_i_migliori": every["no_gain"], "tutti_unico_migliore": every["no_gain"],
                  "ammessi_tra_i_migliori": allowed["no_gain"], "ammessi_unico_migliore": allowed["no_gain"]})
     return pd.DataFrame(rows)
 
@@ -85,8 +85,8 @@ def best_arm_table(data: pd.DataFrame) -> pd.DataFrame:
 def equal_effects(data: pd.DataFrame) -> pd.DataFrame:
     """Quota di righe in cui due bracci hanno lo stesso effetto, escluse quelle dove sono entrambi nulli."""
     rows = []
-    for i, a in enumerate(VEHICLE_ARMS):
-        for b in VEHICLE_ARMS[i + 1:]:
+    for i, a in enumerate(ARMS):
+        for b in ARMS[i + 1:]:
             x, y = data[f"tau_{a}"], data[f"tau_{b}"]
             some = (x.abs() > ZERO) | (y.abs() > ZERO)
             rows.append({"bracci": f"{a} / {b}", "quota_uguali": ((x - y).abs() <= ZERO).mean(),
@@ -105,8 +105,8 @@ def _pehe(y: np.ndarray, pred: np.ndarray) -> float:
 
 def random_forests(data: pd.DataFrame, train_ids: list, features: list, label: str):
     train, test = data[data["scenario_id"].isin(train_ids)], data[~data["scenario_id"].isin(train_ids)]
-    rows, by_scenario = [], []
-    for arm in VEHICLE_ARMS:
+    rows, by_scenario, by_kind = [], [], []
+    for arm in ARMS:
         part = train[train["W_arm"] == arm]
         rf = RandomForestRegressor(n_estimators=cfg.PILOT_RF_TREES, random_state=cfg.PILOT_RF_SEED, n_jobs=-1)
         rf.fit(part[features].to_numpy(), part["Y"].to_numpy())
@@ -122,7 +122,10 @@ def random_forests(data: pd.DataFrame, train_ids: list, features: list, label: s
         for sid, idx in test.groupby("scenario_id").indices.items():
             by_scenario.append({"covariate": label, "braccio": arm, "scenario_id": sid, "r2_rf": _r2(true[idx], pred[idx]),
                                 "pehe_rf": _pehe(true[idx], pred[idx]), "pehe_media": _pehe(true[idx], mean_pred[idx])})
-    return rows, by_scenario
+        for kind, idx in test.groupby("state_kind").indices.items():
+            by_kind.append({"covariate": label, "braccio": arm, "tipo_stato": kind, "media_tau": true[idx].mean(), "r2_rf": _r2(true[idx], pred[idx]),
+                            "pehe_rf": _pehe(true[idx], pred[idx]), "pehe_media": _pehe(true[idx], mean_pred[idx])})
+    return rows, by_scenario, by_kind
 
 
 def run(data_dir: Path = cfg.CATE_PILOT_DIR, out_dir: Path = cfg.PILOT_RESULTS_DIR) -> None:
@@ -136,7 +139,7 @@ def run(data_dir: Path = cfg.CATE_PILOT_DIR, out_dir: Path = cfg.PILOT_RESULTS_D
     stats = arm_statistics(data)
     best = best_arm_table(data)
     equal = equal_effects(data)
-    tau_cols = [f"tau_{a}" for a in VEHICLE_ARMS]
+    tau_cols = [f"tau_{a}" for a in ARMS]
     pearson = data[tau_cols].corr(method="pearson")
     spearman = data[tau_cols].corr(method="spearman")
     within = data[tau_cols].sub(data.groupby(["scenario_id", "state_id"])[tau_cols].transform("mean")).corr()
@@ -148,10 +151,11 @@ def run(data_dir: Path = cfg.CATE_PILOT_DIR, out_dir: Path = cfg.PILOT_RESULTS_D
     if set(train_ids) & set(test_ids):
         raise RuntimeError("Scenari in comune tra addestramento e valutazione")
     reduced = [f for f in FEATURE_NAMES if f not in COVERAGE_QUOTA_NAMES]
-    r1, s1 = random_forests(data, train_ids, FEATURE_NAMES, "tutte")
-    r2, s2 = random_forests(data, train_ids, reduced, "senza quote di copertura")
+    r1, s1, k1 = random_forests(data, train_ids, FEATURE_NAMES, "tutte")
+    r2, s2, k2 = random_forests(data, train_ids, reduced, "senza quote di copertura")
     rf = pd.DataFrame(r1 + r2)
     rf_scen = pd.DataFrame(s1 + s2)
+    rf_kind = pd.DataFrame(k1 + k2)
     spread = (rf_scen.groupby(["covariate", "braccio"], sort=False)
               .agg(r2_min=("r2_rf", "min"), r2_max=("r2_rf", "max"), pehe_min=("pehe_rf", "min"), pehe_max=("pehe_rf", "max")).reset_index())
 
@@ -164,18 +168,19 @@ def run(data_dir: Path = cfg.CATE_PILOT_DIR, out_dir: Path = cfg.PILOT_RESULTS_D
     within.to_csv(out_dir / "correlazioni_dentro_stato.csv")
     rf.to_csv(out_dir / "random_forest.csv", index=False)
     rf_scen.to_csv(out_dir / "random_forest_per_scenario.csv", index=False)
+    rf_kind.to_csv(out_dir / "random_forest_per_tipo_stato.csv", index=False)
     (out_dir / "meta.json").write_text(json.dumps({
         "creato": datetime.now().isoformat(timespec="seconds"), "versione_codice": sc._code_version(),
         "dataset": str(data_dir.name), "dataset_creato": meta["creato"], "scenari_addestramento": train_ids,
         "scenari_valutazione": test_ids, "seed_split": cfg.PILOT_SPLIT_SEED, "seed_rf": cfg.PILOT_RF_SEED, "alberi": cfg.PILOT_RF_TREES,
         "n_covariate_tutte": len(FEATURE_NAMES), "n_covariate_ridotte": len(reduced),
-        "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate. "
-                "Il braccio NONE ha effetto sempre zero e non richiede un modello.",
+        "note": "Valutazione sugli effetti veri; PEHE = radice dell'errore quadratico medio, in chiamate pesate.",
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print("\n1. Dimensioni\n", size.round(3).to_string(index=False))
     print("\n2. Effetti per braccio\n", stats.round(3).to_string(index=False))
     print("\nBraccio migliore\n", best.to_string(index=False))
+    print("\nPer tipo di stato\n", rf_kind.round(3).to_string(index=False))
     print("\nEffetti uguali\n", equal.round(3).to_string(index=False))
     print("\n3. Pearson\n", pearson.round(3).to_string())
     print("\nSpearman\n", spearman.round(3).to_string())

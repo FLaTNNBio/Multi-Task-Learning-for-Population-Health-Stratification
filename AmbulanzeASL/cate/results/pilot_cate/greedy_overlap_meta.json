@@ -1,0 +1,12 @@
+{
+  "creato": "2026-11-04T13:57:05",
+  "versione_codice": "c5be22c-dirty",
+  "dati": {
+    "v3": "C:\\Users\\andre\\Desktop\\Ambulanze_v2\\AmbulanzeASL\\cate\\data\\cate_pilot_v3",
+    "v4": "C:\\Users\\andre\\Desktop\\Ambulanze_v2\\AmbulanzeASL\\cate\\data\\cate_pilot"
+  },
+  "stato_vicino": {
+    "copertura_punti": 3.0,
+    "mezzi_medico": 2
+  }
+}
