@@ -2,8 +2,8 @@
 
 *File generato automaticamente da `cate/dataset.py`: non modificarlo a mano.*
 
-- **Creato:** 2026-11-03T17:56:27
-- **Versione del codice:** 0d0fb3f-dirty
+- **Creato:** 2026-11-03T18:05:27
+- **Versione del codice:** 7ffb754-dirty
 - **Scenari:** 20 (train); **stati per scenario (K):** 5; **basi:** 78; **righe:** 7800
 - **Seed:** stati 20261104, W 20261105
 
@@ -11,7 +11,7 @@
 
 Ogni riga è un'unità (scenario, stato del piano, base candidata). La domanda è **sintetica** e la fascia di gravità è estratta a caso: i risultati vanno presentati come dati plausibili, non come stima della domanda reale. Tempi OD ed elenco dei comuni vengono da dati reali o modellati su rete reale.
 
-Gli stati del piano: PSAUT fissi e risorse degli ILS esistenti riservate; quota uniforme tra 0 e 1 di medici e budget disponibili; mezzi casuali tra gli ammissibili finché una delle due risorse raggiunge la quota o i medici residui non bastano per un altro mezzo. Uno stato può quindi non avere ancora piazzato tutti gli ILS obbligatori. La quota estratta è in `states.parquet` (`quota_risorse`) e non è una covariata.
+Gli stati del piano: PSAUT fissi e risorse degli ILS esistenti riservate; numero uniforme di ILS esistenti da 0 a 6 in basi a caso; quota uniforme tra 0 e 1 di medici e budget disponibili; altri mezzi casuali tra gli ammissibili finché una delle due risorse raggiunge la quota o i medici residui non bastano per un altro mezzo. ILS aggiuntivi solo con tutti gli ILS esistenti piazzati. Uno stato può quindi non avere ancora piazzato tutti gli ILS obbligatori. Quota e ILS estratti sono in `states.parquet` (`quota_risorse`, `ils_esistenti`); non sono covariate, ma `n_AMB_ILS` conta gli ILS presenti.
 
 Le soglie sono quelle globali dell'oracolo. A parità di base gli effetti sono ordinati per costruzione (AUTO_MED ≥ AMB_ALS ≥ CMR ≥ AMB_ILS), per velocità e regola del medico.
 

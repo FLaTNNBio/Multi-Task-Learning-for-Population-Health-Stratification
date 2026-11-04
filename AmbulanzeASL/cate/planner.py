@@ -272,13 +272,23 @@ def random_plan(cat: SlotCatalog, effects, limits: Limits, rng: np.random.Genera
 
 # -------------------- Stati casuali del piano (dataset CATE) --------------------
 
-def random_partial_state(cat: SlotCatalog, effects, limits: Limits, rng: np.random.Generator) -> Tuple[_State, float]:
-    """Stato del piano casuale e quota di risorse estratta. Parte da PSAUT attivi e risorse degli ILS esistenti riservate,
-    estrae una quota uniforme tra 0 e 1 e aggiunge coppie (tipo, base) uniformi tra le ammissibili finché medici o budget
-    disponibili non raggiungono quella quota: l'ultimo mezzo può superarla, mai i limiti dello scenario.
+def random_partial_state(cat: SlotCatalog, effects, limits: Limits,
+                         rng: np.random.Generator) -> Tuple[_State, float, int]:
+    """Stato del piano casuale, quota di risorse e numero di ILS esistenti estratti. Parte da PSAUT attivi e risorse degli
+    ILS esistenti riservate; piazza un numero uniforme di ILS esistenti (da 0 a tutti) in basi a caso; estrae una quota
+    uniforme tra 0 e 1 e aggiunge altri mezzi uniformi tra gli ammissibili finché medici o budget disponibili non
+    raggiungono quella quota: l'ultimo mezzo può superarla, mai i limiti dello scenario.
+    Finché restano ILS esistenti non si aggiungono ILS: il greedy userebbe prima quelli, quindi il numero estratto resta
+    esatto; solo con tutti gli ILS esistenti piazzati si possono acquistarne altri.
     Ci si ferma anche quando i medici residui non bastano per un altro mezzo: gli ILS non li consumano, quindi
     continuare porterebbe ad accumularli a fine sequenza."""
     st = _initial_state(cat, effects, limits)
+    n_ils = int(rng.integers(len(cat.mandatory_families) + 1))
+    for fam in cat.mandatory_families[:n_ils]:   # gli ILS esistenti sono intercambiabili
+        bases = [b for b in effects.bases if (fam, b) in cat.family_slot]
+        base = bases[int(rng.integers(len(bases)))]
+        _apply(st, cat, effects, (cat.family_slot[(fam, base)], fam, 0.0))
+    types = [t for t in effects.types if n_ils == len(cat.mandatory_families) or not _is_mandatory_type(cat, t)]
     quota = float(rng.random())
     doctor_need = max(r["doctors_need"] for r in cat.rows.values())
     doctors_start, budget_start = st.doctors_left, st.budget_left
@@ -287,12 +297,16 @@ def random_partial_state(cat: SlotCatalog, effects, limits: Limits, rng: np.rand
             break
         if limits.budget_total is not None and budget_start - st.budget_left >= quota * budget_start:
             break
-        options = [opt for tipo in effects.types for base in effects.bases
+        options = [opt for tipo in types for base in effects.bases
                    if (opt := _option(st, cat, tipo, base)) is not None]
         if not options:
             break
         _apply(st, cat, effects, options[int(rng.integers(len(options)))])
-    return st, quota
+    return st, quota, n_ils
+
+
+def _is_mandatory_type(cat: SlotCatalog, tipo: str) -> bool:
+    return any(cat.family_rows[f]["tipo"] == tipo for f in cat.mandatory_families)
 
 
 def is_admissible(st: _State, cat: SlotCatalog, tipo: str, base: str) -> bool:

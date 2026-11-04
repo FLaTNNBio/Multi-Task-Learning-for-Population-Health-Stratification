@@ -58,7 +58,7 @@ def build_scenario(scenario: pd.Series, k_states: int, base_sim: CoverageSimulat
 
     rows, state_rows = [], []
     for state_id in range(k_states):
-        st, quota = random_partial_state(cat, effects, limits, np.random.default_rng([cfg.CATE_STATE_SEED, num, state_id]))
+        st, quota, n_ils = random_partial_state(cat, effects, limits, np.random.default_rng([cfg.CATE_STATE_SEED, num, state_id]))
         gains = effects.gains(st.covered)
         table = pd.DataFrame({"scenario_id": sid, "state_id": state_id, "base": cat.bases})
         table["tau_NONE"] = 0.0
@@ -67,7 +67,8 @@ def build_scenario(scenario: pd.Series, k_states: int, base_sim: CoverageSimulat
             table[f"tau_{arm}"] = gains[effects.tidx[arm]]
             table[f"adm_{arm}"] = [is_admissible(st, cat, arm, b) for b in cat.bases]
         rows.append(pd.concat([table, builder.state_features(st)], axis=1))
-        state_rows += [{"scenario_id": sid, "state_id": state_id, "quota_risorse": quota, "site_id": s} for s in st.plan]
+        state_rows += [{"scenario_id": sid, "state_id": state_id, "quota_risorse": quota, "ils_esistenti": n_ils, "site_id": s}
+                       for s in st.plan]
 
     data = pd.concat(rows, ignore_index=True)
 
@@ -109,7 +110,7 @@ def _write_datasheet(out_dir: Path, meta: dict) -> None:
         "Ogni riga è un'unità (scenario, stato del piano, base candidata). La domanda è **sintetica** e la fascia di gravità è estratta a caso: "
         "i risultati vanno presentati come dati plausibili, non come stima della domanda reale. Tempi OD ed elenco dei comuni vengono da dati reali o modellati su rete reale.", "",
         f"Gli stati del piano: {meta['stati_metodo']} Uno stato può quindi non avere ancora piazzato tutti gli ILS obbligatori. "
-        "La quota estratta è in `states.parquet` (`quota_risorse`) e non è una covariata.", "",
+        "Quota e ILS estratti sono in `states.parquet` (`quota_risorse`, `ils_esistenti`); non sono covariate, ma `n_AMB_ILS` conta gli ILS presenti.", "",
         "Le soglie sono quelle globali dell'oracolo. A parità di base gli effetti sono ordinati per costruzione (AUTO_MED ≥ AMB_ALS ≥ CMR ≥ AMB_ILS), per velocità e regola del medico.", "",
         "## Identificativi, trattamento ed esito", "", *table(ids), "",
         "## Effetti veri", "", *table(tau), "",
@@ -152,9 +153,10 @@ def build_dataset(scenarios: pd.DataFrame, out_dir: Path, k_states: int = cfg.CA
         "seed_stati": cfg.CATE_STATE_SEED,
         "seed_W": cfg.CATE_W_SEED,
         "k_stati": k_states,
-        "stati_metodo": "PSAUT fissi e risorse degli ILS esistenti riservate; quota uniforme tra 0 e 1 di medici e budget disponibili; "
-                        "mezzi casuali tra gli ammissibili finché una delle due risorse raggiunge la quota o i medici residui "
-                        "non bastano per un altro mezzo.",
+        "stati_metodo": "PSAUT fissi e risorse degli ILS esistenti riservate; numero uniforme di ILS esistenti da 0 a 6 in basi a caso; "
+                        "quota uniforme tra 0 e 1 di medici e budget disponibili; altri mezzi casuali tra gli ammissibili finché una "
+                        "delle due risorse raggiunge la quota o i medici residui non bastano per un altro mezzo. ILS aggiuntivi "
+                        "solo con tutti gli ILS esistenti piazzati.",
         "bracci": ARMS,
         "propensity": 1 / len(ARMS),
         "n_scenari": len(scenarios),
@@ -215,6 +217,18 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6) -> 
     # ricalcolo da zero
     base_sim = CoverageSimulator(cfg.DATA_DIR)
     cat = SlotCatalog(cfg.DATA_DIR)
+
+    # il numero di ILS esistenti estratto deve essere quello presente nello stato; ILS acquistati solo con tutti piazzati
+    fam = states["site_id"].map(lambda x: cat.rows[x]["reloc_family"])
+    tipo = states["site_id"].map(lambda x: cat.rows[x]["tipo"])
+    mandatory = fam.isin(cat.mandatory_families)
+    keys = [states["scenario_id"], states["state_id"]]
+    placed_ils = mandatory.groupby(keys).sum()
+    bought_ils = ((tipo == "AMB_ILS") & ~mandatory).groupby(keys).sum()
+    drawn = states.groupby(["scenario_id", "state_id"])["ils_esistenti"].first()
+    report("ILS esistenti nello stato pari a quelli estratti", placed_ils.equals(drawn.astype(placed_ils.dtype)))
+    report("ILS acquistati solo con tutti gli esistenti piazzati",
+           (bought_ils[drawn < len(cat.mandatory_families)] == 0).all())
     sample = data.sample(n=min(n_recompute, len(data)), random_state=cfg.CATE_W_SEED)
     worst, checked, bad_state = 0.0, 0, 0
     for (sid, state_id), rows in sample.groupby(["scenario_id", "state_id"]):
