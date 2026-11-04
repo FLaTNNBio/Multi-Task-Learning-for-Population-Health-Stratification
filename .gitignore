@@ -209,4 +209,6 @@ __marimo__/
 /AmbulanzeASL/runs
 /AmbulanzeASL/.idea
 AmbulanzeASL/.idea/AmbulanzeASL.iml
-/AmbulanzeASL/.idea
+/AmbulanzeASL/cate/data/oracle_inputs/
+/AmbulanzeASL/cate/results/oracle_runs/
+
