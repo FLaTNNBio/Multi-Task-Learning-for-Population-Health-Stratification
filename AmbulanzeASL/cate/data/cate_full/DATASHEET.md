@@ -2,8 +2,8 @@
 
 *File generato automaticamente da `cate/dataset.py`: non modificarlo a mano.*
 
-- **Creato:** 2026-11-04T22:29:48
-- **Versione del codice:** 0e09233-dirty
+- **Creato:** 2026-11-05T12:20:44
+- **Versione del codice:** a025525
 - **Scenari:** 1000 (train 700, val 150, test 150); **stati per scenario (K):** 10; **basi:** 78; **righe:** 780000
 - **Seed:** stati 20261104, W 20261105
 - **File:** `dataset_train.parquet` 91.4 MB, `dataset_val.parquet` 20.0 MB, `dataset_test.parquet` 19.7 MB. Si rigenerano con `python -m cate.dataset genera --completo`.
