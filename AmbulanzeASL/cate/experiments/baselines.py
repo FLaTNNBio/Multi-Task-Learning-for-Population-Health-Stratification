@@ -11,7 +11,7 @@ e la quota di miglioramento recuperata da greedy e greedy + scambi:
 Dove la flotta attuale viola i vincoli non è un punto di partenza ammissibile: la quota non è confrontabile,
 quindi il riepilogo principale usa solo gli scenari dove la flotta è ammissibile.
 
-Legge cate/results/gate_val150/gate_table.parquet e scrive nella stessa cartella: baselines_table (parquet e csv),
+Legge gate_table.parquet da config.GATE_REF_DIR (planner fisso) e scrive nella stessa cartella: baselines_table (parquet e csv),
 baselines_riepilogo.csv, flotta_violazioni.csv, random_plans.parquet, baselines_meta.json.
 
 Uso (dalla cartella AmbulanzeASL):
@@ -55,7 +55,7 @@ def _summary(df: pd.DataFrame, group: str) -> list:
     return rows
 
 
-def run(in_dir: Path = cfg.GATE_VAL150_DIR, n_random: int = cfg.N_RANDOM_PLANS) -> pd.DataFrame:
+def run(in_dir: Path = cfg.GATE_REF_DIR, n_random: int = cfg.N_RANDOM_PLANS) -> pd.DataFrame:
     gate = pd.read_parquet(in_dir / "gate_table.parquet")
     scen = sc.load_scenarios().set_index("scenario_id")
     base_sim = CoverageSimulator(cfg.DATA_DIR)

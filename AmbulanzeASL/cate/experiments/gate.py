@@ -5,11 +5,14 @@ cate/experiments/gate.py — Cancello (passo 5): greedy con effetti veri contro 
 Per i primi N scenari di validation confronta oracolo, greedy e greedy + scambi locali su copertura, medici,
 costo e tempo. I costi vengono dalle stesse formule di solve_mip (come run_summary.csv).
 Attenzione nella lettura: con lambda_cost = 0 l'oracolo non minimizza i costi, quindi il suo costo non è un minimo.
+Il planner è quello fisso (config.PLANNER_DEFAULT); la versione del cancello del 2 nov resta con --planner attuale.
+Nelle tabelle cov_greedy è il greedy del planner scelto, cov_swap il piano finale.
 
-Uscite in cate/results/gate/: gate_table (parquet e csv), plans.parquet, meta.json.
+Uscite in cate/results/gate_val<n>_<planner>/: gate_table (parquet e csv), plans.parquet, meta.json.
 
 Uso (dalla cartella AmbulanzeASL):
-    python -m cate.experiments.gate [--n 10]
+    python -m cate.experiments.gate --n 150 --riusa-oracolo
+    python -m cate.experiments.gate --n 150 --riusa-oracolo --planner attuale --out <cartella>
     python -m cate.experiments.gate --solo-controllo
 """
 
@@ -19,7 +22,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 import pandas as pd
 
@@ -27,9 +30,17 @@ from cate import config as cfg
 from cate import scenarios as sc
 from cate.coverage import CODES, CoverageSimulator
 from cate.models.true_effects import TrueEffects
-from cate.planner import Limits, SlotCatalog, greedy_plan, improve_by_moves
+from cate.planner import Limits, SlotCatalog, build_plan, greedy_plan
 
 TOL = 1e-6
+PLANNER_CRITERION = {"insieme": "ratio", "attuale": "gain"}
+PLANNER_DESCRIPTION = {
+    "insieme": {"criterio_greedy": "guadagno / costo marginale sul budget, solo con limite di budget; senza limite guadagno",
+                "scambi": "un mezzo con qualsiasi tipo e base entro le risorse (ILS esistenti: solo base); a copertura uguale vale il "
+                          "risparmio sul budget; poi aggiunte con le risorse liberate"},
+    "attuale": {"criterio_greedy": "guadagno di copertura; a parità mezzo esistente, poi costo, poi alfabetico",
+                "scambi": "spostamento di base di un mezzo (stesso tipo e origine), il migliore a ogni iterazione"},
+}
 
 
 def oracle_plan(run_dir: Path) -> List[str]:
@@ -80,8 +91,13 @@ def _plan_rows(sid: str, method: str, cat: SlotCatalog, plan: List[str]) -> List
     return rows
 
 
-def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Path = cfg.GATE_DIR) -> pd.DataFrame:
-    out_dir = Path(out_dir)
+def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Optional[Path] = None, planner: str = cfg.PLANNER_DEFAULT,
+             reuse_oracle: bool = False) -> pd.DataFrame:
+    """reuse_oracle: legge i run già salvati in oracle_runs invece di rilanciare il solver, così il confronto resta
+    sugli stessi piani dell'oracolo. Le cartelle storiche gate e gate_val150 non si sovrascrivono."""
+    out_dir = Path(out_dir) if out_dir else cfg.RESULTS_DIR / f"gate_val{n}_{planner}"
+    if out_dir.resolve() in (cfg.GATE_DIR.resolve(), cfg.GATE_VAL150_DIR.resolve()):
+        raise ValueError(f"{out_dir} è un risultato storico: usa un'altra cartella")
     out_dir.mkdir(parents=True, exist_ok=True)
     scen = sc.load_scenarios()
     val = scen[scen["split"] == "val"].sort_values("scenario_id").head(n)
@@ -100,21 +116,25 @@ def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Path = cfg.GATE_DIR) -> pd.
         effects = TrueEffects(sim, cat.types, cat.bases)
 
         # oracolo (senza limite di tempo: la soluzione è ottima, se non è vuota)
-        t0 = time.perf_counter()
-        run_dir = sc.run_oracle(scenario)
-        t_oracle_wall = time.perf_counter() - t0
+        if reuse_oracle:
+            run_dir, t_oracle_wall = cfg.ORACLE_RUNS_DIR / sid, float("nan")
+        else:
+            t0 = time.perf_counter()
+            run_dir = sc.run_oracle(scenario)
+            t_oracle_wall = time.perf_counter() - t0
         summ = pd.read_csv(run_dir / "run_summary.csv").iloc[0]
         p_oracle = oracle_plan(run_dir)
         if not p_oracle:
             raise RuntimeError(f"L'oracolo non ha trovato soluzioni su {sid}")
 
-        # greedy e scambi
+        # greedy e scambi: il tempo del greedy è misurato a parte perché build_plan li esegue in sequenza
         t0 = time.perf_counter()
-        p_greedy = greedy_plan(cat, effects, limits)
+        greedy_plan(cat, effects, limits, PLANNER_CRITERION[planner])
         t_greedy = time.perf_counter() - t0
         t0 = time.perf_counter()
-        p_swap, n_moves = improve_by_moves(cat, effects, p_greedy)
-        t_swap = time.perf_counter() - t0
+        p_swap, info = build_plan(cat, effects, limits, planner)
+        t_swap = max(0.0, time.perf_counter() - t0 - t_greedy)
+        p_greedy, n_moves = info["greedy"], info["scambi"]
 
         # ogni piano passa dallo stesso controllo dei vincoli
         for name, plan in [("oracolo", p_oracle), ("greedy", p_greedy), ("scambi", p_swap)]:
@@ -139,6 +159,7 @@ def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Path = cfg.GATE_DIR) -> pd.
 
         row["gap_greedy"] = row["cov_oracle"] - row["cov_greedy"]
         row["gap_swap"] = row["cov_oracle"] - row["cov_swap"]
+        row.update({"n_type_changes": info["cambi_tipo"], "n_origin_changes": info["cambi_origine"], "n_additions": info["aggiunte"]})
         row.update({"n_moves": n_moves, "time_oracle_solver_sec": float(summ["elapsed_sec"]),
                     "time_oracle_wall_sec": t_oracle_wall, "time_greedy_sec": t_greedy,
                     "time_swap_sec": t_swap})
@@ -159,8 +180,10 @@ def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Path = cfg.GATE_DIR) -> pd.
         "scenari": table["scenario_id"].tolist(),
         "scenario_seed": cfg.SCENARIO_SEED,
         "split_seed": cfg.SPLIT_SEED,
-        "criterio_greedy": "guadagno di copertura; a parità mezzo esistente, poi costo, poi alfabetico",
-        "scambi": "spostamento di base di un mezzo (stesso tipo e origine), il migliore a ogni iterazione",
+        "planner": planner,
+        **PLANNER_DESCRIPTION[planner],
+        "oracolo_riusato": reuse_oracle,
+        "split": "val",
         "oracolo_config_fissa": cfg.ORACLE_FIXED,
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -172,10 +195,13 @@ def main():
     ap = argparse.ArgumentParser(description="Cancello: greedy con effetti veri contro l'oracolo.")
     ap.add_argument("--n", type=int, default=cfg.GATE_N_SCENARIOS)
     ap.add_argument("--solo-controllo", action="store_true", help="Solo il controllo sul run di riferimento")
+    ap.add_argument("--planner", choices=cfg.PLANNERS, default=cfg.PLANNER_DEFAULT)
+    ap.add_argument("--out", help="Cartella dei risultati (predefinita: cate/results/gate_val<n>_<planner>)")
+    ap.add_argument("--riusa-oracolo", action="store_true", help="Legge i run salvati in oracle_runs invece di rilanciare il solver")
     args = ap.parse_args()
     if args.solo_controllo:
         sys.exit(0 if check_reference(SlotCatalog(cfg.DATA_DIR), CoverageSimulator(cfg.DATA_DIR)) else 1)
-    run_gate(args.n)
+    run_gate(args.n, args.out, args.planner, args.riusa_oracolo)
 
 
 if __name__ == "__main__":

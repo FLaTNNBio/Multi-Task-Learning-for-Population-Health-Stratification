@@ -1,0 +1,8 @@
+{
+  "creato": "2026-11-05T13:10:30",
+  "versione_codice": "3363abb-dirty",
+  "random_seed": 20261103,
+  "n_estrazioni": 10,
+  "piano_casuale": "ILS esistenti in basi a caso, poi (tipo, base) uniformi tra le ammissibili fino a esaurire le risorse; a parità di coppia si usa prima un mezzo esistente",
+  "quota_recuperata": "(metodo - flotta) / (oracolo - flotta), non definita se oracolo <= flotta"
+}

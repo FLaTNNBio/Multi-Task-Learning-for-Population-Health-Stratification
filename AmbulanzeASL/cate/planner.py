@@ -29,6 +29,8 @@ from cate import config as cfg
 from cate.coverage import alloc
 
 EPS = 1e-9
+SWAP_TOL = 1e-6          # chiamate pesate: sotto questa differenza due piani hanno la stessa copertura
+SWAP_MIN_SAVING = 1.0    # euro: risparmio minimo per accettare uno scambio a copertura uguale
 
 
 @dataclass(frozen=True)
@@ -211,21 +213,36 @@ def _option(st: _State, cat: SlotCatalog, tipo: str, base: str) -> Optional[Tupl
     return None
 
 
-def greedy_plan(cat: SlotCatalog, effects, limits: Limits) -> List[str]:
+def _best_addition(st: _State, cat: SlotCatalog, effects, use_ratio: bool) -> Optional[Tuple[str, str, float]]:
+    """Aggiunta ammissibile migliore, None se nessuna fa guadagnare. Con use_ratio il criterio è guadagno / costo sul budget:
+    un'opzione a costo marginale nullo (risorse già riservate, CMR esistente) viene prima di tutte, ordinata per guadagno."""
+    G = effects.gains(st.covered)
+    best_key, best = None, None
+    for t, b in zip(*np.nonzero(G > EPS)):
+        tipo, base = effects.types[t], effects.bases[b]
+        opt = _option(st, cat, tipo, base)
+        if opt is None:
+            continue
+        gain = round(float(G[t, b]), 6)
+        key = (-gain, 0 if opt[1] else 1, opt[2], tipo, base)
+        if use_ratio:
+            key = (-(np.inf if opt[2] <= EPS else gain / opt[2]),) + key
+        if best_key is None or key < best_key:
+            best_key, best = key, opt
+    return best
+
+
+def greedy_plan(cat: SlotCatalog, effects, limits: Limits, criterion: str) -> List[str]:
     """A ogni passo aggiunge la coppia (tipo, base) ammissibile con il guadagno più alto; si ferma quando nessuna
-    aggiunta fa guadagnare. A parità di guadagno: mezzo esistente, poi costo minore, poi ordine alfabetico."""
+    aggiunta fa guadagnare. A parità di guadagno: mezzo esistente, poi costo minore, poi ordine alfabetico.
+    criterion = "ratio": sceglie per guadagno / costo sul budget, solo negli scenari con limite di budget; senza limite
+    il costo non vincola nulla e il piano è quello del criterio "gain"."""
+    if criterion not in ("gain", "ratio"):
+        raise ValueError(f"Criterio sconosciuto: {criterion}")
+    use_ratio = criterion == "ratio" and limits.budget_total is not None
     st = _initial_state(cat, effects, limits)
     while True:
-        G = effects.gains(st.covered)
-        best_key, best = None, None
-        for t, b in zip(*np.nonzero(G > EPS)):
-            tipo, base = effects.types[t], effects.bases[b]
-            opt = _option(st, cat, tipo, base)
-            if opt is None:
-                continue
-            key = (-round(float(G[t, b]), 6), 0 if opt[1] else 1, opt[2], tipo, base)
-            if best_key is None or key < best_key:
-                best_key, best = key, opt
+        best = _best_addition(st, cat, effects, use_ratio)
         if best is None:
             break
         _apply(st, cat, effects, best)
@@ -380,3 +397,117 @@ def improve_by_moves(cat: SlotCatalog, effects, plan: Sequence[str]) -> Tuple[Li
             return plan, n_moves
         plan[best_move[0]] = best_move[1]
         n_moves += 1
+
+
+def _state_from_plan(cat: SlotCatalog, effects, limits: Limits, plan: Sequence[str]) -> _State:
+    """Stato corrispondente a un piano completo, con tutti i mezzi obbligatori già piazzati."""
+    res = cat.resources(plan)
+    budget = np.inf if limits.budget_total is None else limits.budget_total - res["budget_used"]
+    st = _State(limits.doctors_total - res["doctors_used"], limits.nurses_total - res["nurses_used"], budget,
+                np.zeros_like(effects.demand, dtype=bool), plan=list(plan))
+    placed = {cat.rows[s]["reloc_family"] for s in plan}
+    if any(f not in placed for f in cat.mandatory_families):
+        raise ValueError("Il piano non contiene tutti i mezzi obbligatori")
+    for fam, r in sorted(cat.family_rows.items()):
+        if fam not in placed:
+            st.existing_left.setdefault(r["tipo"], []).append(fam)
+    for s in plan:
+        r = cat.rows[s]
+        st.covered |= effects.reach[effects.tidx[r["tipo"]], effects.bidx[r["fixed_commune"]]]
+        if r["is_existing"] == 0:
+            st.purchased.add(s)
+    return st
+
+
+def _swap_target(cat: SlotCatalog, tipo: str, base: str, own_family: str, free: Dict[str, List[str]], used: Set[str]) -> Optional[str]:
+    """Slot che mette `tipo` in `base` dopo aver tolto un mezzo: la sua stessa famiglia se è di questo tipo,
+    poi un mezzo esistente non piazzato, altrimenti un acquisto."""
+    families = ([own_family] if own_family and cat.family_rows[own_family]["tipo"] == tipo else []) + free.get(tipo, [])[:1]
+    for fam in families:
+        sid = cat.family_slot.get((fam, base))
+        if sid is not None and sid not in used:
+            return sid
+    sid = cat.purchase_slot.get((tipo, base))
+    return None if sid is None or sid in used else sid
+
+
+def improve_by_swaps(cat: SlotCatalog, effects, plan: Sequence[str], limits: Limits,
+                     criterion: str) -> Tuple[List[str], dict]:
+    """Sostituisce un mezzo alla volta con un altro di qualsiasi tipo e base, rispettando medici, infermieri e budget.
+    Gli ILS esistenti sono obbligatori e cambiano solo base. Accetta lo scambio che fa guadagnare di più o, a copertura
+    uguale, quello che fa risparmiare di più sul budget. Quando nessuno scambio migliora, prova ad aggiungere mezzi con
+    le risorse liberate (criterio come il greedy) e ricomincia. Restituisce il piano e i conteggi."""
+    use_ratio = criterion == "ratio" and limits.budget_total is not None
+    plan = list(plan)
+    counts = {"scambi": 0, "cambi_tipo": 0, "cambi_origine": 0, "aggiunte": 0}
+    while True:
+        st = _state_from_plan(cat, effects, limits, plan)
+        reach_count = np.zeros_like(effects.demand, dtype=int)
+        for s in plan:
+            r = cat.rows[s]
+            reach_count += effects.reach[effects.tidx[r["tipo"]], effects.bidx[r["fixed_commune"]]]
+        current = effects.value(reach_count > 0)
+        used = set(plan)
+
+        best_rank, best_swap = (SWAP_TOL, 0.0), None
+        for i, s in enumerate(plan):
+            r = cat.rows[s]
+            if r["is_fixed"] == 1:
+                continue
+            fam = r["reloc_family"]
+            types = [r["tipo"]] if fam in cat.mandatory_families else effects.types
+            covered_wo = (reach_count - effects.reach[effects.tidx[r["tipo"]], effects.bidx[r["fixed_commune"]]]) > 0
+            base_value = effects.value(covered_wo)
+            for tipo in types:
+                t = effects.tidx[tipo]
+                gains = ((effects.reach[t] & ~covered_wo[None]) * effects.demand[None]).sum(axis=(1, 2))
+                deltas = base_value + gains - current
+                for b in np.nonzero(deltas >= -SWAP_TOL)[0]:
+                    new = _swap_target(cat, tipo, effects.bases[b], fam, st.existing_left, used)
+                    if new is None:
+                        continue
+                    n = cat.rows[new]
+                    if (n["doctors_need"] > st.doctors_left + r["doctors_need"] + EPS
+                            or n["nurses_need"] > st.nurses_left + r["nurses_need"] + EPS
+                            or n["budget_cost"] > st.budget_left + r["budget_cost"] + EPS):
+                        continue
+                    delta, saving = float(deltas[b]), r["budget_cost"] - n["budget_cost"]
+                    # a copertura uguale conta il risparmio: copertura e costo migliorano sempre, quindi non ci sono cicli
+                    rank = (delta, saving) if delta > SWAP_TOL else (0.0, saving)
+                    if rank[0] == 0.0 and saving <= SWAP_MIN_SAVING:
+                        continue
+                    if best_swap is None or rank > best_rank:
+                        best_rank, best_swap = rank, (i, new)
+        if best_swap is not None:
+            i, new = best_swap
+            old_r, new_r = cat.rows[plan[i]], cat.rows[new]
+            plan[i] = new
+            counts["scambi"] += 1
+            counts["cambi_tipo"] += int(old_r["tipo"] != new_r["tipo"])
+            counts["cambi_origine"] += int(old_r["is_existing"] != new_r["is_existing"])
+            continue
+        addition = _best_addition(st, cat, effects, use_ratio)
+        if addition is None:
+            return plan, counts
+        plan.append(addition[0])
+        counts["aggiunte"] += 1
+
+
+# -------------------- Planner completo --------------------
+
+def build_plan(cat: SlotCatalog, effects, limits: Limits, planner: str = cfg.PLANNER_DEFAULT) -> Tuple[List[str], dict]:
+    """Piano finale: l'unico punto da cui i confronti ottengono un piano.
+      "insieme" (predefinito): greedy per guadagno / costo + scambi anche di tipo;
+      "attuale": greedy per guadagno + spostamenti di base, la versione del cancello del 2 nov.
+    Il planner si sceglie una volta per tutte, mai scenario per scenario: con un modello non si saprebbe quale piano è migliore.
+    Restituisce il piano e {"greedy": piano prima degli scambi, "scambi", "cambi_tipo", "cambi_origine", "aggiunte"}."""
+    if planner == "insieme":
+        start = greedy_plan(cat, effects, limits, "ratio")
+        plan, counts = improve_by_swaps(cat, effects, start, limits, "ratio")
+    elif planner == "attuale":
+        start = greedy_plan(cat, effects, limits, "gain")
+        plan, moves = improve_by_moves(cat, effects, start)
+        counts = {"scambi": moves, "cambi_tipo": 0, "cambi_origine": 0, "aggiunte": 0}
+    else:
+        raise ValueError(f"Planner sconosciuto: {planner}. Possibili: {cfg.PLANNERS}")
+    return plan, {"greedy": start, **counts}

@@ -31,6 +31,13 @@ ORACLE_RUNS_DIR = RESULTS_DIR / "oracle_runs"             # uscite dell'oracolo 
 GATE_DIR = RESULTS_DIR / "gate"                           # risultati del cancello (passo 5)
 GATE_N_SCENARIOS = 10                                     # primi N scenari di validation
 GATE_VAL150_DIR = RESULTS_DIR / "gate_val150"             # cancello sui 150 scenari di validation
+GATE_REF_DIR = RESULTS_DIR / "gate_val150_insieme"        # riferimento attuale: cancello sui 150 scenari con il planner fisso
+PLANNERS = ("insieme", "attuale")                         # "attuale" = versione del cancello del 2 nov, in gate_val150
+PLANNER_DEFAULT = "insieme"                               # fissato il 5 nov: non si cambia e non si sceglie per scenario
+PLANNER_VARIANTS_DIR = RESULTS_DIR / "planner_varianti"   # varianti del planner sugli stessi 150 scenari
+BUDGET_BANDS = (3_000_000, 6_000_000)                     # € : estremi delle fasce di budget nei riepiloghi
+PLANNER_BOOT_SEED = 20261109                              # intervalli bootstrap del confronto tra varianti
+PLANNER_BOOT_N = 5000
 
 REFERENCE_RUN_DIR = ROOT / "runs" / "run_20261024_192627"
 

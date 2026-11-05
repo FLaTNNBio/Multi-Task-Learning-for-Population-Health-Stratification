@@ -53,7 +53,7 @@ def greedy_steps(scenario_ids: list, base_sim: CoverageSimulator, cat: SlotCatal
     for sid in scenario_ids:
         s = scen.loc[sid]
         sim, effects, _ = scenario_tools(s, base_sim, cat)
-        plan = greedy_plan(cat, effects, Limits.from_scenario(s))
+        plan = greedy_plan(cat, effects, Limits.from_scenario(s), "gain")   # il confronto con cui si è scelta la potenza degli stati guidati
         for i in range(len(cat.fixed_ids), len(plan) + 1):
             pairs = cat.plan_pairs(plan[:i])
             rows.append({"scenario_id": sid, "passo": i - len(cat.fixed_ids), **_describe(sim.coverage(pairs)["total_pct"], pairs)})
