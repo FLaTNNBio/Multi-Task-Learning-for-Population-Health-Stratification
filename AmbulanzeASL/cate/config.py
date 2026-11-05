@@ -160,6 +160,13 @@ CURVE_SEED = 20261108                    # ordine degli scenari di train nella c
 CHECK_RF_CHUNK = 30                      # alberi addestrati per volta: si accumula la previsione e si liberano, per la RAM
 SMD_LIMIT = 0.1                          # differenza media standardizzata oltre cui una covariata è sbilanciata
 
+# Causal forest (passo 9): grf si usa da R, i dati passano in parquet
+RSCRIPT_EXE = Path(r"C:\Program Files\R\R-4.6.2\bin\Rscript.exe")
+GRF_DIR = RESULTS_DIR / "grf"
+GRF_SEED = 20261110
+GRF_FEATURE_SET = "anelli"               # insieme C
+GRF_TOL = 1e-9                           # sotto questa differenza due effetti veri sono considerati uguali
+
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
 PILOT_RESULTS_DIR = RESULTS_DIR / "pilot_cate"

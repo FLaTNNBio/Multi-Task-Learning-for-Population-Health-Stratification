@@ -1,0 +1,28 @@
+{
+  "creato": "2026-11-05T17:30:35",
+  "versione_codice": "b537cc0-dirty",
+  "split_letti": [
+    "train",
+    "val"
+  ],
+  "n_scenari_train": 200,
+  "righe_train": 156000,
+  "righe_val": 117000,
+  "insieme_covariate": "anelli",
+  "n_covariate": 107,
+  "alberi_causal": 200,
+  "alberi_Y_hat": 50,
+  "seed": 20261110,
+  "riferimento": "AUTO_MED",
+  "W_hat": 0.25,
+  "cluster": "scenario_id",
+  "processori": "tutti",
+  "secondi_totali": 162.1299261000022,
+  "r": "4.6.2",
+  "grf": "2.6.1",
+  "arrow": "26.0.0",
+  "y_forest_mb": 340.72193145752,
+  "causal_forest_mb": 414.597030639648,
+  "parametri": "sample.fraction=0.5;mtry=31;min.node.size=5;honesty=1;honesty.fraction=0.5;honesty.prune.leaves=1;alpha=0.05;imbalance.penalty=0;stabilize.splits=1",
+  "ci_group_size": 2
+}

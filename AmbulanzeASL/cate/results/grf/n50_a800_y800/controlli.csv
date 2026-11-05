@@ -1,0 +1,19 @@
+controllo,valore
+"max |media dei bracci - Y_hat|, validation",4.547473508864641e-13
+"max |mu_k - mu_rif - contrasto|, validation",2.2737367544323206e-13
+righe OOB senza previsione,0.0
+"R² di Y_hat contro la media vera dei bracci, validation",0.9151497445712313
+"scarto medio di Y_hat dalla media vera, validation",-6.404685931738112
+"media mu OOB - media Y osservata, train, AUTO_MED",-0.4775468650793755
+"media mu - media Y osservata, validation, AUTO_MED",-10.010047015235386
+"quota mu < 0, validation, AUTO_MED",0.0
+"media mu OOB - media Y osservata, train, AMB_ALS",-0.8525740119716261
+"media mu - media Y osservata, validation, AMB_ALS",-5.80862143478322
+"quota mu < 0, validation, AMB_ALS",8.547008547008548e-06
+"media mu OOB - media Y osservata, train, AMB_ILS",-0.2743019338967798
+"media mu - media Y osservata, validation, AMB_ILS",-4.303922267574492
+"quota mu < 0, validation, AMB_ILS",0.31316239316239314
+"media mu OOB - media Y osservata, train, CMR",-0.7914070729088394
+"media mu - media Y osservata, validation, CMR",-5.895785729307875
+"quota mu < 0, validation, CMR",0.008393162393162392
+"pendenza di Y osservata su mu del braccio assegnato, validation",1.1180624795352672
