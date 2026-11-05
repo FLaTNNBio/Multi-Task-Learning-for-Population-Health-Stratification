@@ -47,19 +47,21 @@ USEFUL = {a: (["VERDE", "BIANCO"] if a == "AMB_ILS" else CODES) for a in ARMS}  
 def uncovered(data: pd.DataFrame, ring: np.ndarray, code: str) -> np.ndarray:
     """Domanda scoperta del codice dentro l'anello scelto riga per riga (indice in RINGS)."""
     rule = "doc" if code in DOC_CODES else "any"
-    dem = data[[f"ring_dem_{m}_{code}" for m in RINGS]].to_numpy()
-    quota = data[[f"ring_{rule}_{m}_{code}" for m in RINGS]].to_numpy()
+    dem = data[[f"ring_dem_{m}_{code}" for m in RINGS]].to_numpy(dtype=float)
+    quota = data[[f"ring_{rule}_{m}_{code}" for m in RINGS]].to_numpy(dtype=float)
     idx = np.arange(len(data))
     return dem[idx, ring] * (1 - quota[idx, ring])
 
 
-def bounds(data: pd.DataFrame, arm: str):
-    """Limiti di tau dalle sole covariate e, per codice, se i due anelli coincidono."""
+def bounds(data: pd.DataFrame, arm: str, tol: float = EXACT):
+    """Limiti di tau dalle sole covariate e, per codice, se i due anelli coincidono. Le soglie hanno 2 decimali:
+    l'arrotondamento toglie l'errore delle covariate float32. `tol` va allargata con covariate float32."""
     rings = np.array(RINGS, dtype=float)
     low, high = np.zeros(len(data)), np.zeros(len(data))
     closed = np.ones(len(data), dtype=bool)
     for code in USEFUL[arm]:
-        reach = data[f"T_{code}"].to_numpy() / SPEED[arm]
+        thresholds = data[f"T_{code}"].to_numpy(dtype=float).round(cfg.THRESHOLD_DECIMALS)
+        reach = np.round(thresholds / SPEED[arm], 9)   # 54 / 0,9 deve dare 60, non 60,00000000000001
         i_low = np.searchsorted(rings, reach, side="right") - 1
         i_high = np.searchsorted(rings, reach, side="left")
         if (i_low < 0).any() or (i_high >= len(rings)).any():
@@ -67,7 +69,7 @@ def bounds(data: pd.DataFrame, arm: str):
         a, b = uncovered(data, i_low, code), uncovered(data, i_high, code)
         low += a
         high += b
-        closed &= np.abs(b - a) < EXACT
+        closed &= np.abs(b - a) < tol
     return low, high, closed
 
 

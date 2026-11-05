@@ -8,23 +8,31 @@ e il flag di ammissibilità di ogni braccio. W è sorteggiato a blocchi dentro l
 bracci, anche quelli non ammissibili, indipendentemente dagli stati; Y = tau[W]. Non c'è un braccio di controllo: il suo
 esito è zero per costruzione. Gli effetti veri servono solo a valutare: nessun modello li vede in training.
 
-Uscite nella cartella scelta: dataset.parquet, states.parquet, DATASHEET.md, meta.json.
+Le covariate sono in float32; effetti e Y restano in float64, così non si perde precisione.
 
-Uso (dalla cartella AmbulanzeASL), per la prova pilota:
-    python -m cate.dataset genera
+Uscite nella cartella scelta: states.parquet, DATASHEET.md, meta.json e le righe in dataset.parquet (pilota) oppure in
+dataset_train/val/test.parquet (dataset completo: un file per split, così il test non si legge per sbaglio).
+
+Uso (dalla cartella AmbulanzeASL):
+    python -m cate.dataset genera                      # prova pilota
     python -m cate.dataset verifica
+    python -m cate.dataset genera --completo           # 1.000 scenari, cate/data/cate_full
+    python -m cate.dataset verifica --completo --rif cate/data/cate_pilot
 """
 
 import argparse
 import json
+import math
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Iterator, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 from cate import config as cfg
 from cate import scenarios as sc
@@ -36,6 +44,8 @@ from cate.planner import Limits, SlotCatalog, is_admissible, random_partial_stat
 ARMS = cfg.ARMS
 TAU_COLS = [f"tau_{a}" for a in ARMS]
 ADM_COLS = [f"adm_{a}" for a in ARMS]
+SPLITS = ["train", "val", "test"]
+X_TOL = 0.01      # chiamate pesate: le covariate float32 hanno errori di arrotondamento, gli effetti float64 no
 
 
 def scenario_tools(scenario: pd.Series, base_sim: CoverageSimulator, cat: SlotCatalog) -> Tuple:
@@ -46,9 +56,9 @@ def scenario_tools(scenario: pd.Series, base_sim: CoverageSimulator, cat: SlotCa
 
 
 def build_scenario(scenario: pd.Series, k_states: int, base_sim: CoverageSimulator, cat: SlotCatalog,
-                   coords: dict, guided_power: float = cfg.CATE_GUIDED_POWER) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Righe del dataset e composizione degli stati di uno scenario. Ogni scenario ha i suoi generatori:
-    il risultato non dipende dall'ordine né da quanti scenari si elaborano. I primi K // 2 stati sono uniformi."""
+                   coords: dict, guided_power: float = cfg.CATE_GUIDED_POWER) -> Tuple[pd.DataFrame, pd.DataFrame, float]:
+    """Righe del dataset, composizione degli stati ed errore massimo della conversione delle covariate. Ogni scenario ha i
+    suoi generatori: il risultato non dipende dall'ordine né da quanti scenari si elaborano. I primi K // 2 stati sono uniformi."""
     sid = scenario["scenario_id"]
     num = int(sid[1:])
     sim, effects, demand = scenario_tools(scenario, base_sim, cat)
@@ -78,7 +88,12 @@ def build_scenario(scenario: pd.Series, k_states: int, base_sim: CoverageSimulat
     data.insert(4, "W", w)
     data.insert(5, "W_arm", [ARMS[i] for i in w])
     data.insert(6, "Y", data[TAU_COLS].to_numpy()[np.arange(n), w])
-    return data, pd.DataFrame(state_rows)
+
+    x64 = data[FEATURE_NAMES].to_numpy()
+    x32 = x64.astype(cfg.CATE_X_DTYPE)
+    error = float(np.abs(x64 - x32.astype(float)).max())
+    data = pd.concat([data.drop(columns=FEATURE_NAMES), pd.DataFrame(x32, columns=FEATURE_NAMES)], axis=1)
+    return data, pd.DataFrame(state_rows), error
 
 
 def _write_datasheet(out_dir: Path, meta: dict) -> None:
@@ -101,13 +116,17 @@ def _write_datasheet(out_dir: Path, meta: dict) -> None:
     def table(rows) -> List[str]:
         return ["| " + " | ".join(head) + " |", "| " + " | ".join(["---"] * 5) + " |"] + ["| " + " | ".join(map(str, r)) + " |" for r in rows]
 
+    split_text = ", ".join(f"{s} {n}" for s, n in meta["scenari_per_split"].items())
+    files_text = ", ".join(f"`{f}` {b / 1e6:.1f} MB" for f, b in meta["bytes_per_file"].items())
     lines = [
         "# DATASHEET — Dataset CATE", "",
         "*File generato automaticamente da `cate/dataset.py`: non modificarlo a mano.*", "",
         f"- **Creato:** {meta['creato']}",
         f"- **Versione del codice:** {meta['versione_codice']}",
-        f"- **Scenari:** {meta['n_scenari']} ({', '.join(meta['split'])}); **stati per scenario (K):** {meta['k_stati']}; **basi:** {meta['n_basi']}; **righe:** {meta['n_righe']}",
-        f"- **Seed:** stati {meta['seed_stati']}, W {meta['seed_W']}", "",
+        f"- **Scenari:** {meta['n_scenari']} ({split_text}); **stati per scenario (K):** {meta['k_stati']}; **basi:** {meta['n_basi']}; **righe:** {meta['n_righe']}",
+        f"- **Seed:** stati {meta['seed_stati']}, W {meta['seed_W']}",
+        f"- **File:** {files_text}. Si rigenerano con `{meta['comando']}`.",
+        f"- **Tipi:** covariate in {meta['tipo_covariate']} (errore massimo della conversione {meta['errore_max_conversione']:.2e}); effetti tau e Y in float64.", "",
         "## Come leggerlo", "",
         "Ogni riga è un'unità (scenario, stato del piano, base candidata). La domanda è **sintetica** e la fascia di gravità è estratta a caso: "
         "i risultati vanno presentati come dati plausibili, non come stima della domanda reale. Tempi OD ed elenco dei comuni vengono da dati reali o modellati su rete reale.", "",
@@ -132,31 +151,75 @@ def pilot_scenarios(n: int = cfg.PILOT_N_SCENARIOS) -> pd.DataFrame:
     return s[s["split"] == "train"].sort_values("scenario_id").head(n)
 
 
+def full_scenarios() -> pd.DataFrame:
+    """Tutti gli scenari di train, validation e test, senza lo scenario di riferimento."""
+    s = sc.load_scenarios()
+    return s[s["split"].isin(SPLITS)].sort_values("scenario_id")
+
+
+def dataset_files(out_dir: Path) -> List[Path]:
+    single = out_dir / "dataset.parquet"
+    return [single] if single.exists() else [out_dir / f"dataset_{s}.parquet" for s in SPLITS if (out_dir / f"dataset_{s}.parquet").exists()]
+
+
+def iter_chunks(out_dir: Path, columns: Optional[List[str]] = None) -> Iterator[pd.DataFrame]:
+    """Righe a blocchi di scenari interi, così i controlli del dataset completo non lo caricano tutto in memoria."""
+    for path in dataset_files(out_dir):
+        pf = pq.ParquetFile(path)
+        for i in range(pf.num_row_groups):
+            yield pf.read_row_group(i, columns=columns).to_pandas()
+
+
 def build_dataset(scenarios: pd.DataFrame, out_dir: Path, k_states: int = cfg.CATE_N_STATES,
-                  guided_power: float = cfg.CATE_GUIDED_POWER) -> pd.DataFrame:
+                  guided_power: float = cfg.CATE_GUIDED_POWER, by_split: bool = False) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     base_sim = CoverageSimulator(cfg.DATA_DIR)
     cat = SlotCatalog(cfg.DATA_DIR)
     coords = load_coordinates()
 
-    parts, states, seconds = [], [], []
-    for s in scenarios.to_dict("records"):
+    writers, buffers = {}, {}
+    n_rows, write_seconds = 0, 0.0
+
+    def flush(key: str) -> None:
+        nonlocal write_seconds
         t0 = time.perf_counter()
-        d, st = build_scenario(pd.Series(s), k_states, base_sim, cat, coords, guided_power)
+        table = pa.Table.from_pandas(pd.concat(buffers[key], ignore_index=True), preserve_index=False)
+        if key not in writers:
+            name = f"dataset_{key}.parquet" if by_split else "dataset.parquet"
+            writers[key] = pq.ParquetWriter(out_dir / name, table.schema)
+        writers[key].write_table(table)
+        buffers[key] = []
+        write_seconds += time.perf_counter() - t0
+
+    states, seconds, errors = [], [], []
+    for done, s in enumerate(scenarios.to_dict("records"), 1):
+        t0 = time.perf_counter()
+        d, st, err = build_scenario(pd.Series(s), k_states, base_sim, cat, coords, guided_power)
         seconds.append(time.perf_counter() - t0)
-        parts.append(d)
+        errors.append(err)
+        n_rows += len(d)
         states.append(st)
-        print(f"[{len(parts)}/{len(scenarios)}] {s['scenario_id']}: {seconds[-1]:.2f} s")
+        key = s["split"] if by_split else "tutti"
+        buffers.setdefault(key, []).append(d)
+        if len(buffers[key]) >= cfg.CATE_WRITE_BATCH:
+            flush(key)
+        if done % 50 == 0 or done == len(scenarios) or len(scenarios) <= 50:
+            print(f"[{done}/{len(scenarios)}] {s['scenario_id']}: {np.sum(seconds):.0f} s", flush=True)
+    for key, parts in buffers.items():
+        if parts:
+            flush(key)
+    for w in writers.values():
+        w.close()
 
-    data = pd.concat(parts, ignore_index=True)
     t0 = time.perf_counter()
-    data.to_parquet(out_dir / "dataset.parquet", index=False)
     pd.concat(states, ignore_index=True).to_parquet(out_dir / "states.parquet", index=False)
-    write_seconds = time.perf_counter() - t0
+    write_seconds += time.perf_counter() - t0
 
+    files = dataset_files(out_dir)
     meta = {
         "creato": datetime.now().isoformat(timespec="seconds"),
         "versione_codice": sc._code_version(),
+        "comando": "python -m cate.dataset genera --completo" if by_split else "python -m cate.dataset genera",
         "seed_stati": cfg.CATE_STATE_SEED,
         "seed_W": cfg.CATE_W_SEED,
         "k_stati": k_states,
@@ -170,31 +233,53 @@ def build_dataset(scenarios: pd.DataFrame, out_dir: Path, k_states: int = cfg.CA
         "propensity": 1 / len(ARMS),
         "n_scenari": len(scenarios),
         "n_basi": len(cat.bases),
-        "n_righe": len(data),
+        "n_righe": n_rows,
         "n_covariate": len(FEATURE_NAMES),
+        "tipo_covariate": cfg.CATE_X_DTYPE,
+        "errore_max_conversione": float(np.max(errors)),
         "anelli_minuti": list(RINGS),
         "insiemi_covariate": {n: len(c) for n, c in FEATURE_SETS.items()},
+        "insiemi_elenco": FEATURE_SETS,
         "split": sorted(scenarios["split"].unique().tolist()),
+        "scenari_per_split": {k: int(v) for k, v in scenarios["split"].value_counts().items()},
+        "righe_per_split": {k: int(v) * k_states * len(cat.bases) for k, v in scenarios["split"].value_counts().items()},
         "scenari": scenarios["scenario_id"].tolist(),
-        "parametri": {"budget_cap": cfg.BUDGET_CAP, "n_near_communes": cfg.N_NEAR_COMMUNES, "near_tier_code": cfg.NEAR_TIER_CODE},
+        "parametri": {"budget_cap": cfg.BUDGET_CAP, "n_near_communes": cfg.N_NEAR_COMMUNES, "near_tier_code": cfg.NEAR_TIER_CODE,
+                      "scenari_per_gruppo_di_righe": cfg.CATE_WRITE_BATCH},
         "secondi_per_scenario": seconds,
         "secondi_scrittura": write_seconds,
-        "bytes_dataset": (out_dir / "dataset.parquet").stat().st_size,
+        "bytes_dataset": sum(p.stat().st_size for p in files),
         "bytes_stati": (out_dir / "states.parquet").stat().st_size,
+        "bytes_per_file": {p.name: p.stat().st_size for p in files},
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     _write_datasheet(out_dir, meta)
-    print(f"[OK] {len(data)} righe in {out_dir}, {np.sum(seconds):.1f} s")
-    return data
+    print(f"[OK] {n_rows} righe in {out_dir}, {np.sum(seconds):.1f} s", flush=True)
+    return meta
 
 
 # -------------------- Controlli --------------------
 
+def _same(saved: pd.DataFrame, fresh: pd.DataFrame) -> bool:
+    """Stessi valori, confrontando le covariate con il tipo di quelle appena calcolate."""
+    for c in fresh.columns:
+        a, b = saved[c].to_numpy(), fresh[c].to_numpy()
+        if a.dtype.kind == "f" and b.dtype.kind == "f" and a.dtype != b.dtype:
+            a, b = a.astype(cfg.CATE_X_DTYPE), b.astype(cfg.CATE_X_DTYPE)
+        if not np.array_equal(a, b):
+            return False
+    return True
+
+
+def _scenario_rows(out_dir: Path, sid: str) -> pd.DataFrame:
+    parts = [pd.read_parquet(p, filters=[("scenario_id", "==", sid)]) for p in dataset_files(out_dir)]
+    return pd.concat([p for p in parts if len(p)], ignore_index=True)
+
+
 def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6, reference: Optional[Path] = None) -> bool:
-    """Controlli richiesti più quelli sugli stati. Il ricalcolo usa simulatore, domanda e piani da zero,
-    con sim.coverage invece di TrueEffects. `reference` è una versione precedente con gli stessi stati:
-    le colonne in comune devono coincidere."""
-    data = pd.read_parquet(out_dir / "dataset.parquet")
+    """Controlli richiesti più quelli sugli stati, a blocchi di scenari. Il ricalcolo usa simulatore, domanda e piani da zero,
+    con sim.coverage invece di TrueEffects. `reference` è una versione precedente con gli stessi stati: le righe e le colonne
+    in comune devono coincidere. Sul test si controlla solo l'integrità: stampa esiti dei controlli, non statistiche degli effetti."""
     states = pd.read_parquet(out_dir / "states.parquet")
     meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
     scen = sc.load_scenarios().set_index("scenario_id")
@@ -203,51 +288,79 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6, ref
     def report(name: str, passed: bool, detail: str = "") -> None:
         nonlocal ok
         ok &= bool(passed)
-        print(f"[{'OK' if passed else 'ERRORE'}] {name}{': ' + detail if detail else ''}")
+        print(f"[{'OK' if passed else 'ERRORE'}] {name}{': ' + detail if detail else ''}", flush=True)
 
-    counts = data["W"].value_counts().sort_index()
-    report("conteggi per braccio uguali", counts.nunique() == 1, str(counts.to_dict()))
-    by_scen = data.groupby("scenario_id")["W"].value_counts().unstack()
-    report("conteggi uguali dentro ogni scenario", (by_scen.max(axis=1) - by_scen.min(axis=1)).max() <= 1,
-           f"da {int(by_scen.min().min())} a {int(by_scen.max().max())} per scenario")
-    report("nessun braccio di controllo", "NONE" not in data["W_arm"].values and "tau_NONE" not in data.columns,
-           f"bracci {sorted(data['W_arm'].unique())}")
-    kinds = data.groupby("state_kind")["state_id"].count()
-    report("stati uniformi e guidati in parti uguali", kinds.nunique() == 1, str(kinds.to_dict()))
-    print("       W per tipo di stato:", data.groupby("state_kind")["W_arm"].value_counts().unstack().to_dict("index"))
-    tau = data[TAU_COLS].to_numpy()
-    report("Y = tau[W]", np.array_equal(data["Y"].to_numpy(), tau[np.arange(len(data)), data["W"].to_numpy()]))
-    report("nessun valore mancante", not data.isna().any().any())
-    report("nessun effetto negativo", (tau >= -tol).all())
-    report("ordine degli effetti AUTO_MED >= AMB_ALS >= CMR >= AMB_ILS",
-           ((data["tau_AUTO_MED"] >= data["tau_AMB_ALS"] - tol) & (data["tau_AMB_ALS"] >= data["tau_CMR"] - tol)
-            & (data["tau_CMR"] >= data["tau_AMB_ILS"] - tol)).all())
-
-    # con velocità 1,0 l'effetto di CMR è la domanda raggiungibile non ancora coperta: lega X e tau
-    cmr = sum(data[f"dem_reach_{k}"] * (1 - data[f"quota_doc_{k}"]) for k in ["ROSSO", "GIALLO"]) \
-        + sum(data[f"dem_reach_{k}"] * (1 - data[f"quota_any_{k}"]) for k in ["VERDE", "BIANCO"])
-    report("tau_CMR ricavabile esattamente dalle covariate", (cmr - data["tau_CMR"]).abs().max() < 1e-6,
-           f"differenza massima {(cmr - data['tau_CMR']).abs().max():.2e}")
-
-    # anelli di tempo
-    dem = np.stack([data[[f"ring_dem_{m}_{k}" for k in CODES]].to_numpy() for m in RINGS], axis=1)   # n × R × 4
-    report("domanda non decrescente da un anello al successivo", (np.diff(dem, axis=1) >= -tol).all())
-    q_any = data[[f"ring_any_{m}_{k}" for m in RINGS for k in CODES]].to_numpy()
-    q_doc = data[[f"ring_doc_{m}_{k}" for m in RINGS for k in CODES]].to_numpy()
-    report("quote degli anelli tra 0 e 1", min(q_any.min(), q_doc.min()) >= 0 and max(q_any.max(), q_doc.max()) <= 1 + tol)
-    report("quota con medico non superiore alla quota con mezzo qualsiasi", (q_doc <= q_any + tol).all())
     dem_cols = [f"ring_dem_{m}_{k}" for m in RINGS for k in CODES]
-    report("domanda degli anelli uguale in tutti gli stati", data.groupby(["scenario_id", "base"])[dem_cols].nunique().max().max() == 1)
+    any_cols = [f"ring_any_{m}_{k}" for m in RINGS for k in CODES]
+    doc_cols = [f"ring_doc_{m}_{k}" for m in RINGS for k in CODES]
+    ref_rows = pd.read_parquet(reference / "dataset.parquet") if reference is not None else None
+    arm_counts, kind_counts, kind_arm = pd.Series(dtype=float), pd.Series(dtype=float), pd.DataFrame()
+    n_total, spread, scen_low, scen_high, cmr_worst, ref_compared = 0, 0, 10 ** 9, 0, 0.0, 0
+    flags = dict.fromkeys(["none", "y", "na", "neg", "order", "mono", "range", "doc_any", "constant", "ref"], True)
+    samples = []
+
+    for idx, data in enumerate(iter_chunks(out_dir)):
+        n_total += len(data)
+        arm_counts = arm_counts.add(data["W"].value_counts(), fill_value=0)
+        kind_counts = kind_counts.add(data["state_kind"].value_counts(), fill_value=0)
+        table = data.groupby("state_kind")["W_arm"].value_counts().unstack()
+        kind_arm = kind_arm.add(table, fill_value=0) if len(kind_arm) else table
+        by_scen = data.groupby("scenario_id")["W"].value_counts().unstack()
+        spread = max(spread, int((by_scen.max(axis=1) - by_scen.min(axis=1)).max()))
+        scen_low, scen_high = min(scen_low, int(by_scen.min().min())), max(scen_high, int(by_scen.max().max()))
+        flags["none"] &= "NONE" not in data["W_arm"].values and "tau_NONE" not in data.columns
+        tau = data[TAU_COLS].to_numpy()
+        flags["y"] &= np.array_equal(data["Y"].to_numpy(), tau[np.arange(len(data)), data["W"].to_numpy()])
+        flags["na"] &= not data.isna().any().any()
+        flags["neg"] &= bool((tau >= -tol).all())
+        flags["order"] &= bool(((data["tau_AUTO_MED"] >= data["tau_AMB_ALS"] - tol) & (data["tau_AMB_ALS"] >= data["tau_CMR"] - tol)
+                                & (data["tau_CMR"] >= data["tau_AMB_ILS"] - tol)).all())
+        # con velocità 1,0 l'effetto di CMR è la domanda raggiungibile non ancora coperta: lega X e tau
+        cmr = sum(data[f"dem_reach_{k}"].astype(float) * (1 - data[f"quota_doc_{k}"].astype(float)) for k in ["ROSSO", "GIALLO"]) \
+            + sum(data[f"dem_reach_{k}"].astype(float) * (1 - data[f"quota_any_{k}"].astype(float)) for k in ["VERDE", "BIANCO"])
+        cmr_worst = max(cmr_worst, float((cmr - data["tau_CMR"]).abs().max()))
+        # anelli di tempo
+        dem = data[dem_cols].to_numpy().reshape(len(data), len(RINGS), len(CODES))
+        flags["mono"] &= bool((np.diff(dem, axis=1) >= -tol).all())
+        q_any, q_doc = data[any_cols].to_numpy(), data[doc_cols].to_numpy()
+        flags["range"] &= bool(min(q_any.min(), q_doc.min()) >= 0 and max(q_any.max(), q_doc.max()) <= 1 + tol)
+        flags["doc_any"] &= bool((q_doc <= q_any + tol).all())
+        flags["constant"] &= data.groupby(["scenario_id", "base"])[dem_cols].nunique().max().max() == 1
+        if ref_rows is not None:
+            part = ref_rows[ref_rows["scenario_id"].isin(data["scenario_id"].unique())]
+            if len(part):
+                mine = data[data["scenario_id"].isin(part["scenario_id"].unique())]
+                flags["ref"] &= len(mine) == len(part) and _same(part, mine[part.columns])
+                ref_compared += len(part)
+        take = min(len(data), math.ceil(len(data) * n_recompute / meta["n_righe"]))
+        samples.append(data.sample(n=take, random_state=cfg.CATE_W_SEED + idx).copy())
+
+    report("righe attese", n_total == meta["n_righe"], str(n_total))
+    report("conteggi per braccio uguali", arm_counts.nunique() == 1, str({int(k): int(v) for k, v in arm_counts.items()}))
+    report("conteggi uguali dentro ogni scenario", spread <= 1, f"da {scen_low} a {scen_high} per scenario")
+    report("nessun braccio di controllo", flags["none"])
+    report("stati uniformi e guidati in parti uguali", kind_counts.nunique() == 1, str({k: int(v) for k, v in kind_counts.items()}))
+    print("       W per tipo di stato:", kind_arm.astype(int).to_dict("index"))
+    report("Y = tau[W]", flags["y"])
+    report("nessun valore mancante", flags["na"])
+    report("nessun effetto negativo", flags["neg"])
+    report("ordine degli effetti AUTO_MED >= AMB_ALS >= CMR >= AMB_ILS", flags["order"])
+    report("tau_CMR ricavabile esattamente dalle covariate", cmr_worst < X_TOL, f"differenza massima {cmr_worst:.2e} (covariate {meta.get('tipo_covariate', 'float64')})")
+    report("domanda non decrescente da un anello al successivo", flags["mono"])
+    report("quote degli anelli tra 0 e 1", flags["range"])
+    report("quota con medico non superiore alla quota con mezzo qualsiasi", flags["doc_any"])
+    report("domanda degli anelli uguale in tutti gli stati", flags["constant"])
     t_max = scen.loc[meta["scenari"], "T_BIANCO"].max() / min(CoverageParams().type_speed[a] for a in ARMS)
     report("l'ultimo anello contiene ogni comune raggiungibile", t_max <= RINGS[-1] + tol, f"tempo stradale massimo utile {t_max:.2f} min")
+    if meta.get("errore_max_conversione") is not None:
+        report("errore della conversione delle covariate trascurabile", meta["errore_max_conversione"] < X_TOL, f"{meta['errore_max_conversione']:.2e}")
 
     if reference is not None:
-        old = pd.read_parquet(reference / "dataset.parquet")
-        common = [c for c in old.columns if c in data.columns]
-        report(f"colonne in comune con {reference.name} identiche", len(common) == len(old.columns) and old[common].equals(data[common]),
-               f"{len(common)} colonne su {len(old.columns)}")
+        report(f"righe in comune con {reference.name} identiche", flags["ref"] and ref_compared == len(ref_rows),
+               f"{ref_compared} righe su {len(ref_rows)}, {ref_rows.shape[1]} colonne")
         old_states = pd.read_parquet(reference / "states.parquet")
-        report(f"stati identici a {reference.name}", old_states.equals(states[old_states.columns]))
+        mine = states[states["scenario_id"].isin(old_states["scenario_id"].unique())].reset_index(drop=True)
+        report(f"stati identici a {reference.name}", len(mine) == len(old_states) and _same(old_states, mine[old_states.columns]))
 
     # ricalcolo da zero
     base_sim = CoverageSimulator(cfg.DATA_DIR)
@@ -264,12 +377,15 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6, ref
     report("ILS esistenti nello stato pari a quelli estratti", placed_ils.equals(drawn.astype(placed_ils.dtype)))
     report("ILS acquistati solo con tutti gli esistenti piazzati",
            (bought_ils[drawn < len(cat.mandatory_families)] == 0).all())
-    sample = data.sample(n=min(n_recompute, len(data)), random_state=cfg.CATE_W_SEED)
+    report("stati per scenario pari a K", (states.groupby("scenario_id")["state_id"].nunique() == meta["k_stati"]).all())
+
+    sample = pd.concat(samples, ignore_index=True)
+    plans = {key: g["site_id"].tolist() for key, g in states.groupby(["scenario_id", "state_id"])}
     worst, checked, bad_state, worst_ring = 0.0, 0, 0, 0.0
     for (sid, state_id), rows in sample.groupby(["scenario_id", "state_id"]):
         s = scen.loc[sid]
         sim = base_sim.for_scenario(sc.load_scenario_demand(sid), {k: s[f"T_{k}"] for k in CODES})
-        plan = states[(states["scenario_id"] == sid) & (states["state_id"] == state_id)]["site_id"].tolist()
+        plan = plans[(sid, state_id)]
         # uno stato è ammissibile se lo sono le sue risorse, contando gli ILS esistenti non ancora piazzati
         placed = {cat.rows[p]["reloc_family"] for p in plan}
         reserve = [cat.family_rows[f]["site_id"] for f in cat.mandatory_families if f not in placed]
@@ -297,32 +413,38 @@ def verify_dataset(out_dir: Path, n_recompute: int = 300, tol: float = 1e-6, ref
                     c = sim.demand[inside & doc_cov[:, i], i].sum() / d if d > 0 else 0.0
                     worst_ring = max(worst_ring, abs(d - r[f"ring_dem_{m}_{k}"]), abs(a - r[f"ring_any_{m}_{k}"]), abs(c - r[f"ring_doc_{m}_{k}"]))
     report(f"{len(sample)} righe ricalcolate da zero ({checked} effetti)", worst < tol, f"differenza massima {worst:.2e}")
-    report("colonne degli anelli ricalcolate da zero", worst_ring < tol, f"differenza massima {worst_ring:.2e}")
+    report("colonne degli anelli ricalcolate da zero", worst_ring < X_TOL, f"differenza massima {worst_ring:.2e}")
     report("stati entro medici, infermieri e budget", bad_state == 0)
 
-    # stessa estrazione se si rigenera uno scenario
-    sid = meta["scenari"][0]
-    again, _ = build_scenario(sc.get_scenario(sid), meta["k_stati"], base_sim, cat, load_coordinates(), meta["potenza_stati_guidati"])
-    saved = data[data["scenario_id"] == sid].reset_index(drop=True)
-    report("rigenerando uno scenario si ottengono le stesse righe", again.equals(saved[again.columns]))
+    # stessa estrazione se si rigenera uno scenario, per ogni split presente
+    scenario_split = scen.loc[meta["scenari"], "split"]
+    coords = load_coordinates()
+    for split, sid in scenario_split.reset_index().groupby("split")["scenario_id"].first().items():
+        again, _, _ = build_scenario(sc.get_scenario(sid), meta["k_stati"], base_sim, cat, coords, meta["potenza_stati_guidati"])
+        saved = _scenario_rows(out_dir, sid)
+        report(f"rigenerando uno scenario di {split} ({sid}) si ottengono le stesse righe", len(saved) == len(again) and _same(saved, again[saved.columns]))
 
     print("[OK] Tutti i controlli superati." if ok else "[FALLITO] Almeno un controllo non è superato.")
     return ok
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Dataset CATE: prova pilota.")
+    ap = argparse.ArgumentParser(description="Dataset CATE: prova pilota o dataset completo.")
     ap.add_argument("comando", choices=["genera", "verifica"])
-    ap.add_argument("--n", type=int, default=cfg.PILOT_N_SCENARIOS, help="Scenari di train")
+    ap.add_argument("--completo", action="store_true", help="Tutti gli scenari di train, validation e test, in cate/data/cate_full")
+    ap.add_argument("--n", type=int, default=cfg.PILOT_N_SCENARIOS, help="Scenari di train della prova pilota")
     ap.add_argument("--k", type=int, default=cfg.CATE_N_STATES, help="Stati del piano per scenario")
     ap.add_argument("--potenza", type=float, default=cfg.CATE_GUIDED_POWER, help="Potenza del guadagno negli stati guidati")
-    ap.add_argument("--out", default=str(cfg.CATE_PILOT_DIR))
-    ap.add_argument("--rif", help="Cartella di una versione precedente con gli stessi stati, da confrontare in verifica")
+    ap.add_argument("--out", help="Cartella del dataset")
+    ap.add_argument("--rif", help="Cartella di una versione con stati in comune, da confrontare in verifica")
     args = ap.parse_args()
+    out = Path(args.out) if args.out else (cfg.CATE_FULL_DIR if args.completo else cfg.CATE_PILOT_DIR)
     if args.comando == "genera":
-        build_dataset(pilot_scenarios(args.n), Path(args.out), args.k, args.potenza)
+        scenarios = full_scenarios() if args.completo else pilot_scenarios(args.n)
+        build_dataset(scenarios, out, args.k, args.potenza, by_split=args.completo)
     else:
-        sys.exit(0 if verify_dataset(Path(args.out), reference=Path(args.rif) if args.rif else None) else 1)
+        rows = cfg.CATE_RECOMPUTE_ROWS if args.completo else 300
+        sys.exit(0 if verify_dataset(out, n_recompute=rows, reference=Path(args.rif) if args.rif else None) else 1)
 
 
 if __name__ == "__main__":

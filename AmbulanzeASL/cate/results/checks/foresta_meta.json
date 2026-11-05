@@ -1,0 +1,28 @@
+{
+  "creato": "2026-11-05T00:17:34",
+  "versione_codice": "0e09233-dirty",
+  "dataset": "cate_full",
+  "dataset_creato": "2026-11-04T22:29:48",
+  "dataset_versione_codice": "0e09233-dirty",
+  "split_letti": [
+    "train",
+    "val"
+  ],
+  "ordine_seed": 20261108,
+  "seed_rf": 20261107,
+  "dimensioni": [
+    14,
+    50,
+    100,
+    350,
+    700
+  ],
+  "alberi": 300,
+  "foglia": 1,
+  "max_features": 1.0,
+  "alberi_per_gruppo": 30,
+  "insiemi": {
+    "A": "tutte",
+    "C": "anelli"
+  }
+}

@@ -142,6 +142,17 @@ NEAR_TIER_CODE = "VERDE"                 # "vicini" per la fascia = comuni entro
 CATE_TIME_RINGS = (5, 10, 15, 20, 30, 45, 60)
 BUDGET_CAP = SCENARIO_RANGES["budget_total"][1]   # valore di budget e residuo quando non c'è limite o lo supera
 
+# Dataset completo (passo 7) e suo controllo (passo 8)
+CATE_FULL_DIR = GEN_DATA_DIR / "cate_full"     # i parquet non vanno su git, meta.json e DATASHEET sì
+CHECKS_DIR = RESULTS_DIR / "checks"
+CATE_X_DTYPE = "float32"                 # covariate; effetti e Y restano float64 per non perdere precisione
+CATE_WRITE_BATCH = 25                    # scenari per gruppo di righe nei parquet: si leggono a blocchi con poca memoria
+CATE_RECOMPUTE_ROWS = 1000               # righe ricalcolate da zero nei controlli del dataset completo
+CURVE_SIZES = (14, 50, 100, 350, 700)    # scenari di train della curva di apprendimento (insiemi annidati)
+CURVE_SEED = 20261108                    # ordine degli scenari di train nella curva
+CHECK_RF_CHUNK = 30                      # alberi addestrati per volta: si accumula la previsione e si liberano, per la RAM
+SMD_LIMIT = 0.1                          # differenza media standardizzata oltre cui una covariata è sbilanciata
+
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
 PILOT_RESULTS_DIR = RESULTS_DIR / "pilot_cate"

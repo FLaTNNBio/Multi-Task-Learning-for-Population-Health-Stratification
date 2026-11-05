@@ -211,4 +211,5 @@ __marimo__/
 AmbulanzeASL/.idea/AmbulanzeASL.iml
 /AmbulanzeASL/cate/data/oracle_inputs/
 /AmbulanzeASL/cate/results/oracle_runs/
+/AmbulanzeASL/cate/data/cate_full/*.parquet
 prima_parte.txt

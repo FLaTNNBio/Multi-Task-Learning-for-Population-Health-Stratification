@@ -1,0 +1,11 @@
+{
+  "creato": "2026-11-04T22:32:15",
+  "versione_codice": "0e09233-dirty",
+  "dataset": "cate_full",
+  "dataset_creato": "2026-11-04T22:29:48",
+  "dataset_versione_codice": "0e09233-dirty",
+  "split_letti": [
+    "train",
+    "val"
+  ]
+}
