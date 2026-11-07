@@ -1,0 +1,39 @@
+{
+  "creato": "2026-11-05T18:04:13",
+  "versione_codice": "835cae7-dirty",
+  "split_letti": [
+    "train",
+    "val"
+  ],
+  "n_scenari_train": 100,
+  "righe_train": 78000,
+  "righe_val": 117000,
+  "insieme_covariate": "anelli",
+  "n_covariate": 107,
+  "alberi_causal": 200,
+  "alberi_Y_hat": 200,
+  "alberi_per_gruppo_causal": 50,
+  "alberi_per_gruppo_Y_hat": 20,
+  "unione": "merge_forests per la causal; media pesata dei gruppi per Y_hat, identica alla foresta unita",
+  "seed": 20261110,
+  "seed_gruppi": "seed + 1000000 × (gruppo - 1)",
+  "riferimento": "AUTO_MED",
+  "W_hat": 0.25,
+  "cluster": "scenario_id",
+  "media_Y_per_braccio": {
+    "AMB_ALS": 373.5204512820513,
+    "AMB_ILS": 103.48022051282051,
+    "AUTO_MED": 431.895358974359,
+    "CMR": 362.0998717948718
+  },
+  "processori": "tutti",
+  "secondi_totali": 99.15896339999745,
+  "r": "4.6.2",
+  "grf": "2.6.1",
+  "arrow": "26.0.0",
+  "y_forest_mb": 108.453125,
+  "causal_forest_mb": 207.406311035156,
+  "parametri": "sample.fraction=0.5;mtry=31;min.node.size=5;honesty=1;honesty.fraction=0.5;honesty.prune.leaves=1;alpha=0.05;imbalance.penalty=0;stabilize.splits=1",
+  "ci_group_size": 2,
+  "alberi_uniti": 200
+}

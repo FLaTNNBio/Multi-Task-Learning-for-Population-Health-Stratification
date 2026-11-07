@@ -42,9 +42,9 @@ def write_inputs(work: Path, x_train: np.ndarray, w_arm: np.ndarray, y: np.ndarr
     (work / "bracci.txt").write_text("\n".join(arms) + "\n", encoding="utf-8")
 
 
-def run_r(work: Path, arms: list, trees: int, y_trees: int, seed: int = cfg.GRF_SEED, threads: int = 0) -> dict:
-    """Addestra in R e restituisce previsioni (validation e fuori campione sul train), contrasti medi, fasi e versioni."""
-    cmd = [str(cfg.RSCRIPT_EXE), "--vanilla", str(R_SCRIPT), str(work), str(trees), str(y_trees), str(seed), str(threads)]
+def run_r(work: Path, arms: list, trees: int, y_trees: int, group: int, y_group: int, seed: int = cfg.GRF_SEED, threads: int = 0) -> dict:
+    """Addestra in R, a gruppi di alberi, e restituisce previsioni (validation e fuori campione sul train), contrasti medi, fasi e versioni."""
+    cmd = [str(cfg.RSCRIPT_EXE), "--vanilla", str(R_SCRIPT), str(work), str(trees), str(y_trees), str(seed), str(threads), str(group), str(y_group)]
     subprocess.run(cmd, check=True)
     val_pred, oob_pred = (pd.read_parquet(work / f"{n}_pred.parquet") for n in ["val", "oob"])
     columns = [f"contr_{a}" for a in arms[1:]]
