@@ -167,6 +167,11 @@ GRF_SEED = 20261110
 GRF_FEATURE_SET = "anelli"               # insieme C
 GRF_TOL = 1e-9                           # sotto questa differenza due effetti veri sono considerati uguali
 
+# Piani con gli effetti stimati (passo 9b)
+MODELS_DIR = GEN_DATA_DIR / "modelli"    # foreste in forma compatta: grandi, fuori da git
+MODEL_PLANS_DIR = RESULTS_DIR / "piani_modelli"
+MODEL_PLANNER_MAX_STEPS = 500            # scambi e aggiunte per piano: con le stime i guadagni non sono una funzione obiettivo unica
+
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
 PILOT_RESULTS_DIR = RESULTS_DIR / "pilot_cate"

@@ -20,6 +20,8 @@ seed <- as.integer(args[4])
 threads <- as.integer(args[5])
 group <- as.integer(args[6])
 y_group <- as.integer(args[7])
+export_dir <- if (length(args) >= 8 && args[8] != "-") args[8] else NULL   # alberi su disco per il formato compatto di Python
+export_only <- length(args) >= 9 && args[9] == "1"                         # dopo l'esportazione non serve unire e prevedere
 arms <- readLines(file.path(work, "bracci.txt"))
 
 phases <- list()
@@ -46,6 +48,26 @@ group_sizes <- function(total, size) {
   stopifnot(total %% 2 == 0, size %% 2 == 0, size > 0)
   size <- min(size, total)
   c(rep(size, total %/% size), if (total %% size > 0) total %% size)
+}
+
+# Una riga per nodo e una per foglia con le statistiche di previsione: Python ricostruisce la foresta senza R
+export_forest <- function(f, prefix) {
+  pv <- unlist(f[["_pv_values"]], recursive = FALSE)
+  lens <- lengths(pv)
+  size <- unique(lens[lens > 0])
+  stopifnot(length(size) == 1)
+  n_nodes <- lengths(f[["_split_vars"]])
+  nodes <- data.frame(
+    tree = rep(seq_along(n_nodes) - 1L, n_nodes),
+    left = as.integer(unlist(lapply(f[["_child_nodes"]], `[[`, 1))),
+    right = as.integer(unlist(lapply(f[["_child_nodes"]], `[[`, 2))),
+    var = as.integer(unlist(f[["_split_vars"]])),
+    value = as.numeric(unlist(f[["_split_values"]])),
+    pv_index = ifelse(lens > 0, cumsum(lens > 0) - 1L, -1L)
+  )
+  arrow::write_parquet(nodes, paste0(prefix, "_nodi.parquet"))
+  arrow::write_parquet(as.data.frame(matrix(unlist(pv), ncol = size, byrow = TRUE)), paste0(prefix, "_foglie.parquet"))
+  arrow::write_parquet(data.frame(root = as.integer(unlist(f[["_root_nodes"]])), n_nodes = as.integer(n_nodes)), paste0(prefix, "_radici.parquet"))
 }
 
 # grf inizializza ogni blocco di alberi con seed + indice del blocco: con semi vicini gruppi diversi ripeterebbero gli stessi
@@ -81,6 +103,7 @@ for (g in seq_along(y_sizes)) {
   oob_sum[ok] <- oob_sum[ok] + out_of_bag[ok] * yf$predictions[ok]
   oob_count <- oob_count + out_of_bag
   y_mb <- max(y_mb, as.numeric(object.size(yf)) / 1024^2)
+  if (!is.null(export_dir)) export_forest(yf, file.path(export_dir, sprintf("y_%03d", g)))
   rm(yf)
   invisible(gc())
   end_phase(sprintf("Y_hat_gruppo_%d", g))
@@ -99,12 +122,18 @@ for (g in seq_along(sizes)) {
   f <- grf::multi_arm_causal_forest(X, Y, W, Y.hat = Y_hat, W.hat = W_hat, clusters = clusters, num.trees = sizes[g], seed = group_seed(g),
                                     num.threads = threads, compute.oob.predictions = FALSE)
   own <- startsWith(names(f), "_")
+  if (!is.null(export_dir)) export_forest(f, file.path(export_dir, sprintf("causal_%03d", g)))
   if (is.null(template)) template <- unclass(f)[!own]   # covariate e parametri sono uguali in tutti i gruppi
-  saveRDS(unclass(f)[own], group_files[g], compress = FALSE)
+  if (!export_only) saveRDS(unclass(f)[own], group_files[g], compress = FALSE)
   forest_class <- class(f)
   rm(f, own)
   invisible(gc())
   end_phase(sprintf("causal_gruppo_%d", g))
+}
+if (export_only) {
+  write.csv(do.call(rbind, phases), file.path(work, "fasi.csv"), row.names = FALSE)
+  cat("OK\n")
+  quit(save = "no")
 }
 
 load_group <- function(path) structure(c(readRDS(path), template), class = forest_class)

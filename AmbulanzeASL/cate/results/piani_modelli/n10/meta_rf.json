@@ -1,0 +1,34 @@
+{
+  "creato": "2026-11-09T21:07:51",
+  "versione_codice": "b18b1d4-dirty",
+  "split": "val",
+  "scenari": [
+    "S0000",
+    "S0002",
+    "S0004",
+    "S0013",
+    "S0020",
+    "S0030",
+    "S0037",
+    "S0038",
+    "S0040",
+    "S0042"
+  ],
+  "fonte": "rf",
+  "planner": "insieme, cicli in cate/model_planner.py",
+  "riferimento": "cate/results/gate_val150_insieme",
+  "covariate": "anelli",
+  "guadagni_negativi": "portati a zero",
+  "secondi_caricamento": 7.880738399995607,
+  "memoria_dopo_caricamento_gb": {
+    "attuale": 1.1653976440429688,
+    "picco": 2.365528106689453,
+    "picco_impegnata": 3.0371971130371094
+  },
+  "memoria_finale_gb": {
+    "attuale": 1.2034072875976562,
+    "picco": 2.365528106689453,
+    "picco_impegnata": 3.0371971130371094
+  },
+  "secondi_totali_piani": 278.24561879999237
+}

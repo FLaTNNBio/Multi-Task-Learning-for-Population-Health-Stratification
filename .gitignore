@@ -212,4 +212,7 @@ __marimo__/
 /AmbulanzeASL/cate/data/oracle_inputs/
 /AmbulanzeASL/cate/results/oracle_runs/
 /AmbulanzeASL/cate/data/cate_full/*.parquet
+/AmbulanzeASL/cate/data/modelli/
 prima_parte.txt
+AmbulanzeASL/cate/results/grf/**/*.parquet
+.idea/
