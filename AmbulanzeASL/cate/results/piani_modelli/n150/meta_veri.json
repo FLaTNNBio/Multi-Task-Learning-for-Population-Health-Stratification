@@ -1,6 +1,6 @@
 {
-  "creato": "2026-11-09T19:57:57",
-  "versione_codice": "b18b1d4-dirty",
+  "creato": "2026-11-09T21:28:44",
+  "versione_codice": "260de73-dirty",
   "split": "val",
   "scenari": [
     "S0000",
@@ -159,16 +159,16 @@
   "riferimento": "cate/results/gate_val150_insieme",
   "covariate": "anelli",
   "guadagni_negativi": "portati a zero",
-  "secondi_caricamento": 9.999930625781417e-07,
+  "secondi_caricamento": 8.00006091594696e-07,
   "memoria_dopo_caricamento_gb": {
-    "attuale": 0.18082809448242188,
-    "picco": 0.18472671508789062,
-    "picco_impegnata": 0.6300621032714844
+    "attuale": 0.181243896484375,
+    "picco": 0.18506240844726562,
+    "picco_impegnata": 0.6305694580078125
   },
   "memoria_finale_gb": {
-    "attuale": 0.2701873779296875,
-    "picco": 0.27936553955078125,
-    "picco_impegnata": 0.7377433776855469
+    "attuale": 0.2713813781738281,
+    "picco": 0.2748908996582031,
+    "picco_impegnata": 0.7395668029785156
   },
-  "secondi_totali_piani": 8.909906799948658
+  "secondi_totali_piani": 8.935992700149654
 }

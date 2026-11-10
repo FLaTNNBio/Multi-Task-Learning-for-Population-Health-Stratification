@@ -192,6 +192,7 @@ def run_plans(source: str, n: int) -> None:
         violations = cat.violations(plan, limits)              # controllo indipendente da chi ha costruito il piano
         cov, res = sim.coverage(cat.plan_pairs(plan)), cat.resources(plan)   # copertura vera, mai le stime
         cov_true = sim.coverage(cat.plan_pairs(reference))["total_pct"]
+        res_true = cat.resources(reference)
         f = fleet.loc[sid]
         den = g["cov_oracle"] - f["cov_fleet"]
 
@@ -211,7 +212,7 @@ def run_plans(source: str, n: int) -> None:
             "basi_in_comune": len(common), "basi_stesso_tipo": sum(mb[b] == ib[b] for b in common), "mezzi_veri": len(ideal), "mezzi": len(mine), "coppie_in_comune": shared,
             "passi_greedy": info["passi"], "passi_confrontati": info["passi_confrontati"], "passi_stesso_tipo": info["stesso_tipo"], "passi_stessa_coppia": info["stessa_coppia"],
             **{f"n_{a}": int(count_types(mine)[a]) for a in ARMS}, **{f"n_{a}_veri": int(count_types(ideal)[a]) for a in ARMS},
-            "stesso_piano_veri": set(plan) == set(reference), "doctors": res["doctors_used"], "budget_used": res["budget_used"], "cost": res["total_cost"], "n_vehicles": len(plan),
+            "stesso_piano_veri": set(plan) == set(reference), "doctors": res["doctors_used"], "budget_used": res["budget_used"], "cost": res["total_cost"], "budget_veri": res_true["budget_used"], "cost_veri": res_true["total_cost"], "n_vehicles": len(plan),
             "secondi": seconds, "sec_greedy": info["sec_greedy"], "sec_scambi": info["sec_scambi"],
             **{k: info[k] for k in ["scambi", "cambi_tipo", "cambi_origine", "aggiunte", "fermato_ciclo", "fermato_limite"]},
             "sec_covariate": estimates.seconds["covariate"] if source != "veri" else 0.0, "sec_modello": estimates.seconds["modello"] if source != "veri" else 0.0,
@@ -271,12 +272,17 @@ def summarize(n: int) -> None:
                 "passo_stessa_coppia": d["passi_stessa_coppia"].sum() / d["passi_confrontati"].sum() if d["passi_confrontati"].sum() else np.nan,
                 "secondi_medi": d["secondi"].mean(), "secondi_max": d["secondi"].max(), "scambi_medi": d["scambi"].mean(), "aggiunte_medie": d["aggiunte"].mean(), "cicli": int(d["fermato_ciclo"].sum()), "limiti": int(d["fermato_limite"].sum()),
                 "violazioni": int(d["n_violazioni"].sum()), "mezzi_medi": d["n_vehicles"].mean(), "medici_medi": d["doctors"].mean(), "budget_usato_medio": d["budget_used"].mean(),
+                "budget_veri_medio": d["budget_veri"].mean(), "costo_medio": d["cost"].mean(), "costo_veri_medio": d["cost_veri"].mean(), "rapporto_costo_mediano": (d["cost"] / d["cost_veri"]).median(),
+                **{f"piani_oltre_{r:g}x": int((d["cost"] > r * d["cost_veri"] + TOL).sum()) for r in cfg.PLAN_COST_RATIOS},
+                **{f"{a}_medi": d[f"n_{a}"].mean() for a in ARMS}, **{f"{a}_veri_medi": d[f"n_{a}_veri"].mean() for a in ARMS},
             })
     out = pd.DataFrame(rows)
     out.to_csv(folder / "riepilogo.csv", index=False)
     pd.set_option("display.width", 260, "display.max_columns", 50, "display.max_rows", 100)
     print(out[["fascia", "fonte", "n_scenari", "copertura_media", "oracolo_media", "veri_media", "distanza_solver_media", "distanza_solver_mediana", "distanza_veri_media", "distanza_veri_max", "n_quota", "quota_aggregata", "quota_mediana", "violazioni"]].round(3).to_string(index=False))
     print(out[["fascia", "fonte", "stesso_tipo_a_parita_di_base", "coppie_in_comune_su_veri", "passo_stesso_tipo", "passo_stessa_coppia", "secondi_medi", "secondi_max", "scambi_medi", "aggiunte_medie", "cicli", "limiti", "mezzi_medi", "medici_medi", "budget_usato_medio"]].round(3).to_string(index=False))
+    print(out[["fascia", "fonte", "n_scenari", "budget_usato_medio", "budget_veri_medio", "costo_medio", "costo_veri_medio", "rapporto_costo_mediano"] + [f"piani_oltre_{r:g}x" for r in cfg.PLAN_COST_RATIOS]
+              + [f"{a}_medi" for a in ARMS] + [f"{a}_veri_medi" for a in ARMS]].round(3).to_string(index=False))
 
 
 def main():

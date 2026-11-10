@@ -171,6 +171,7 @@ GRF_TOL = 1e-9                           # sotto questa differenza due effetti v
 MODELS_DIR = GEN_DATA_DIR / "modelli"    # foreste in forma compatta: grandi, fuori da git
 MODEL_PLANS_DIR = RESULTS_DIR / "piani_modelli"
 MODEL_PLANNER_MAX_STEPS = 500            # scambi e aggiunte per piano: con le stime i guadagni non sono una funzione obiettivo unica
+PLAN_COST_RATIOS = (1.25, 1.5, 2.0)      # piani che costano più di queste volte il piano con effetti veri; "di molto" = 1,5
 
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
