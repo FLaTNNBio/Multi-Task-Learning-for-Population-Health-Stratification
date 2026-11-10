@@ -1,0 +1,8 @@
+{
+  "creato": "2026-11-10T13:12:39",
+  "versione_codice": "16125c8-dirty",
+  "split": "val",
+  "passi": "solo greedy, lungo il percorso della fonte",
+  "regret_massimo": "guadagno vero dell'aggiunta ammissibile migliore − guadagno vero della scelta",
+  "regret_criterio": "come sopra, con la migliore secondo il criterio del planner (rapporto con limite di budget)"
+}

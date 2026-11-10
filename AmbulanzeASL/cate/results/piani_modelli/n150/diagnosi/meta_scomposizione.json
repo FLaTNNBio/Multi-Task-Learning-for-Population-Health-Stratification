@@ -1,0 +1,12 @@
+{
+  "creato": "2026-11-10T13:01:08",
+  "versione_codice": "16125c8-dirty",
+  "split": "val",
+  "appaiamento": "minuti tra le basi + penalità se il tipo è diverso",
+  "penalita": [
+    10.0,
+    0.0,
+    30.0
+  ],
+  "attribuzione": "valori di Shapley su numero, tipo, posizione"
+}

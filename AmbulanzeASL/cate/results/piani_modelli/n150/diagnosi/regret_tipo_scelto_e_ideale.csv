@@ -1,0 +1,308 @@
+tipo,tipo_ideale,passi,fonte,fascia
+AMB_ALS,AMB_ALS,737,punto_medio,tutti
+AMB_ALS,AMB_ILS,0,punto_medio,tutti
+AMB_ALS,AUTO_MED,207,punto_medio,tutti
+AMB_ALS,CMR,11,punto_medio,tutti
+AMB_ILS,AMB_ALS,0,punto_medio,tutti
+AMB_ILS,AMB_ILS,357,punto_medio,tutti
+AMB_ILS,AUTO_MED,0,punto_medio,tutti
+AMB_ILS,CMR,0,punto_medio,tutti
+AUTO_MED,AMB_ALS,51,punto_medio,tutti
+AUTO_MED,AMB_ILS,0,punto_medio,tutti
+AUTO_MED,AUTO_MED,578,punto_medio,tutti
+AUTO_MED,CMR,105,punto_medio,tutti
+CMR,AMB_ALS,1,punto_medio,tutti
+CMR,AMB_ILS,0,punto_medio,tutti
+CMR,AUTO_MED,103,punto_medio,tutti
+CMR,CMR,184,punto_medio,tutti
+AMB_ALS,AMB_ALS,468,punto_medio,con limite
+AMB_ALS,AMB_ILS,0,punto_medio,con limite
+AMB_ALS,AUTO_MED,23,punto_medio,con limite
+AMB_ALS,CMR,0,punto_medio,con limite
+AMB_ILS,AMB_ALS,0,punto_medio,con limite
+AMB_ILS,AMB_ILS,328,punto_medio,con limite
+AMB_ILS,AUTO_MED,0,punto_medio,con limite
+AMB_ILS,CMR,0,punto_medio,con limite
+AUTO_MED,AMB_ALS,19,punto_medio,con limite
+AUTO_MED,AMB_ILS,0,punto_medio,con limite
+AUTO_MED,AUTO_MED,221,punto_medio,con limite
+AUTO_MED,CMR,0,punto_medio,con limite
+CMR,AMB_ALS,0,punto_medio,con limite
+CMR,AMB_ILS,0,punto_medio,con limite
+CMR,AUTO_MED,0,punto_medio,con limite
+CMR,CMR,159,punto_medio,con limite
+AMB_ALS,AMB_ALS,67,punto_medio,fino a 3 M€
+AMB_ALS,AMB_ILS,0,punto_medio,fino a 3 M€
+AMB_ALS,AUTO_MED,0,punto_medio,fino a 3 M€
+AMB_ALS,CMR,0,punto_medio,fino a 3 M€
+AMB_ILS,AMB_ALS,0,punto_medio,fino a 3 M€
+AMB_ILS,AMB_ILS,75,punto_medio,fino a 3 M€
+AMB_ILS,AUTO_MED,0,punto_medio,fino a 3 M€
+AMB_ILS,CMR,0,punto_medio,fino a 3 M€
+AUTO_MED,AMB_ALS,2,punto_medio,fino a 3 M€
+AUTO_MED,AMB_ILS,0,punto_medio,fino a 3 M€
+AUTO_MED,AUTO_MED,45,punto_medio,fino a 3 M€
+AUTO_MED,CMR,0,punto_medio,fino a 3 M€
+CMR,AMB_ALS,0,punto_medio,fino a 3 M€
+CMR,AMB_ILS,0,punto_medio,fino a 3 M€
+CMR,AUTO_MED,0,punto_medio,fino a 3 M€
+CMR,CMR,30,punto_medio,fino a 3 M€
+AMB_ALS,AMB_ALS,65,punto_medio,3-6 M€
+AMB_ALS,AMB_ILS,0,punto_medio,3-6 M€
+AMB_ALS,AUTO_MED,1,punto_medio,3-6 M€
+AMB_ALS,CMR,0,punto_medio,3-6 M€
+AMB_ILS,AMB_ALS,0,punto_medio,3-6 M€
+AMB_ILS,AMB_ILS,65,punto_medio,3-6 M€
+AMB_ILS,AUTO_MED,0,punto_medio,3-6 M€
+AMB_ILS,CMR,0,punto_medio,3-6 M€
+AUTO_MED,AMB_ALS,2,punto_medio,3-6 M€
+AUTO_MED,AMB_ILS,0,punto_medio,3-6 M€
+AUTO_MED,AUTO_MED,45,punto_medio,3-6 M€
+AUTO_MED,CMR,0,punto_medio,3-6 M€
+CMR,AMB_ALS,0,punto_medio,3-6 M€
+CMR,AMB_ILS,0,punto_medio,3-6 M€
+CMR,AUTO_MED,0,punto_medio,3-6 M€
+CMR,CMR,30,punto_medio,3-6 M€
+AMB_ALS,AMB_ALS,336,punto_medio,oltre 6 M€
+AMB_ALS,AMB_ILS,0,punto_medio,oltre 6 M€
+AMB_ALS,AUTO_MED,22,punto_medio,oltre 6 M€
+AMB_ALS,CMR,0,punto_medio,oltre 6 M€
+AMB_ILS,AMB_ALS,0,punto_medio,oltre 6 M€
+AMB_ILS,AMB_ILS,188,punto_medio,oltre 6 M€
+AMB_ILS,AUTO_MED,0,punto_medio,oltre 6 M€
+AMB_ILS,CMR,0,punto_medio,oltre 6 M€
+AUTO_MED,AMB_ALS,15,punto_medio,oltre 6 M€
+AUTO_MED,AMB_ILS,0,punto_medio,oltre 6 M€
+AUTO_MED,AUTO_MED,131,punto_medio,oltre 6 M€
+AUTO_MED,CMR,0,punto_medio,oltre 6 M€
+CMR,AMB_ALS,0,punto_medio,oltre 6 M€
+CMR,AMB_ILS,0,punto_medio,oltre 6 M€
+CMR,AUTO_MED,0,punto_medio,oltre 6 M€
+CMR,CMR,99,punto_medio,oltre 6 M€
+AMB_ALS,AMB_ALS,269,punto_medio,senza limite
+AMB_ALS,AMB_ILS,0,punto_medio,senza limite
+AMB_ALS,AUTO_MED,184,punto_medio,senza limite
+AMB_ALS,CMR,11,punto_medio,senza limite
+AMB_ILS,AMB_ALS,0,punto_medio,senza limite
+AMB_ILS,AMB_ILS,29,punto_medio,senza limite
+AMB_ILS,AUTO_MED,0,punto_medio,senza limite
+AMB_ILS,CMR,0,punto_medio,senza limite
+AUTO_MED,AMB_ALS,32,punto_medio,senza limite
+AUTO_MED,AMB_ILS,0,punto_medio,senza limite
+AUTO_MED,AUTO_MED,357,punto_medio,senza limite
+AUTO_MED,CMR,105,punto_medio,senza limite
+CMR,AMB_ALS,1,punto_medio,senza limite
+CMR,AMB_ILS,0,punto_medio,senza limite
+CMR,AUTO_MED,103,punto_medio,senza limite
+CMR,CMR,25,punto_medio,senza limite
+AMB_ALS,AMB_ALS,483,rf,tutti
+AMB_ALS,AMB_ILS,0,rf,tutti
+AMB_ALS,AUTO_MED,59,rf,tutti
+AMB_ALS,CMR,63,rf,tutti
+AMB_ILS,AMB_ALS,0,rf,tutti
+AMB_ILS,AMB_ILS,353,rf,tutti
+AMB_ILS,AUTO_MED,1,rf,tutti
+AMB_ILS,CMR,0,rf,tutti
+AUTO_MED,AMB_ALS,79,rf,tutti
+AUTO_MED,AMB_ILS,0,rf,tutti
+AUTO_MED,AUTO_MED,761,rf,tutti
+AUTO_MED,CMR,198,rf,tutti
+CMR,AMB_ALS,80,rf,tutti
+CMR,AMB_ILS,0,rf,tutti
+CMR,AUTO_MED,42,rf,tutti
+CMR,CMR,212,rf,tutti
+AMB_ALS,AMB_ALS,447,rf,con limite
+AMB_ALS,AMB_ILS,0,rf,con limite
+AMB_ALS,AUTO_MED,18,rf,con limite
+AMB_ALS,CMR,0,rf,con limite
+AMB_ILS,AMB_ALS,0,rf,con limite
+AMB_ILS,AMB_ILS,336,rf,con limite
+AMB_ILS,AUTO_MED,1,rf,con limite
+AMB_ILS,CMR,0,rf,con limite
+AUTO_MED,AMB_ALS,4,rf,con limite
+AUTO_MED,AMB_ILS,0,rf,con limite
+AUTO_MED,AUTO_MED,218,rf,con limite
+AUTO_MED,CMR,0,rf,con limite
+CMR,AMB_ALS,40,rf,con limite
+CMR,AMB_ILS,0,rf,con limite
+CMR,AUTO_MED,9,rf,con limite
+CMR,CMR,154,rf,con limite
+AMB_ALS,AMB_ALS,68,rf,fino a 3 M€
+AMB_ALS,AMB_ILS,0,rf,fino a 3 M€
+AMB_ALS,AUTO_MED,0,rf,fino a 3 M€
+AMB_ALS,CMR,0,rf,fino a 3 M€
+AMB_ILS,AMB_ALS,0,rf,fino a 3 M€
+AMB_ILS,AMB_ILS,75,rf,fino a 3 M€
+AMB_ILS,AUTO_MED,0,rf,fino a 3 M€
+AMB_ILS,CMR,0,rf,fino a 3 M€
+AUTO_MED,AMB_ALS,0,rf,fino a 3 M€
+AUTO_MED,AMB_ILS,0,rf,fino a 3 M€
+AUTO_MED,AUTO_MED,45,rf,fino a 3 M€
+AUTO_MED,CMR,0,rf,fino a 3 M€
+CMR,AMB_ALS,1,rf,fino a 3 M€
+CMR,AMB_ILS,0,rf,fino a 3 M€
+CMR,AUTO_MED,0,rf,fino a 3 M€
+CMR,CMR,30,rf,fino a 3 M€
+AMB_ALS,AMB_ALS,64,rf,3-6 M€
+AMB_ALS,AMB_ILS,0,rf,3-6 M€
+AMB_ALS,AUTO_MED,1,rf,3-6 M€
+AMB_ALS,CMR,0,rf,3-6 M€
+AMB_ILS,AMB_ALS,0,rf,3-6 M€
+AMB_ILS,AMB_ILS,68,rf,3-6 M€
+AMB_ILS,AUTO_MED,1,rf,3-6 M€
+AMB_ILS,CMR,0,rf,3-6 M€
+AUTO_MED,AMB_ALS,0,rf,3-6 M€
+AUTO_MED,AMB_ILS,0,rf,3-6 M€
+AUTO_MED,AUTO_MED,45,rf,3-6 M€
+AUTO_MED,CMR,0,rf,3-6 M€
+CMR,AMB_ALS,3,rf,3-6 M€
+CMR,AMB_ILS,0,rf,3-6 M€
+CMR,AUTO_MED,0,rf,3-6 M€
+CMR,CMR,30,rf,3-6 M€
+AMB_ALS,AMB_ALS,315,rf,oltre 6 M€
+AMB_ALS,AMB_ILS,0,rf,oltre 6 M€
+AMB_ALS,AUTO_MED,17,rf,oltre 6 M€
+AMB_ALS,CMR,0,rf,oltre 6 M€
+AMB_ILS,AMB_ALS,0,rf,oltre 6 M€
+AMB_ILS,AMB_ILS,193,rf,oltre 6 M€
+AMB_ILS,AUTO_MED,0,rf,oltre 6 M€
+AMB_ILS,CMR,0,rf,oltre 6 M€
+AUTO_MED,AMB_ALS,4,rf,oltre 6 M€
+AUTO_MED,AMB_ILS,0,rf,oltre 6 M€
+AUTO_MED,AUTO_MED,128,rf,oltre 6 M€
+AUTO_MED,CMR,0,rf,oltre 6 M€
+CMR,AMB_ALS,36,rf,oltre 6 M€
+CMR,AMB_ILS,0,rf,oltre 6 M€
+CMR,AUTO_MED,9,rf,oltre 6 M€
+CMR,CMR,94,rf,oltre 6 M€
+AMB_ALS,AMB_ALS,36,rf,senza limite
+AMB_ALS,AMB_ILS,0,rf,senza limite
+AMB_ALS,AUTO_MED,41,rf,senza limite
+AMB_ALS,CMR,63,rf,senza limite
+AMB_ILS,AMB_ALS,0,rf,senza limite
+AMB_ILS,AMB_ILS,17,rf,senza limite
+AMB_ILS,AUTO_MED,0,rf,senza limite
+AMB_ILS,CMR,0,rf,senza limite
+AUTO_MED,AMB_ALS,75,rf,senza limite
+AUTO_MED,AMB_ILS,0,rf,senza limite
+AUTO_MED,AUTO_MED,543,rf,senza limite
+AUTO_MED,CMR,198,rf,senza limite
+CMR,AMB_ALS,40,rf,senza limite
+CMR,AMB_ILS,0,rf,senza limite
+CMR,AUTO_MED,33,rf,senza limite
+CMR,CMR,58,rf,senza limite
+AMB_ALS,AMB_ALS,492,grf,tutti
+AMB_ALS,AMB_ILS,0,grf,tutti
+AMB_ALS,AUTO_MED,27,grf,tutti
+AMB_ALS,CMR,0,grf,tutti
+AMB_ALS,nessuna,0,grf,tutti
+AMB_ILS,AMB_ALS,0,grf,tutti
+AMB_ILS,AMB_ILS,383,grf,tutti
+AMB_ILS,AUTO_MED,73,grf,tutti
+AMB_ILS,CMR,0,grf,tutti
+AMB_ILS,nessuna,3368,grf,tutti
+AUTO_MED,AMB_ALS,37,grf,tutti
+AUTO_MED,AMB_ILS,0,grf,tutti
+AUTO_MED,AUTO_MED,838,grf,tutti
+AUTO_MED,CMR,428,grf,tutti
+AUTO_MED,nessuna,0,grf,tutti
+CMR,AMB_ALS,0,grf,tutti
+CMR,AMB_ILS,0,grf,tutti
+CMR,AUTO_MED,0,grf,tutti
+CMR,CMR,158,grf,tutti
+CMR,nessuna,0,grf,tutti
+AMB_ALS,AMB_ALS,492,grf,con limite
+AMB_ALS,AMB_ILS,0,grf,con limite
+AMB_ALS,AUTO_MED,26,grf,con limite
+AMB_ALS,CMR,0,grf,con limite
+AMB_ALS,nessuna,0,grf,con limite
+AMB_ILS,AMB_ALS,0,grf,con limite
+AMB_ILS,AMB_ILS,367,grf,con limite
+AMB_ILS,AUTO_MED,73,grf,con limite
+AMB_ILS,CMR,0,grf,con limite
+AMB_ILS,nessuna,462,grf,con limite
+AUTO_MED,AMB_ALS,0,grf,con limite
+AUTO_MED,AMB_ILS,0,grf,con limite
+AUTO_MED,AUTO_MED,216,grf,con limite
+AUTO_MED,CMR,1,grf,con limite
+AUTO_MED,nessuna,0,grf,con limite
+CMR,AMB_ALS,0,grf,con limite
+CMR,AMB_ILS,0,grf,con limite
+CMR,AUTO_MED,0,grf,con limite
+CMR,CMR,158,grf,con limite
+CMR,nessuna,0,grf,con limite
+AMB_ALS,AMB_ALS,69,grf,fino a 3 M€
+AMB_ALS,AMB_ILS,0,grf,fino a 3 M€
+AMB_ALS,AUTO_MED,0,grf,fino a 3 M€
+AMB_ALS,CMR,0,grf,fino a 3 M€
+AMB_ALS,nessuna,0,grf,fino a 3 M€
+AMB_ILS,AMB_ALS,0,grf,fino a 3 M€
+AMB_ILS,AMB_ILS,79,grf,fino a 3 M€
+AMB_ILS,AUTO_MED,11,grf,fino a 3 M€
+AMB_ILS,CMR,0,grf,fino a 3 M€
+AMB_ILS,nessuna,8,grf,fino a 3 M€
+AUTO_MED,AMB_ALS,0,grf,fino a 3 M€
+AUTO_MED,AMB_ILS,0,grf,fino a 3 M€
+AUTO_MED,AUTO_MED,45,grf,fino a 3 M€
+AUTO_MED,CMR,0,grf,fino a 3 M€
+AUTO_MED,nessuna,0,grf,fino a 3 M€
+CMR,AMB_ALS,0,grf,fino a 3 M€
+CMR,AMB_ILS,0,grf,fino a 3 M€
+CMR,AUTO_MED,0,grf,fino a 3 M€
+CMR,CMR,30,grf,fino a 3 M€
+CMR,nessuna,0,grf,fino a 3 M€
+AMB_ALS,AMB_ALS,68,grf,3-6 M€
+AMB_ALS,AMB_ILS,0,grf,3-6 M€
+AMB_ALS,AUTO_MED,0,grf,3-6 M€
+AMB_ALS,CMR,0,grf,3-6 M€
+AMB_ALS,nessuna,0,grf,3-6 M€
+AMB_ILS,AMB_ALS,0,grf,3-6 M€
+AMB_ILS,AMB_ILS,72,grf,3-6 M€
+AMB_ILS,AUTO_MED,21,grf,3-6 M€
+AMB_ILS,CMR,0,grf,3-6 M€
+AMB_ILS,nessuna,58,grf,3-6 M€
+AUTO_MED,AMB_ALS,0,grf,3-6 M€
+AUTO_MED,AMB_ILS,0,grf,3-6 M€
+AUTO_MED,AUTO_MED,45,grf,3-6 M€
+AUTO_MED,CMR,0,grf,3-6 M€
+AUTO_MED,nessuna,0,grf,3-6 M€
+CMR,AMB_ALS,0,grf,3-6 M€
+CMR,AMB_ILS,0,grf,3-6 M€
+CMR,AUTO_MED,0,grf,3-6 M€
+CMR,CMR,30,grf,3-6 M€
+CMR,nessuna,0,grf,3-6 M€
+AMB_ALS,AMB_ALS,355,grf,oltre 6 M€
+AMB_ALS,AMB_ILS,0,grf,oltre 6 M€
+AMB_ALS,AUTO_MED,26,grf,oltre 6 M€
+AMB_ALS,CMR,0,grf,oltre 6 M€
+AMB_ALS,nessuna,0,grf,oltre 6 M€
+AMB_ILS,AMB_ALS,0,grf,oltre 6 M€
+AMB_ILS,AMB_ILS,216,grf,oltre 6 M€
+AMB_ILS,AUTO_MED,41,grf,oltre 6 M€
+AMB_ILS,CMR,0,grf,oltre 6 M€
+AMB_ILS,nessuna,396,grf,oltre 6 M€
+AUTO_MED,AMB_ALS,0,grf,oltre 6 M€
+AUTO_MED,AMB_ILS,0,grf,oltre 6 M€
+AUTO_MED,AUTO_MED,126,grf,oltre 6 M€
+AUTO_MED,CMR,1,grf,oltre 6 M€
+AUTO_MED,nessuna,0,grf,oltre 6 M€
+CMR,AMB_ALS,0,grf,oltre 6 M€
+CMR,AMB_ILS,0,grf,oltre 6 M€
+CMR,AUTO_MED,0,grf,oltre 6 M€
+CMR,CMR,98,grf,oltre 6 M€
+CMR,nessuna,0,grf,oltre 6 M€
+AMB_ALS,AMB_ALS,0,grf,senza limite
+AMB_ALS,AMB_ILS,0,grf,senza limite
+AMB_ALS,AUTO_MED,1,grf,senza limite
+AMB_ALS,CMR,0,grf,senza limite
+AMB_ALS,nessuna,0,grf,senza limite
+AMB_ILS,AMB_ALS,0,grf,senza limite
+AMB_ILS,AMB_ILS,16,grf,senza limite
+AMB_ILS,AUTO_MED,0,grf,senza limite
+AMB_ILS,CMR,0,grf,senza limite
+AMB_ILS,nessuna,2906,grf,senza limite
+AUTO_MED,AMB_ALS,37,grf,senza limite
+AUTO_MED,AMB_ILS,0,grf,senza limite
+AUTO_MED,AUTO_MED,622,grf,senza limite
+AUTO_MED,CMR,427,grf,senza limite
+AUTO_MED,nessuna,0,grf,senza limite

@@ -1,0 +1,9 @@
+{
+  "creato": "2026-11-10T13:00:40",
+  "versione_codice": "16125c8-dirty",
+  "split": "val",
+  "righe": 117000,
+  "soglia_effetto_zero": 1e-09,
+  "stima_positiva": "> 1e-09",
+  "stime": "punto medio ricalcolato; RF e grf dalle previsioni del passo 9a"
+}
