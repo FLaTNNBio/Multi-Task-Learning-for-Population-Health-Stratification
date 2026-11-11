@@ -173,6 +173,15 @@ MODEL_PLANS_DIR = RESULTS_DIR / "piani_modelli"
 MODEL_PLANNER_MAX_STEPS = 500            # scambi e aggiunte per piano: con le stime i guadagni non sono una funzione obiettivo unica
 PLAN_COST_RATIOS = (1.25, 1.5, 2.0)      # piani che costano più di queste volte il piano con effetti veri; "di molto" = 1,5
 
+# Modello in due parti (passo 9c): classificatore "guadagno > 0?" per braccio, poi stima del modello solo sopra la soglia
+CLF_DIR = MODELS_DIR / "clf_C_n700"      # classificatore e previsioni fuori campione: fuori da git
+TWO_PART_DIR = RESULTS_DIR / "due_parti"
+TWO_PART_FOLDS = 5                       # validazione incrociata per scenario, sul solo train
+TWO_PART_CLF_TREES = 100                 # per braccio: cento alberi bastano per soglie a passi di 0,05 e pesano poco a ogni passo del planner
+TWO_PART_CV_RF_TREES = 60                # solo per scegliere la soglia: previsioni fuori campione della RF
+TWO_PART_CV_GRF_TREES = 100              # solo per scegliere la soglia: alberi causal e alberi Y_hat di grf
+TWO_PART_THRESHOLDS = (0.0, 0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95)
+
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
 PILOT_RESULTS_DIR = RESULTS_DIR / "pilot_cate"

@@ -45,7 +45,7 @@ from cate.models.compact_forest import CompactGrf, CompactRF, fit_export_rf
 from cate.models.true_effects import TrueEffects
 from cate.planner import Limits, SlotCatalog
 
-SOURCES = ["veri", "punto_medio", "rf", "grf"]
+SOURCES = ["veri", "punto_medio", "rf", "grf", "rf_filtro", "grf_filtro"]   # *_filtro: modello in due parti (passo 9c)
 MODEL_SOURCES = ["punto_medio", "rf", "grf"]
 GRF_REF = cfg.GRF_DIR / "n700_a200_y200_gruppi"
 RF_REF = cfg.GRF_DIR / "rf_C_n700_val.parquet"
@@ -139,6 +139,13 @@ def verify_models() -> None:
 # -------------------- Piani --------------------
 
 def _load_source(name: str):
+    if name.endswith("_filtro"):                     # passo 9c: stima del modello solo dove il classificatore supera la soglia
+        model = name[: -len("_filtro")]
+        base = _load_source(model)
+        clf = CompactRF(cfg.CLF_DIR, ARMS)
+        chosen = json.loads((cfg.TWO_PART_DIR / "soglie.json").read_text(encoding="utf-8"))[model]
+        limit = np.array([chosen[a] for a in ARMS])
+        return lambda table: np.where(clf.effects(table[NAMES].to_numpy(dtype=np.float32)) > limit, base(table), 0.0)
     if name == "grf":
         grf = CompactGrf(cfg.MODELS_DIR / "grf_n700")
         return lambda table: grf.effects(table[NAMES].to_numpy(dtype=np.float32))

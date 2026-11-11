@@ -1,0 +1,14 @@
+{
+  "rf": {
+    "AUTO_MED": 0.25,
+    "AMB_ALS": 0.5,
+    "AMB_ILS": 0.3,
+    "CMR": 0.35
+  },
+  "grf": {
+    "AUTO_MED": 0.25,
+    "AMB_ALS": 0.45,
+    "AMB_ILS": 0.3,
+    "CMR": 0.35
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "creato": "2026-11-10T15:03:47",
+  "versione_codice": "b099e97-dirty",
+  "split_letti": [
+    "train"
+  ],
+  "covariate": "anelli",
+  "scenari_train": 700,
+  "fold": 5,
+  "alberi_classificatore": 100,
+  "alberi_RF_incrociata": 60,
+  "alberi_grf_incrociata": 100,
+  "ordine_scenari": "train_order (cfg.CURVE_SEED)",
+  "etichetta": "Y > cfg.GRF_TOL sulle righe del braccio assegnato",
+  "foglia": 1,
+  "max_features": 1.0
+}
