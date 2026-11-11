@@ -1,0 +1,27 @@
+{
+  "creato": "2026-11-11T18:54:52",
+  "versione_codice": "228b8d7-dirty",
+  "covariate": "anelli",
+  "seme_campione": 20261111,
+  "righe": 1000,
+  "secondi_rf": 9.181782699997711,
+  "secondi_grf": 18.56352269999843,
+  "alberi_rf": 300,
+  "foglia_rf": 1,
+  "max_features_rf": 1.0,
+  "alberi_grf_causal_e_y": 200,
+  "gruppi_grf": [
+    50,
+    20
+  ],
+  "versioni_grf": {
+    "r": "4.6.2",
+    "grf": "2.6.1",
+    "arrow": "26.0.0",
+    "y_forest_mb": 1.41453552246094,
+    "causal_forest_mb": 2.78026580810547,
+    "parametri": "sample.fraction=0.5;mtry=31;min.node.size=5;honesty=1;honesty.fraction=0.5;honesty.prune.leaves=1;alpha=0.05;imbalance.penalty=0;stabilize.splits=1",
+    "ci_group_size": 2,
+    "alberi_uniti": 200
+  }
+}

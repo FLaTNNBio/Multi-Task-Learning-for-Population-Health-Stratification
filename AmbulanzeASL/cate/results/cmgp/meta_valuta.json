@@ -1,0 +1,20 @@
+{
+  "creato": "2026-11-11T19:17:12",
+  "versione_codice": "228b8d7-dirty",
+  "covariate": "anelli",
+  "seme_campione": 20261111,
+  "metodi": [
+    "punto_medio",
+    "rf_n700",
+    "grf_n700",
+    "cmgp_n1000",
+    "rf_n1000",
+    "grf_n1000",
+    "cmgp_n3000",
+    "rf_n3000",
+    "grf_n3000"
+  ],
+  "guadagni_negativi": "portati a zero",
+  "soglia_effetto_zero": 1e-09,
+  "riferimento_pehe_media": "media di Y per braccio sul train intero (meta di grf n700)"
+}

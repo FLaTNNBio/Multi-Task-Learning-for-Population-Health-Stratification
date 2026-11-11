@@ -182,6 +182,14 @@ TWO_PART_CV_RF_TREES = 60                # solo per scegliere la soglia: previsi
 TWO_PART_CV_GRF_TREES = 100              # solo per scegliere la soglia: alberi causal e alberi Y_hat di grf
 TWO_PART_THRESHOLDS = (0.0, 0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95)
 
+# CMGP a 4 compiti (passo 10a): GP esatto su campioni del train, campionati per scenario
+CMGP_DIR = MODELS_DIR / "cmgp_C"         # modelli e previsioni sulla validation: fuori da git
+CMGP_RESULTS_DIR = RESULTS_DIR / "cmgp"
+CMGP_SIZES = (1_000, 3_000, 10_000)      # righe di train (annidate); ci si ferma prima se tempo o RAM non bastano
+CMGP_SAMPLE_SEED = 20261111              # ordine delle righe dentro ogni scenario
+CMGP_MAX_ITER = 1000                     # iterazioni di L-BFGS, come max_iters del codice originale (GPy)
+CMGP_RAM_MARGIN_GB = 0.3                # memoria libera da lasciare al sistema oltre alle due matrici n×n
+
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"
 PILOT_RESULTS_DIR = RESULTS_DIR / "pilot_cate"
