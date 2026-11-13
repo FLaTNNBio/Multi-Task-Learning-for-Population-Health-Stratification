@@ -10,12 +10,17 @@ darebbe 1–13 scenari: troppo pochi per covariate che sono soprattutto di scena
 
 Comandi (dalla cartella AmbulanzeASL), uno per processo così la RAM misurata è quella del solo modello:
     python -m cate.experiments.cmgp_effects adatta --righe 1000     # CMGP: addestra, salva, prevede la validation
+    python -m cate.experiments.cmgp_effects adatta --righe 3000 --rango 2   # LMC a rango 2, partendo dall'ICM dello stesso campione
+    python -m cate.experiments.cmgp_effects candidati               # 10b: verosimiglianza sullo stesso campione e CV per scenario sul train
+    python -m cate.experiments.cmgp_effects sparso --punti 2000     # 10b: GP sparso su tutte le righe del train, iperparametri scelti con la CV
     python -m cate.experiments.cmgp_effects pari --righe 1000       # RF C e grf sullo stesso campione
     python -m cate.experiments.cmgp_effects costi                   # costo dell'opzione del planner per stato, base e braccio (validation)
     python -m cate.experiments.cmgp_effects valuta                  # tutte le metriche, per ogni N disponibile
     python -m cate.experiments.cmgp_effects prova                   # controllo del codice: gradiente e giro piccolo in una cartella temporanea
 
 Modelli e previsioni in cfg.CMGP_DIR (fuori da git); tabelle e meta in cfg.CMGP_RESULTS_DIR.
+In valutazione ogni previsione CMGP ha anche la versione filtrata del passo 9c (stesso classificatore e stesse soglie, nessuna
+soglia nuova): "_filtro" con le soglie scelte per la RF, "_filtro_soglie_grf" con quelle di grf (diverse solo su ALS).
 """
 
 import argparse
@@ -40,7 +45,7 @@ from cate.experiments.grf_effects import RF_LEAF, RF_MAX_FEATURES, RF_TREES, con
 from cate.experiments.model_plans import GRF_REF, NAMES, RF_REF, memory_gb
 from cate.model_planner import midpoint_predict
 from cate.models.causal_forest import absolute_effects, run_r, write_inputs
-from cate.models.cmgp import CMGP
+from cate.models.cmgp import CMGP, ExactFixed, GPParams, SparseFixed
 from cate.planner import EPS
 
 log = functools.partial(print, flush=True)
@@ -50,11 +55,14 @@ ZERO_LEVELS = (0.0, 1.0, 10.0, 50.0)
 class Run:
     """Impostazioni del lancio; con `prova` un giro piccolo in una cartella temporanea."""
     models, out, max_iter, grf_trees, grf_group, grf_y_group, rf_trees = cfg.CMGP_DIR, cfg.CMGP_RESULTS_DIR, cfg.CMGP_MAX_ITER, 200, 50, 20, RF_TREES
+    candidates = ["cmgp_n3000", "cmgp_n6000", "cmgp_lmc2_n3000", "cmgp_lmc2_n6000"]
+    ml_rows, cv_rows, cv_held = cfg.CMGP_ML_ROWS, cfg.CMGP_CV_ROWS, cfg.CMGP_CV_HELD
 
     @classmethod
     def trial(cls) -> None:
         root = Path(tempfile.gettempdir()) / "cmgp_prova"
         cls.models, cls.out, cls.max_iter, cls.grf_trees, cls.grf_group, cls.grf_y_group, cls.rf_trees = root / "modelli", root / "ris", 30, 50, 50, 10, 10  # grf: con meno alberi qualche riga resta senza previsione fuori campione
+        cls.candidates, cls.ml_rows, cls.cv_rows, cls.cv_held = ["cmgp_n300", "cmgp_lmc2_n300"], 300, 500, 200
 
 
 class _MemStatus(ctypes.Structure):
@@ -89,7 +97,9 @@ def sample(n_rows: int) -> pd.DataFrame:
     data["_pos"] = pd.Series(key, index=data.index).groupby(data["scenario_id"]).rank(method="first").to_numpy() - 1
     q, extra = divmod(n_rows, len(order))
     quota = pd.Series([q + (i < extra) for i in range(len(order))], index=order)
-    out = data[data["_pos"] < data["scenario_id"].map(quota)].drop(columns=["_u", "_pos"]).reset_index(drop=True)
+    out = data[data["_pos"] < data["scenario_id"].map(quota)].drop(columns=["_u", "_pos"])
+    out.insert(0, "row", out.index.to_numpy())                                      # riga nel parquet del train
+    out = out.reset_index(drop=True)
     del data
     gc.collect()
     if len(out) != n_rows:
@@ -114,10 +124,15 @@ def _write_meta(name: str, extra: dict) -> None:
 
 # -------------------- CMGP --------------------
 
-def fit_cmgp(n_rows: int) -> None:
+def _cmgp_name(rank: int) -> str:
+    return "cmgp" if rank == 1 else f"cmgp_lmc{rank}"
+
+
+def fit_cmgp(n_rows: int, rank: int = 1) -> None:
+    name = _cmgp_name(rank)
     need = 2 * n_rows ** 2 * 8 / 1024 ** 3
     free = free_gb()
-    log(f"[CMGP n{n_rows}] servono circa {need:.2f} GB per le due matrici n×n; liberi {free:.2f} GB")
+    log(f"[{name} n{n_rows}] servono circa {need:.2f} GB per le due matrici n×n; liberi {free:.2f} GB")
     if need + cfg.CMGP_RAM_MARGIN_GB > free:
         raise SystemExit(f"[STOP] memoria insufficiente: {need:.2f} + {cfg.CMGP_RAM_MARGIN_GB} GB di margine > {free:.2f} GB liberi")
     data = sample(n_rows)
@@ -126,32 +141,32 @@ def fit_cmgp(n_rows: int) -> None:
     del data
     gc.collect()
     t0 = time.perf_counter()
-    model = CMGP(len(ARMS), max_iter=Run.max_iter, log=log).fit(x, w, y)
+    start = None if rank == 1 else np.load(Run.models / f"cmgp_n{n_rows}.npz")["theta"]     # ICM sullo stesso campione: stessa standardizzazione
+    model = CMGP(len(ARMS), rank=rank, max_iter=Run.max_iter, log=log).fit(x, w, y, start_from_icm=start)
     fit_seconds = time.perf_counter() - t0
     mem_fit = memory_gb()
     res = model.res
-    log(f"[CMGP n{n_rows}] {fit_seconds:.0f} s, {model.evals} valutazioni, {res.nit} iterazioni, convergenza {res.success} ({res.message}), "
+    log(f"[{name} n{n_rows}] {fit_seconds:.0f} s, {model.evals} valutazioni, {res.nit} iterazioni, convergenza {res.success} ({res.message}), "
         f"-log p(y) {res.fun:.2f}, memoria {mem_fit}")
     del x, y
     gc.collect()
     Run.models.mkdir(parents=True, exist_ok=True)
-    np.savez(Run.models / f"cmgp_n{n_rows}.npz", **model.state())
+    np.savez(Run.models / f"{name}_n{n_rows}.npz", **model.state())
     t0 = time.perf_counter()
     mu = model.predict(_val_x())
     pred_seconds = time.perf_counter() - t0
-    _save_pred("cmgp", n_rows, mu)
-    ell = model.ell
-    order = np.argsort(ell)
-    _write_meta(f"cmgp_n{n_rows}", {
+    _save_pred(name, n_rows, mu)
+    params = GPParams(model.ell * model.sd_x[None], model.B * model.scale ** 2, model.noise * model.scale ** 2)
+    _write_meta(f"{name}_n{n_rows}", {
         "righe": n_rows, "scenari": n_scen, "righe_per_braccio": np.bincount(w, minlength=len(ARMS)).tolist(), "secondi_addestramento": fit_seconds,
         "secondi_previsione_val": pred_seconds, "valutazioni": model.evals, "iterazioni": int(res.nit), "convergenza": bool(res.success), "messaggio": str(res.message),
         "neg_log_verosimiglianza": float(res.fun), "jitter_finale": model.final_jitter, "memoria_dopo_addestramento_gb": mem_fit, "memoria_finale_gb": memory_gb(),
-        "max_iter": Run.max_iter, "kernel": "B[a,b] · RBF-ARD (ICM, B piena), rumore per braccio, media per braccio sottratta",
-        "B_scala_esiti": (model.B * model.scale ** 2).tolist(), "correlazioni_B": (model.B / np.sqrt(np.outer(np.diag(model.B), np.diag(model.B)))).tolist(),
-        "rumore_scala_esiti": (model.noise * model.scale ** 2).tolist(), "lunghezze_minime": {NAMES[i]: float(ell[i]) for i in order[:15]},
-        "quota_lunghezze_al_limite_alto": float((ell > 0.99 * 1e4).mean()),
+        "max_iter": Run.max_iter, "rango": rank, "partenza": "vicini più prossimi (come cmgp)" if rank == 1 else f"ICM cmgp_n{n_rows} + componente per braccio (lmc_start)",
+        "kernel": "Σ_q B_q[a,b] · RBF-ARD_q (B_q piene), rumore per braccio, media per braccio sottratta", **params.summary(),
+        "lunghezze_minime": [{NAMES[i]: float(model.ell[c, i]) for i in np.argsort(model.ell[c])[:15]} for c in range(rank)],
+        "quota_lunghezze_al_limite_alto": [float((model.ell[c] > 0.99 * 1e4).mean()) for c in range(rank)],
     })
-    log(f"[CMGP n{n_rows}] previsione su validation in {pred_seconds:.0f} s; correlazioni tra bracci in B:\n{np.round(model.B / np.sqrt(np.outer(np.diag(model.B), np.diag(model.B))), 3)}")
+    log(f"[{name} n{n_rows}] previsione su validation in {pred_seconds:.0f} s; {params.summary()}")
 
 
 # -------------------- RF C e grf sullo stesso campione --------------------
@@ -179,6 +194,118 @@ def fit_peers(n_rows: int) -> None:
     log(f"[grf n{n_rows}] {grf_seconds:.0f} s")
     _write_meta(f"pari_n{n_rows}", {"righe": n_rows, "secondi_rf": rf_seconds, "secondi_grf": grf_seconds, "alberi_rf": Run.rf_trees, "foglia_rf": RF_LEAF,
                                     "max_features_rf": RF_MAX_FEATURES, "alberi_grf_causal_e_y": Run.grf_trees, "gruppi_grf": [Run.grf_group, Run.grf_y_group], "versioni_grf": res["versioni"]})
+
+
+# -------------------- Passo 10b: scelta degli iperparametri --------------------
+
+def _train_all() -> pd.DataFrame:
+    return pd.read_parquet(_path("train"), columns=["scenario_id", "W", "Y"] + NAMES)
+
+
+def choose_hyperparameters() -> None:
+    """Due criteri sugli stessi candidati (GP esatti già addestrati, iperparametri trasferiti in unità grezze):
+    - verosimiglianza: −log p(y) di ogni candidato sullo stesso campione da 6.000 righe, come farebbe la massima verosimiglianza;
+    - CV per scenario sul train: fold = posizione nell'ordine fisso del passo 8 modulo 5; per ogni fold un GP esatto a iperparametri
+      fissi sulle righe del campione da 7.500 fuori dal fold (~6.000), previsione di righe del fold che nessun candidato ha visto
+      (fuori dal campione da 7.500, che contiene quelli da 3.000 e 6.000); errore quadratico contro Y sul braccio assegnato,
+      guadagni negativi a zero. Gli iperparametri dei candidati vengono anche da scenari del fold: effetto piccolo, dichiarato."""
+    names = [c for c in Run.candidates if (Run.models / f"{c}.npz").exists()]
+    params = {c: GPParams.from_file(Run.models / f"{c}.npz") for c in names}
+    log(f"[candidati] {names}")
+    ml = sample(Run.ml_rows)
+    x, t, y = ml[NAMES].to_numpy(dtype=np.float64), ml["W"].to_numpy(), ml["Y"].to_numpy()
+    del ml
+    rows = {c: {"candidato": c, "rango": params[c].rank, "righe_addestramento": int(c.split("_n")[-1])} for c in names}
+    for c in names:
+        t0 = time.perf_counter()
+        rows[c]["neg_log_p_campione_comune"] = ExactFixed(params[c], x, t, y).nll
+        log(f"[verosimiglianza] {c}: -log p(y) {rows[c]['neg_log_p_campione_comune']:.1f} ({time.perf_counter() - t0:.0f} s)")
+        gc.collect()
+    del x, t, y
+    order = train_order()
+    fold_of = {s: i % cfg.CMGP_CV_FOLDS for i, s in enumerate(order)}
+    base = sample(Run.cv_rows)
+    used = set(base["row"])
+    full = _train_all()
+    full_fold = full["scenario_id"].map(fold_of).to_numpy()
+    rng = np.random.default_rng(cfg.CMGP_SAMPLE_SEED + 1)
+    errors = {c: [] for c in names}
+    per_arm = {c: {a: [] for a in range(len(ARMS))} for c in names}
+    for k in range(cfg.CMGP_CV_FOLDS):
+        tr = base[base["scenario_id"].map(fold_of) != k]
+        pool = np.flatnonzero((full_fold == k) & ~np.isin(np.arange(len(full)), list(used)))
+        held = full.iloc[np.sort(rng.choice(pool, Run.cv_held, replace=False))]
+        xh, th, yh = held[NAMES].to_numpy(dtype=np.float64), held["W"].to_numpy(), held["Y"].to_numpy()
+        for c in names:
+            t0 = time.perf_counter()
+            gp = ExactFixed(params[c], tr[NAMES].to_numpy(dtype=np.float64), tr["W"].to_numpy(), tr["Y"].to_numpy())
+            pred = np.maximum(gp.predict(xh)[np.arange(len(xh)), th], 0.0)
+            err = (pred - yh) ** 2
+            errors[c].append(err)
+            for a in range(len(ARMS)):
+                per_arm[c][a].append(err[th == a])
+            log(f"[CV fold {k}] {c}: {len(tr)} righe, MSE {err.mean():.1f} ({time.perf_counter() - t0:.0f} s)")
+            del gp
+            gc.collect()
+    for c in names:
+        e = np.concatenate(errors[c])
+        rows[c].update({"cv_mse": float(e.mean()), "cv_pehe_braccio_assegnato": float(np.sqrt(e.mean())), "cv_errore_std_mse": float(e.std() / np.sqrt(len(e))),
+                        **{f"cv_mse_{ARMS[a]}": float(np.concatenate(per_arm[c][a]).mean()) for a in range(len(ARMS))},
+                        **{f"cv_mse_fold_{k}": float(errors[c][k].mean()) for k in range(cfg.CMGP_CV_FOLDS)}})
+    table = pd.DataFrame(rows.values())
+    chosen = {"verosimiglianza": table.loc[table["neg_log_p_campione_comune"].idxmin(), "candidato"], "cv": table.loc[table["cv_mse"].idxmin(), "candidato"]}
+    Run.out.mkdir(parents=True, exist_ok=True)
+    table.to_csv(Run.out / "iperparametri_candidati.csv", index=False)
+    (Run.out / "iperparametri_scelti.json").write_text(json.dumps(chosen, indent=2), encoding="utf-8")
+    _write_meta("candidati", {"candidati": names, "scelti": chosen, "righe_verosimiglianza": Run.ml_rows, "fold": cfg.CMGP_CV_FOLDS, "campione_cv": Run.cv_rows,
+                              "righe_tenute_fuori_per_fold": Run.cv_held, "criterio_cv": "MSE contro Y sul braccio assegnato, guadagni negativi a zero",
+                              **{f"parametri_{c}": params[c].summary() for c in names}})
+    pd.set_option("display.width", 250, "display.max_columns", 30)
+    log(table.round(2).to_string(index=False))
+    log(f"[scelti] {chosen}")
+
+
+# -------------------- Passo 10b: GP sparso su tutte le righe --------------------
+
+def fit_sparse(points: int, source: str) -> None:
+    """GP sparso con gli iperparametri del candidato scelto (source = "cv" o "verosimiglianza") su tutte le righe del train.
+    Posizioni dei punti rappresentativi: k-means sulle covariate scalate per le lunghezze del kernel (con due componenti, pesate
+    per la varianza di ciascuna), points / 4 posizioni, ognuna con tutti e 4 i bracci."""
+    from sklearn.cluster import MiniBatchKMeans
+    cand = json.loads((Run.out / "iperparametri_scelti.json").read_text(encoding="utf-8"))[source]
+    params = GPParams.from_file(Run.models / f"{cand}.npz")
+    n_loc = points // len(ARMS)
+    full = _train_all()
+    x, t, y = full[NAMES].to_numpy(dtype=np.float32), full["W"].to_numpy(), full["Y"].to_numpy()
+    del full
+    gc.collect()
+    weight = np.array([np.trace(b) for b in params.B])
+    inv_ell2 = (weight[:, None] / weight.sum() / params.ell ** 2).sum(0)
+    scale = np.sqrt(inv_ell2).astype(np.float32)
+    t0 = time.perf_counter()
+    km = MiniBatchKMeans(n_clusters=n_loc, batch_size=8192, n_init=3, max_iter=100, random_state=cfg.CMGP_KMEANS_SEED).fit(x * scale)
+    z = km.cluster_centers_ / scale
+    km_seconds = time.perf_counter() - t0
+    log(f"[sparso m{points} {cand}] {n_loc} posizioni con k-means in {km_seconds:.0f} s, {len(x)} righe, memoria {memory_gb()}")
+    t0 = time.perf_counter()
+    gp = SparseFixed(params, z, len(ARMS), log=log).fit(x, t, y)
+    fit_seconds = time.perf_counter() - t0
+    mem_fit = memory_gb()
+    del x, y
+    gc.collect()
+    t0 = time.perf_counter()
+    pred = gp.predict(_val_x())
+    pred_seconds = time.perf_counter() - t0
+    tag = cand.replace("cmgp_", "")
+    for variant, mu in pred.items():
+        Run.models.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({f"mu_{a}": mu[:, i] for i, a in enumerate(ARMS)}).to_parquet(Run.models / f"val_cmgp_sparso_{variant}_m{points}_{tag}.parquet", index=False)
+    corr = gp.fitc_corr
+    _write_meta(f"sparso_m{points}_{tag}", {"candidato": cand, "criterio": source, "punti": points, "posizioni": n_loc, "righe": int(len(t)), "secondi_kmeans": km_seconds,
+                                            "secondi_addestramento": fit_seconds, "secondi_previsione_val": pred_seconds, "memoria_dopo_addestramento_gb": mem_fit, "memoria_finale_gb": memory_gb(),
+                                            "correzione_fitc_media_su_varianza_a_priori": float((corr / params.prior_var(t)).mean()), "varianti": list(pred)})
+    log(f"[sparso m{points} {cand}] addestramento {fit_seconds:.0f} s, previsione {pred_seconds:.0f} s, memoria {mem_fit}; "
+        f"correzione FITC media {float((corr / params.prior_var(t)).mean()):.3f} della varianza a priori")
 
 
 # -------------------- Valutazione --------------------
@@ -305,16 +432,26 @@ def evaluate() -> None:
     purchase = np.array([slots.loc[(slots["is_existing"] == 0) & (slots["tipo"] == a), "budget_cost"].iloc[0] for a in ARMS])
     log(f"costo d'acquisto sul budget per braccio: {dict(zip(ARMS, purchase))}")
     methods = {"punto_medio": midpoint_predict(val[NAMES])}
+    # filtro in due parti del passo 9c: stesso classificatore (probabilità già salvate) e stesse soglie, nessuna soglia nuova
+    clf_p = pd.read_parquet(cfg.CLF_DIR / "val_p.parquet")[[f"p_{a}" for a in ARMS]].to_numpy()
+    thresholds = json.loads((cfg.TWO_PART_DIR / "soglie.json").read_text(encoding="utf-8"))
+    limit = {m: np.array([thresholds[m][a] for a in ARMS]) for m in ("rf", "grf")}
+    keep_where = {m: clf_p > limit[m] for m in limit}
     if Run.models == cfg.CMGP_DIR:                                   # riferimenti sul train intero (non nella prova)
         methods["rf_n700"] = pd.read_parquet(RF_REF)[[f"mu_{a}" for a in ARMS]].to_numpy()
+        methods["rf_n700_filtro"] = np.where(keep_where["rf"], np.maximum(methods["rf_n700"], 0.0), 0.0)
         g = pd.read_parquet(GRF_REF / "val_pred.parquet")
         methods["grf_n700"] = absolute_effects(g["Y_hat"].to_numpy(), g[[f"contr_{a}" for a in ARMS[1:]]].to_numpy())
-    sizes = sorted({int(p.stem.split("_n")[-1]) for p in Run.models.glob("val_*_n*.parquet")})
-    for n in sizes:
-        for name in ["cmgp", "rf", "grf"]:
-            p = Run.models / f"val_{name}_n{n}.parquet"
-            if p.exists():
-                methods[f"{name}_n{n}"] = pd.read_parquet(p)[[f"mu_{a}" for a in ARMS]].to_numpy()
+        methods["grf_n700_filtro"] = np.where(keep_where["grf"], np.maximum(methods["grf_n700"], 0.0), 0.0)
+    files = sorted(Run.models.glob("val_*.parquet"), key=lambda p: (not p.stem.startswith("val_rf") and not p.stem.startswith("val_grf"), p.stem))
+    for p in files:
+        name = p.stem[len("val_"):]
+        if name.startswith("p"):                                     # non è una previsione di effetti
+            continue
+        methods[name] = pd.read_parquet(p)[[f"mu_{a}" for a in ARMS]].to_numpy()
+        if name.startswith("cmgp"):
+            methods[f"{name}_filtro"] = np.where(keep_where["rf"], np.maximum(methods[name], 0.0), 0.0)
+            methods[f"{name}_filtro_soglie_grf"] = np.where(keep_where["grf"], np.maximum(methods[name], 0.0), 0.0)
     del val
     gc.collect()
     bases = json.loads((GRF_REF / "meta.json").read_text(encoding="utf-8"))["media_Y_per_braccio"]
@@ -336,7 +473,8 @@ def evaluate() -> None:
         table.to_csv(Run.out / f"{file}.csv", index=False)
     _write_meta("valuta", {"metodi": list(methods), "guadagni_negativi": "portati a zero", "soglia_effetto_zero": cfg.GRF_TOL, "riferimento_pehe_media": "media di Y per braccio sul train intero (meta di grf n700)"})
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.max_rows", 300)
-    order = list(methods)
+    order = [m for m in methods if not m.endswith("_soglie_grf")]     # nel registro solo le soglie della RF; quelle di grf restano nei CSV
+    metrics, contrasts, choice, zeros, ratio = (d[d["metodo"].isin(order)] for d in (metrics, contrasts, choice, zeros, ratio))
     t = metrics[metrics["stati"] == "tutti"]
     for v in ["r2", "pehe"]:
         log(f"--- {v} per braccio, tutti gli stati")
@@ -360,16 +498,31 @@ def trial() -> None:
     Run.trial()
     shutil.rmtree(Run.models.parent, ignore_errors=True)
     data = sample(150)
-    err = CMGP(len(ARMS)).gradient_check(data[NAMES].to_numpy(dtype=np.float64), data["W"].to_numpy(), data["Y"].to_numpy())
-    log(f"[prova] errore relativo massimo del gradiente: {err:.2e}")
-    if err > 1e-3:
-        raise RuntimeError("Gradiente analitico diverso dalle differenze finite")
+    x, w, y = data[NAMES].to_numpy(dtype=np.float64), data["W"].to_numpy(), data["Y"].to_numpy()
+    for rank in (1, 2):
+        err = CMGP(len(ARMS), rank=rank).gradient_check(x, w, y)
+        log(f"[prova] rango {rank}: errore relativo massimo del gradiente {err:.2e}")
+        if err > 1e-3:
+            raise RuntimeError("Gradiente analitico diverso dalle differenze finite")
+    # stessi iperparametri: CMGP, GP esatto a iperparametri fissi e GP sparso con tutte le righe come punti devono coincidere
+    model = CMGP(len(ARMS), rank=2, max_iter=5).fit(x, w, y, start_from_icm=CMGP(len(ARMS), max_iter=5).fit(x, w, y).theta)
+    params = GPParams(model.ell * model.sd_x[None], model.B * model.scale ** 2, model.noise * model.scale ** 2)
+    xq = _val_x()[:500]
+    a, b = model.predict(xq), ExactFixed(params, x, w, y, jitter=0.0).predict(xq)
+    sp = SparseFixed(params, np.unique(x, axis=0), len(ARMS), jitter=1e-10).fit(x, w, y).predict(xq)["dtc"]
+    gaps = [float(np.abs(a - b).max()), float(np.abs(b - sp).max())]
+    log(f"[prova] differenza massima CMGP / GP fisso {gaps[0]:.2e}, GP fisso / sparso con tutte le righe {gaps[1]:.2e} (scala degli effetti {np.abs(b).max():.0f})")
+    if max(gaps) > 1e-3 * np.abs(b).max():
+        raise RuntimeError("GP esatto, a iperparametri fissi e sparso non coincidono")
     first, second = sample(300), sample(700)
     if not pd.merge(first[["scenario_id", "W", "Y"] + NAMES[:3]], second, how="left", indicator=True)["_merge"].eq("both").all():
         raise RuntimeError("Campioni non annidati")
     log(f"[prova] campioni annidati; bracci nel campione da 700: {np.bincount(second['W'], minlength=len(ARMS)).tolist()}, scenari {second['scenario_id'].nunique()}")
     del data, first, second
     fit_cmgp(300)
+    fit_cmgp(300, rank=2)
+    choose_hyperparameters()
+    fit_sparse(40, "cv")
     fit_peers(300)
     shutil.copy(cfg.CMGP_DIR / "costi_val.parquet", Run.models / "costi_val.parquet")
     evaluate()
@@ -379,13 +532,20 @@ def trial() -> None:
 
 def main():
     ap = argparse.ArgumentParser(description="CMGP a 4 compiti su campioni del train, valutato sulla validation.")
-    ap.add_argument("comando", choices=["adatta", "pari", "costi", "valuta", "prova"])
+    ap.add_argument("comando", choices=["adatta", "pari", "candidati", "sparso", "costi", "valuta", "prova"])
     ap.add_argument("--righe", type=int)
+    ap.add_argument("--rango", type=int, default=1)
+    ap.add_argument("--punti", type=int)
+    ap.add_argument("--criterio", choices=["cv", "verosimiglianza"], default="cv")
     args = ap.parse_args()
     if args.comando == "adatta":
-        fit_cmgp(args.righe)
+        fit_cmgp(args.righe, args.rango)
     elif args.comando == "pari":
         fit_peers(args.righe)
+    elif args.comando == "candidati":
+        choose_hyperparameters()
+    elif args.comando == "sparso":
+        fit_sparse(args.punti, args.criterio)
     elif args.comando == "costi":
         option_costs()
     elif args.comando == "valuta":

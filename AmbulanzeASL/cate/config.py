@@ -188,7 +188,13 @@ CMGP_RESULTS_DIR = RESULTS_DIR / "cmgp"
 CMGP_SIZES = (1_000, 3_000, 10_000)      # righe di train (annidate); ci si ferma prima se tempo o RAM non bastano
 CMGP_SAMPLE_SEED = 20261111              # ordine delle righe dentro ogni scenario
 CMGP_MAX_ITER = 1000                     # iterazioni di L-BFGS, come max_iters del codice originale (GPy)
-CMGP_RAM_MARGIN_GB = 0.3                # memoria libera da lasciare al sistema oltre alle due matrici n×n
+CMGP_ML_ROWS = 6_000                     # 10b: campione su cui si confronta la verosimiglianza dei candidati
+CMGP_CV_FOLDS = 5                        # 10b: CV per scenario sul train per scegliere gli iperparametri
+CMGP_CV_ROWS = 7_500                     # 10b: righe del campione annidato da cui si tolgono quelle del fold (~6.000 per fold)
+CMGP_CV_HELD = 4_000                     # 10b: righe tenute fuori per fold, mai viste dai candidati
+CMGP_KMEANS_SEED = 20261112              # 10b: posizioni dei punti rappresentativi
+CMGP_SPARSE_POINTS = (2_000, 4_000)      # 10b: punti rappresentativi del GP sparso (posizioni × 4 bracci)
+CMGP_RAM_MARGIN_GB = 0.3               # memoria libera da lasciare al sistema oltre alle due matrici n×n
 
 # Prova pilota del dataset CATE
 CATE_PILOT_DIR = GEN_DATA_DIR / "cate_pilot"

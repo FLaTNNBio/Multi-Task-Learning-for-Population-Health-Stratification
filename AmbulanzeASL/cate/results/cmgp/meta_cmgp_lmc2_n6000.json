@@ -1,0 +1,150 @@
+{
+  "creato": "2026-11-12T17:51:36",
+  "versione_codice": "f469bd0-dirty",
+  "covariate": "anelli",
+  "seme_campione": 20261111,
+  "righe": 6000,
+  "scenari": 700,
+  "righe_per_braccio": [
+    1500,
+    1500,
+    1500,
+    1500
+  ],
+  "secondi_addestramento": 10309.2374597,
+  "secondi_previsione_val": 38.24783839999873,
+  "valutazioni": 1138,
+  "iterazioni": 1000,
+  "convergenza": false,
+  "messaggio": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+  "neg_log_verosimiglianza": -5897.359413233814,
+  "jitter_finale": 1e-08,
+  "memoria_dopo_addestramento_gb": {
+    "attuale": 0.49610137939453125,
+    "picco": 1.0910530090332031,
+    "picco_impegnata": 1.5600395202636719
+  },
+  "memoria_finale_gb": {
+    "attuale": 0.2596549987792969,
+    "picco": 1.0910530090332031,
+    "picco_impegnata": 1.5600395202636719
+  },
+  "max_iter": 1000,
+  "rango": 2,
+  "partenza": "ICM cmgp_n6000 + componente per braccio (lmc_start)",
+  "kernel": "Σ_q B_q[a,b] · RBF-ARD_q (B_q piene), rumore per braccio, media per braccio sottratta",
+  "rumore": [
+    3161.4396602991505,
+    1139.7623582995202,
+    0.22888326154204894,
+    544.1810370346116
+  ],
+  "B_diag": [
+    [
+      15071.478420261634,
+      23858.615147211152,
+      218500.3869580317,
+      6701.320815278872
+    ],
+    [
+      310571.0418151388,
+      256555.07309589436,
+      0.02915561288301372,
+      253548.70835640267
+    ]
+  ],
+  "correlazioni_B": [
+    [
+      [
+        1.0,
+        0.2659,
+        0.4188,
+        0.3285
+      ],
+      [
+        0.2659,
+        1.0,
+        0.9286,
+        0.1122
+      ],
+      [
+        0.4188,
+        0.9286,
+        1.0,
+        -0.0323
+      ],
+      [
+        0.3285,
+        0.1122,
+        -0.0323,
+        1.0
+      ]
+    ],
+    [
+      [
+        1.0,
+        1.0,
+        0.4869,
+        0.9941
+      ],
+      [
+        1.0,
+        1.0,
+        0.487,
+        0.9942
+      ],
+      [
+        0.4869,
+        0.487,
+        1.0,
+        0.4029
+      ],
+      [
+        0.9941,
+        0.9942,
+        0.4029,
+        1.0
+      ]
+    ]
+  ],
+  "lunghezze_minime": [
+    {
+      "ring_any_45_VERDE": 0.03257488198868154,
+      "ring_any_30_VERDE": 0.17834722911525686,
+      "ring_any_20_VERDE": 3.905674219828511,
+      "ring_doc_20_GIALLO": 4.504168919417511,
+      "T_BIANCO": 5.325199800137871,
+      "ring_doc_15_GIALLO": 9.362731418434667,
+      "ring_any_45_BIANCO": 13.993492377587383,
+      "ring_any_15_VERDE": 15.135756682351047,
+      "ring_doc_10_GIALLO": 17.493677286291003,
+      "ring_any_30_BIANCO": 35.97760086393951,
+      "ring_dem_30_VERDE": 40.88772116096909,
+      "ring_any_10_VERDE": 57.87850730426531,
+      "ring_doc_20_VERDE": 60.55318822970298,
+      "ring_doc_5_VERDE": 65.54734374079827,
+      "ring_doc_30_BIANCO": 85.59229438598976
+    },
+    {
+      "ring_doc_20_GIALLO": 0.8437000283129414,
+      "ring_doc_30_GIALLO": 1.8651887888454735,
+      "ring_doc_15_GIALLO": 2.5815604998028254,
+      "ring_any_30_VERDE": 3.0433067075470017,
+      "ring_any_20_GIALLO": 3.406577622238773,
+      "ring_any_45_VERDE": 3.625564178552032,
+      "t_doc_min": 3.8785325447658012,
+      "ring_dem_30_VERDE": 4.3013830101279575,
+      "ring_doc_10_ROSSO": 4.879243940709789,
+      "ring_any_30_GIALLO": 5.0442900635637224,
+      "ring_dem_20_GIALLO": 5.051148208210175,
+      "ring_any_15_GIALLO": 5.856061249757318,
+      "T_GIALLO": 6.4252593677342285,
+      "T_BIANCO": 6.495293597113672,
+      "T_VERDE": 6.59812388567797
+    }
+  ],
+  "quota_lunghezze_al_limite_alto": [
+    0.7102803738317757,
+    0.0
+  ]
+}

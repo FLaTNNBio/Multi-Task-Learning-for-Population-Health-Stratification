@@ -1,0 +1,29 @@
+{
+  "creato": "2026-11-12T18:17:32",
+  "versione_codice": "f469bd0-dirty",
+  "covariate": "anelli",
+  "seme_campione": 20261111,
+  "candidato": "cmgp_lmc2_n6000",
+  "criterio": "verosimiglianza",
+  "punti": 2000,
+  "posizioni": 500,
+  "righe": 546000,
+  "secondi_kmeans": 22.052271699998528,
+  "secondi_addestramento": 254.00427729999865,
+  "secondi_previsione_val": 73.19984250000198,
+  "memoria_dopo_addestramento_gb": {
+    "attuale": 0.7176666259765625,
+    "picco": 1.136962890625,
+    "picco_impegnata": 1.7523460388183594
+  },
+  "memoria_finale_gb": {
+    "attuale": 0.28324127197265625,
+    "picco": 1.136962890625,
+    "picco_impegnata": 1.7523460388183594
+  },
+  "correzione_fitc_media_su_varianza_a_priori": 0.08691336331894679,
+  "varianti": [
+    "dtc",
+    "fitc"
+  ]
+}
