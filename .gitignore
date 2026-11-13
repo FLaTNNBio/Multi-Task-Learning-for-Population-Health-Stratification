@@ -211,6 +211,7 @@ __marimo__/
 /AmbulanzeASL/.idea/AmbulanzeASL.iml
 /AmbulanzeASL/cate/data/oracle_inputs/
 /AmbulanzeASL/cate/results/oracle_runs/
+/AmbulanzeASL/cate/results/oracle_runs_due_fasi/
 /AmbulanzeASL/cate/data/cate_full/*.parquet
 /AmbulanzeASL/cate/data/modelli/
 prima_parte.txt

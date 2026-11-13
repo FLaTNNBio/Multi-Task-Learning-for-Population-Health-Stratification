@@ -1,0 +1,34 @@
+{
+  "creato": "2026-11-13T14:52:30",
+  "versione_codice": "7cb003e-dirty",
+  "split": "val",
+  "scenari": [
+    "S0000",
+    "S0002",
+    "S0004",
+    "S0013",
+    "S0020",
+    "S0030",
+    "S0037",
+    "S0038",
+    "S0040",
+    "S0042"
+  ],
+  "solver": "allocator_due_fasi.py",
+  "opzioni": "come cate/scenarios.py oracle_command (ORACLE_FIXED + parametri dello scenario)",
+  "fase2": "copertura intera (pesi round(domanda × 1000)) >= fase 1 con tolleranza 0 unità; penalità <= fase 1; minimo capex + opex dei mezzi non fissi",
+  "costi": "SlotCatalog.resources: total_cost = acquisto dei non fissi + opex di tutti (come run_summary.csv)",
+  "controlli": {
+    "max_diff_copertura_fase1_contro_oracle_runs_punti": 0.0,
+    "max_diff_copertura_fase2_contro_fase1_punti": 0.0,
+    "max_diff_chiamate_scoperte_fase2_contro_fase1": 0.0,
+    "violazioni": 0,
+    "fase2_non_ottime": 0,
+    "fase1_non_ottime": 0,
+    "max_diff_costo_fase1_contro_oracle_runs": 1330000.0,
+    "fase2_piu_cara_della_fase1": 0
+  },
+  "secondi_fase1": 4.6604858,
+  "secondi_fase2": 5.2483381,
+  "secondi_processi": 35.14893999999549
+}
