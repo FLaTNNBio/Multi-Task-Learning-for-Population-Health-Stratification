@@ -111,6 +111,7 @@ def evaluate(n: int) -> pd.DataFrame:
             "stesso_piano_fasi": set(plans["fase1"]) == set(plans["fase2"]),
             "fase1_stato": info["fase1_stato"], "fase2_stato": info.get("fase2_stato"), "fase1_secondi": info["fase1_secondi"], "fase2_secondi": info.get("fase2_secondi", np.nan),
             "secondi_processo": info.get("secondi_totali_processo", np.nan),
+            **{f"{ph}_{k}": info.get(f"{ph}_parametri", {}).get(k, np.nan) for ph in ("fase1", "fase2") for k in ("thread", "seed", "limite_tempo_s")},
             "fase2_scarto_dal_limite_inferiore": (info["fase2_costo_intero"] - info["fase2_limite_inferiore_costo"]) / cfg.ORACLE_COST_SCALE if "fase2_costo_intero" in info else np.nan,
             "diff_copertura_intera_fase2_fase1": info.get("fase2_copertura_intera", np.nan) - info.get("fase1_copertura_intera", np.nan),
         })
@@ -136,6 +137,10 @@ def evaluate(n: int) -> pd.DataFrame:
         "solver": cfg.ORACLE_TWO_PHASE_SCRIPT.name, "opzioni": "come cate/scenarios.py oracle_command (ORACLE_FIXED + parametri dello scenario)",
         "fase2": "copertura intera (pesi round(domanda × 1000)) >= fase 1 con tolleranza 0 unità; penalità <= fase 1; minimo capex + opex dei mezzi non fissi",
         "costi": "SlotCatalog.resources: total_cost = acquisto dei non fissi + opex di tutti (come run_summary.csv)", "controlli": checks,
+        "parametri_solver": {ph: [{"thread": int(a), "seed": int(b), "limite_tempo_s": float(c), "scenari": int(m)} for (a, b, c), m in
+                                  t.groupby([f"{ph}_thread", f"{ph}_seed", f"{ph}_limite_tempo_s"]).size().items()] for ph in ("fase1", "fase2")},
+        "nota_parametri": "letti da CpSolver.parameters dopo ogni solve; limite_tempo_s molto grande = nessun limite (predefinito di CP-SAT); seed = random_seed predefinito, "
+                          "ma con più thread la ricerca non è deterministica: a pari copertura la fase 1 può scegliere piani diversi da oracle_runs",
         "secondi_fase1": float(t["fase1_secondi"].sum()), "secondi_fase2": float(t["fase2_secondi"].sum()), "secondi_processi": float(t["secondi_processo"].sum()),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
     pd.set_option("display.width", 260, "display.max_columns", 40)
@@ -168,20 +173,22 @@ def _summary(t: pd.DataFrame) -> pd.DataFrame:
 
 
 def compare(n: int) -> None:
-    """Costo di ogni piano già fatto contro il costo minimo della fase 2; negli scenari con budget, copertura persa rispetto al solver."""
+    """Costo di ogni piano già fatto contro il costo minimo della fase 2 (rapporto per scenario: media e mediana), copertura persa rispetto
+    al solver (negli scenari con budget, a parità di tetto) e copertura per milione speso (punti percentuali di copertura / M€ di costo totale)."""
     folder = cfg.ORACLE_TWO_PHASE_DIR / f"n{n}"
     t = pd.read_csv(folder / "tabella.csv").set_index("scenario_id")
     per_scen, rows = [], []
-    tables = {"oracolo_fase1": None}
+    tables = {"oracolo_fase1": None, "oracolo_fase2": "min"}
     for m in METHODS:
         tables[m] = pd.read_csv(cfg.MODEL_PLANS_DIR / f"n{n}" / f"tabella_{m}.csv").set_index("scenario_id").loc[t.index]
     for m, d in tables.items():
-        cost = t["cost_fase1"] if d is None else d["cost"]
-        cov = t["cov_fase1"] if d is None else d["cov"]
-        budget = t["budget_used_fase1"] if d is None else d["budget_used"]
+        ph = {None: "fase1", "min": "fase2"}.get(d if isinstance(d, str) or d is None else "x")
+        cost = t[f"cost_{ph}"] if ph else d["cost"]
+        cov = t[f"cov_{ph}"] if ph else d["cov"]
+        budget = t[f"budget_used_{ph}"] if ph else d["budget_used"]
         per_scen.append(pd.DataFrame({"scenario_id": t.index, "metodo": m, "fascia": t["fascia"], "budget_total": t["budget_total"], "cov": cov, "cov_solver": t["cov_fase1"],
                                       "copertura_persa": t["cov_fase1"] - cov, "cost": cost, "cost_min": t["cost_fase2"], "eccesso_costo": cost - t["cost_fase2"],
-                                      "rapporto_costo": cost / t["cost_fase2"], "budget_used": budget}))
+                                      "rapporto_costo": cost / t["cost_fase2"], "copertura_per_milione": cov / (cost / 1e6), "budget_used": budget}))
     s = pd.concat(per_scen, ignore_index=True)
     s.to_csv(folder / "confronto_costi_scenari.csv", index=False)
     gmask = _groups(t.reset_index())
@@ -191,10 +198,15 @@ def compare(n: int) -> None:
             d = d_all[mask]
             if d.empty:
                 continue
+            lim = d[d["budget_total"].notna()]                 # scenari con tetto di budget: il solver ha lo stesso tetto del metodo
             rows.append({"fascia": group, "metodo": m, "n_scenari": len(d), "copertura_media": d["cov"].mean(), "copertura_solver_media": d["cov_solver"].mean(),
                          "copertura_persa_media": d["copertura_persa"].mean(), "copertura_persa_mediana": d["copertura_persa"].median(), "copertura_persa_max": d["copertura_persa"].max(),
+                         "n_con_tetto": len(lim), "copertura_persa_stesso_tetto_media": lim["copertura_persa"].mean() if len(lim) else np.nan,
+                         "copertura_persa_stesso_tetto_mediana": lim["copertura_persa"].median() if len(lim) else np.nan,
                          "costo_medio": d["cost"].mean(), "costo_minimo_medio": d["cost_min"].mean(), "eccesso_costo_medio": d["eccesso_costo"].mean(),
-                         "rapporto_costo_medio": (d["cost"].sum() / d["cost_min"].sum()), "rapporto_costo_mediano": d["rapporto_costo"].median(),
+                         "rapporto_costo_medio": d["rapporto_costo"].mean(), "rapporto_costo_mediano": d["rapporto_costo"].median(),
+                         "rapporto_costo_aggregato": d["cost"].sum() / d["cost_min"].sum(),
+                         "copertura_per_milione_media": d["copertura_per_milione"].mean(), "copertura_per_milione_mediana": d["copertura_per_milione"].median(),
                          "scenari_sotto_il_minimo": int((d["eccesso_costo"] < -TOL).sum()), "budget_usato_medio": d["budget_used"].mean()})
     out = pd.DataFrame(rows)
     out.to_csv(folder / "confronto_costi.csv", index=False)

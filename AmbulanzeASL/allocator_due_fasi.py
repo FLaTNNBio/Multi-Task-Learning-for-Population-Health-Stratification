@@ -999,7 +999,9 @@ def solve_mip(
                 "covered_matrix": cov_, "uncov": float(np.sum(pb.demand * (~cov_)))}
 
     due_fasi = {"tolleranza_copertura_unita_intere": DUE_FASI_TOL, "scala_copertura": SCALE, "fase1_stato": str(result),
-                "fase1_secondi": float(solver.WallTime())}
+                "fase1_secondi": float(solver.WallTime()),
+                "fase1_parametri": {"thread": int(solver.parameters.num_search_workers), "seed": int(solver.parameters.random_seed),
+                                    "limite_tempo_s": float(solver.parameters.max_time_in_seconds)}}
     phase1_best = None
     if ok:
         phase1_best = _kpi(solver, ok)
@@ -1026,6 +1028,8 @@ def solve_mip(
             solver2.parameters.log_search_progress = False
         result2 = solver2.Solve(model)
         ok2 = result2 in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+        due_fasi["fase2_parametri"] = {"thread": int(solver2.parameters.num_search_workers), "seed": int(solver2.parameters.random_seed),
+                                       "limite_tempo_s": float(solver2.parameters.max_time_in_seconds)}
         due_fasi.update({"fase1_copertura_intera": benefit1, "fase1_penalita_intera": pen1, "fase1_costo_intero": cost1,
                          "fase2_stato": str(result2), "fase2_secondi": float(solver2.WallTime())})
         if ok2:
