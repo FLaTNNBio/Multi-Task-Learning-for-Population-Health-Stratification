@@ -386,3 +386,38 @@ class SparseFixed:
                 for name, w in self.w.items():
                     out[name][i0:i0 + len(xc), a] = ks @ w + self.mean_y[a]
         return out
+
+    def save(self, path) -> None:
+        """Salva solo ciò che serve alla previsione: iperparametri, punti rappresentativi, pesi e medie."""
+        np.savez(path, ell=self.p.ell, B=self.p.B, noise=self.p.noise, z=self.z, tz=self.tz, mean_y=self.mean_y,
+                 **{f"w_{name}": w for name, w in self.w.items()})
+
+
+class SparseMean:
+    """Media a posteriori di un SparseFixed salvato, per una sola variante (dtc o fitc). Con le stesse posizioni per tutti i bracci,
+    la parte RBF di ogni componente si calcola una volta sola per tutte le posizioni; poi si pesa con B[a, braccio del punto]."""
+
+    def __init__(self, path, variant: str = "fitc"):
+        f = np.load(path)
+        self.p = GPParams(f["ell"], f["B"], f["noise"])
+        self.mean_y, self.w = f["mean_y"], f[f"w_{variant}"]
+        z, tz = f["z"], f["tz"]
+        self.k = self.p.B.shape[1]
+        self.pos = z[::self.k]                                            # posizioni distinte: ognuna ripetuta per i k bracci
+        if not (np.array_equal(np.repeat(self.pos, self.k, axis=0), z) and np.array_equal(tz, np.tile(np.arange(self.k), len(self.pos)))):
+            raise ValueError("Punti rappresentativi non nel formato atteso (posizione × tutti i bracci)")
+        wk = self.w.reshape(len(self.pos), self.k)                         # pesi per posizione e braccio del punto
+        # per componente c e braccio a: peso della posizione j = Σ_b B_c[a, b] · w[j, b]
+        self.weights = [wk @ self.p.B[c].T for c in range(self.p.rank)]   # (posizioni × bracci)
+        self.zs = [self.pos / self.p.ell[c] for c in range(self.p.rank)]
+
+    def predict(self, xq: np.ndarray, chunk: int = 4000) -> np.ndarray:
+        out = np.empty((len(xq), self.k))
+        buf = np.empty((chunk, len(self.pos)))
+        for i0 in range(0, len(xq), chunk):
+            xc = xq[i0:i0 + chunk].astype(np.float64)
+            acc = np.zeros((len(xc), self.k))
+            for c in range(self.p.rank):
+                acc += _rbf(xc / self.p.ell[c], self.zs[c], buf[:len(xc)]) @ self.weights[c]
+            out[i0:i0 + len(xc)] = acc + self.mean_y
+        return out

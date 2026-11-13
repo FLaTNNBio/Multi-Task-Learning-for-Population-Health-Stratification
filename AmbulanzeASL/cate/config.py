@@ -194,6 +194,9 @@ CMGP_CV_ROWS = 7_500                     # 10b: righe del campione annidato da c
 CMGP_CV_HELD = 4_000                     # 10b: righe tenute fuori per fold, mai viste dai candidati
 CMGP_KMEANS_SEED = 20261112              # 10b: posizioni dei punti rappresentativi
 CMGP_SPARSE_POINTS = (2_000, 4_000)      # 10b: punti rappresentativi del GP sparso (posizioni × 4 bracci)
+CMGP_PLAN_MODEL = CMGP_DIR / "sparso_m4000_n3000.npz"   # 10c: variante migliore del 10b (ICM, iperparametri della CV, 4.000 punti)
+CMGP_PLAN_VARIANT = "fitc"
+CMGP_PLAN_THRESHOLDS = "rf"              # 10c: soglie del classificatore del 9c usate per CMGP
 CMGP_RAM_MARGIN_GB = 0.3               # memoria libera da lasciare al sistema oltre alle due matrici n×n
 
 # Prova pilota del dataset CATE

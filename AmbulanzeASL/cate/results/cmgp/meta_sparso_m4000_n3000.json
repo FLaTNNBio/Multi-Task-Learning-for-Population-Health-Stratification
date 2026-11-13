@@ -1,6 +1,6 @@
 {
-  "creato": "2026-11-12T18:11:38",
-  "versione_codice": "f469bd0-dirty",
+  "creato": "2026-11-13T14:02:58",
+  "versione_codice": "8b13b47-dirty",
   "covariate": "anelli",
   "seme_campione": 20261111,
   "candidato": "cmgp_n3000",
@@ -8,18 +8,18 @@
   "punti": 4000,
   "posizioni": 1000,
   "righe": 546000,
-  "secondi_kmeans": 36.114706399999704,
-  "secondi_addestramento": 655.6067532999987,
-  "secondi_previsione_val": 63.75195320000057,
+  "secondi_kmeans": 42.21619910000027,
+  "secondi_addestramento": 642.7253460000002,
+  "secondi_previsione_val": 60.107825299999604,
   "memoria_dopo_addestramento_gb": {
-    "attuale": 0.8125801086425781,
-    "picco": 1.6487922668457031,
-    "picco_impegnata": 2.3613662719726562
+    "attuale": 0.816925048828125,
+    "picco": 1.6499862670898438,
+    "picco_impegnata": 2.3598480224609375
   },
   "memoria_finale_gb": {
-    "attuale": 0.3820075988769531,
-    "picco": 1.6487922668457031,
-    "picco_impegnata": 2.3613662719726562
+    "attuale": 0.386322021484375,
+    "picco": 1.6499862670898438,
+    "picco_impegnata": 2.3598480224609375
   },
   "correzione_fitc_media_su_varianza_a_priori": 0.0023366780764535445,
   "varianti": [

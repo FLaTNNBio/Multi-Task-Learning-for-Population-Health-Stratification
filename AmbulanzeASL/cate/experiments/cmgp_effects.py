@@ -297,8 +297,9 @@ def fit_sparse(points: int, source: str) -> None:
     pred = gp.predict(_val_x())
     pred_seconds = time.perf_counter() - t0
     tag = cand.replace("cmgp_", "")
+    Run.models.mkdir(parents=True, exist_ok=True)
+    gp.save(Run.models / f"sparso_m{points}_{tag}.npz")           # passo 10c: serve al planner per stimare righe nuove
     for variant, mu in pred.items():
-        Run.models.mkdir(parents=True, exist_ok=True)
         pd.DataFrame({f"mu_{a}": mu[:, i] for i, a in enumerate(ARMS)}).to_parquet(Run.models / f"val_cmgp_sparso_{variant}_m{points}_{tag}.parquet", index=False)
     corr = gp.fitc_corr
     _write_meta(f"sparso_m{points}_{tag}", {"candidato": cand, "criterio": source, "punti": points, "posizioni": n_loc, "righe": int(len(t)), "secondi_kmeans": km_seconds,

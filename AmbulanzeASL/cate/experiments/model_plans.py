@@ -12,6 +12,8 @@ Comandi (dalla cartella AmbulanzeASL):
     python -m cate.experiments.model_plans piani --fonte grf --n 10
     python -m cate.experiments.model_plans riepilogo --n 10
 Fonti: veri (controllo: deve riprodurre il cancello), punto_medio, rf, grf. Ogni fonte in un processo, per misurarne la RAM.
+Passo 9c: rf_filtro, grf_filtro. Passo 10c: cmgp_filtro (GP sparso del 10b con il filtro del 9c e le soglie della RF) e
+    python -m cate.experiments.model_plans confronto --n 150   # differenze di copertura di cmgp_filtro, bootstrap appaiato al 95%
 
 Scrive in cate/results/piani_modelli/n<N>/: tabella_<fonte>.csv, piani_<fonte>.parquet, meta_<fonte>.json, e con riepilogo
 riepilogo.csv.
@@ -45,7 +47,8 @@ from cate.models.compact_forest import CompactGrf, CompactRF, fit_export_rf
 from cate.models.true_effects import TrueEffects
 from cate.planner import Limits, SlotCatalog
 
-SOURCES = ["veri", "punto_medio", "rf", "grf", "rf_filtro", "grf_filtro"]   # *_filtro: modello in due parti (passo 9c)
+SOURCES = ["veri", "punto_medio", "rf", "grf", "rf_filtro", "grf_filtro", "cmgp_filtro"]   # *_filtro: modello in due parti (passo 9c); cmgp: passo 10c
+COMPARE_TO = ["punto_medio", "rf_filtro", "grf_filtro"]       # 10c: riferimenti del confronto bootstrap con cmgp_filtro
 MODEL_SOURCES = ["punto_medio", "rf", "grf"]
 GRF_REF = cfg.GRF_DIR / "n700_a200_y200_gruppi"
 RF_REF = cfg.GRF_DIR / "rf_C_n700_val.parquet"
@@ -143,7 +146,8 @@ def _load_source(name: str):
         model = name[: -len("_filtro")]
         base = _load_source(model)
         clf = CompactRF(cfg.CLF_DIR, ARMS)
-        chosen = json.loads((cfg.TWO_PART_DIR / "soglie.json").read_text(encoding="utf-8"))[model]
+        key = cfg.CMGP_PLAN_THRESHOLDS if model == "cmgp" else model       # CMGP non ha soglie proprie: quelle scelte per la RF
+        chosen = json.loads((cfg.TWO_PART_DIR / "soglie.json").read_text(encoding="utf-8"))[key]
         limit = np.array([chosen[a] for a in ARMS])
         return lambda table: np.where(clf.effects(table[NAMES].to_numpy(dtype=np.float32)) > limit, base(table), 0.0)
     if name == "grf":
@@ -152,6 +156,10 @@ def _load_source(name: str):
     if name == "rf":
         rf = CompactRF(cfg.MODELS_DIR / "rf_C_n700", ARMS)
         return lambda table: rf.effects(table[NAMES].to_numpy(dtype=np.float32))
+    if name == "cmgp":                               # passo 10c: GP sparso del 10b, media a posteriori
+        from cate.models.cmgp import SparseMean
+        gp = SparseMean(cfg.CMGP_PLAN_MODEL, cfg.CMGP_PLAN_VARIANT)
+        return lambda table: gp.predict(table[NAMES].to_numpy(dtype=np.float32))
     if name == "punto_medio":
         return midpoint_predict
     raise ValueError(name)
@@ -292,9 +300,40 @@ def summarize(n: int) -> None:
               + [f"{a}_medi" for a in ARMS] + [f"{a}_veri_medi" for a in ARMS]].round(3).to_string(index=False))
 
 
+def compare(n: int, source: str = "cmgp_filtro") -> None:
+    """Passo 10c: differenza di copertura (source − riferimento) scenario per scenario, con intervallo bootstrap appaiato al 95%."""
+    folder = cfg.MODEL_PLANS_DIR / f"n{n}"
+    mine = pd.read_csv(folder / f"tabella_{source}.csv").set_index("scenario_id")
+    low, high = cfg.BUDGET_BANDS
+    bands = [f"fino a {low / 1e6:.0f} M€", f"{low / 1e6:.0f}-{high / 1e6:.0f} M€", f"oltre {high / 1e6:.0f} M€", "senza limite"]
+    rows = []
+    for ri, ref in enumerate(COMPARE_TO):
+        other = pd.read_csv(folder / f"tabella_{ref}.csv").set_index("scenario_id")
+        if set(other.index) != set(mine.index):
+            raise ValueError(f"{ref}: scenari diversi da {source}")
+        other = other.loc[mine.index]
+        diff_all = (mine["cov"] - other["cov"]).to_numpy()
+        groups = {"tutti": np.ones(len(mine), dtype=bool), "con limite": mine["budget_total"].notna().to_numpy(),
+                  f"sotto {high / 1e6:.0f} M€": (mine["budget_total"] <= high).to_numpy(), **{b: (mine["fascia"] == b).to_numpy() for b in bands}}
+        for gi, (group, mask) in enumerate(groups.items()):
+            d = diff_all[mask]
+            if not len(d):
+                continue
+            # un generatore per coppia (gruppo, riferimento): il risultato non dipende dall'ordine dei calcoli
+            rng = np.random.default_rng([cfg.PLANNER_BOOT_SEED, 10, gi, ri])
+            boot = d[rng.integers(len(d), size=(cfg.PLANNER_BOOT_N, len(d)))].mean(axis=1)
+            rows.append({"fascia": group, "fonte": source, "riferimento": ref, "n_scenari": len(d), "differenza_media": d.mean(), "differenza_mediana": float(np.median(d)),
+                         "ic95_min": np.percentile(boot, 2.5), "ic95_max": np.percentile(boot, 97.5), "scenari_meglio": int((d > TOL).sum()), "scenari_peggio": int((d < -TOL).sum()),
+                         "scenari_pari": int((np.abs(d) <= TOL).sum()), "differenza_min": d.min(), "differenza_max": d.max()})
+    out = pd.DataFrame(rows)
+    out.to_csv(folder / f"confronto_{source}.csv", index=False)
+    pd.set_option("display.width", 260, "display.max_columns", 30, "display.max_rows", 100)
+    print(out.round(3).to_string(index=False))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Piani del planner fissato con gli effetti stimati: solo validation.")
-    ap.add_argument("comando", choices=["esporta-grf", "esporta-rf", "verifica-modelli", "piani", "riepilogo"])
+    ap.add_argument("comando", choices=["esporta-grf", "esporta-rf", "verifica-modelli", "piani", "riepilogo", "confronto"])
     ap.add_argument("--fonte", choices=SOURCES)
     ap.add_argument("--n", type=int, default=10)
     args = ap.parse_args()
@@ -306,6 +345,8 @@ def main():
         verify_models()
     elif args.comando == "piani":
         run_plans(args.fonte, args.n)
+    elif args.comando == "confronto":
+        compare(args.n)
     else:
         summarize(args.n)
 
