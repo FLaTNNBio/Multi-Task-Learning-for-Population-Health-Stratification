@@ -16,6 +16,7 @@ baselines_riepilogo.csv, flotta_violazioni.csv, random_plans.parquet, baselines_
 
 Uso (dalla cartella AmbulanzeASL):
     python -m cate.experiments.baselines
+    python -m cate.experiments.baselines --split test --via-test     # confronto finale: cate/results/test/cancello
 """
 
 import json
@@ -159,4 +160,13 @@ def run(in_dir: Path = cfg.GATE_REF_DIR, n_random: int = cfg.N_RANDOM_PLANS) -> 
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+    ap = argparse.ArgumentParser(description="Riferimenti bassi (flotta attuale, piani casuali) sugli scenari del cancello.")
+    ap.add_argument("--cartella", help="Cartella con gate_table.parquet (predefinita: cfg.GATE_REF_DIR; test: cate/results/test/cancello)")
+    ap.add_argument("--split", choices=["val", "test"], default="val")
+    ap.add_argument("--via-test", action="store_true")
+    args = ap.parse_args()
+    if args.split == "test" and not args.via_test:
+        raise SystemExit("Il test si usa solo con --via-test, al via del protocollo (cate/PROTOCOLLO_TEST.md)")
+    default = cfg.TEST_DIR / "cancello" if args.split == "test" else cfg.GATE_REF_DIR
+    run(Path(args.cartella) if args.cartella else default)

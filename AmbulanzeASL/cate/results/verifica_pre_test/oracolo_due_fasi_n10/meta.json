@@ -1,0 +1,54 @@
+{
+  "creato": "2026-11-14T16:40:14",
+  "versione_codice": "ccf05f9-dirty",
+  "split": "val",
+  "scenari": [
+    "S0000",
+    "S0002",
+    "S0004",
+    "S0013",
+    "S0020",
+    "S0030",
+    "S0037",
+    "S0038",
+    "S0040",
+    "S0042"
+  ],
+  "run": "C:\\Users\\andre\\AppData\\Local\\Temp\\claude\\951a61f6026a4e34\\945d9045-cb50-4634-9d9a-a39be8e3aec7\\scratchpad\\due_fasi_run_val10",
+  "solver": "allocator_due_fasi.py",
+  "opzioni": "come cate/scenarios.py oracle_command (ORACLE_FIXED + parametri dello scenario)",
+  "fase2": "copertura intera (pesi round(domanda × 1000)) >= fase 1 con tolleranza 0 unità; penalità <= fase 1; minimo capex + opex dei mezzi non fissi",
+  "costi": "SlotCatalog.resources: total_cost = acquisto dei non fissi + opex di tutti (come run_summary.csv)",
+  "controlli": {
+    "max_diff_copertura_fase1_contro_oracle_runs_punti": 0.0,
+    "max_diff_copertura_fase2_contro_fase1_punti": 0.0,
+    "max_diff_chiamate_scoperte_fase2_contro_fase1": 0.0,
+    "violazioni": 0,
+    "fase2_non_ottime": 0,
+    "fase1_non_ottime": 0,
+    "max_diff_costo_fase1_contro_oracle_runs": 9570000.0,
+    "fase2_piu_cara_della_fase1": 0
+  },
+  "parametri_solver": {
+    "fase1": [
+      {
+        "thread": 8,
+        "seed": 1,
+        "limite_tempo_s": Infinity,
+        "scenari": 10
+      }
+    ],
+    "fase2": [
+      {
+        "thread": 8,
+        "seed": 1,
+        "limite_tempo_s": Infinity,
+        "scenari": 10
+      }
+    ]
+  },
+  "nota_parametri": "letti da CpSolver.parameters dopo ogni solve; limite_tempo_s molto grande = nessun limite (predefinito di CP-SAT); seed = random_seed predefinito, ma con più thread la ricerca non è deterministica: a pari copertura la fase 1 può scegliere piani diversi da oracle_runs",
+  "secondi_fase1": 5.054823400000001,
+  "secondi_fase2": 5.8455666,
+  "secondi_processi": 39.38251720002154
+}

@@ -387,6 +387,17 @@ class SparseFixed:
                     out[name][i0:i0 + len(xc), a] = ks @ w + self.mean_y[a]
         return out
 
+    @classmethod
+    def load(cls, path) -> "SparseFixed":
+        """Modello salvato con save, pronto per predict (stessa aritmetica del 10b); senza Cholesky di K_mm, che serve solo a fit."""
+        f = np.load(path)
+        self = cls.__new__(cls)
+        self.p, self.k, self.log = GPParams(f["ell"], f["B"], f["noise"]), f["B"].shape[1], print
+        self.z, self.tz, self.mean_y = f["z"], f["tz"], f["mean_y"]
+        self.m = len(self.z)
+        self.w = {name: f[f"w_{name}"] for name in ("dtc", "fitc") if f"w_{name}" in f}
+        return self
+
     def save(self, path) -> None:
         """Salva solo ciò che serve alla previsione: iperparametri, punti rappresentativi, pesi e medie."""
         np.savez(path, ell=self.p.ell, B=self.p.B, noise=self.p.noise, z=self.z, tz=self.tz, mean_y=self.mean_y,

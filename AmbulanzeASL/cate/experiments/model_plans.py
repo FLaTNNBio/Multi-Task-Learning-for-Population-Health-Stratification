@@ -17,6 +17,9 @@ Passo 9c: rf_filtro, grf_filtro. Passo 10c: cmgp_filtro (GP sparso del 10b con i
 
 Scrive in cate/results/piani_modelli/n<N>/: tabella_<fonte>.csv, piani_<fonte>.parquet, meta_<fonte>.json, e con riepilogo
 riepilogo.csv.
+
+Confronto finale (passo 11, cate/PROTOCOLLO_TEST.md): --split test --via-test legge il cancello in cate/results/test/cancello e
+scrive in cate/results/test/piani/n<N>/; --out e --cartella servono alla verifica sulla validation senza toccare i risultati storici.
 """
 
 import argparse
@@ -170,14 +173,30 @@ def _pairs_table(sid: str, cat: SlotCatalog, plan: List[str], source: str) -> Li
              "origin": "fisso" if cat.rows[s]["is_fixed"] == 1 else ("esistente" if cat.rows[s]["is_existing"] == 1 else "acquisto")} for s in plan]
 
 
-def run_plans(source: str, n: int) -> None:
-    gate = pd.read_parquet(cfg.GATE_REF_DIR / "gate_table.parquet").sort_values("scenario_id").head(n)
-    fleet = pd.read_parquet(cfg.GATE_REF_DIR / "baselines_table.parquet").set_index("scenario_id")
-    true_plans = pd.read_parquet(cfg.GATE_REF_DIR / "plans.parquet")
+def _check_split(split: str, via_test: bool) -> None:
+    if split == "test" and not via_test:
+        raise SystemExit("Il test si usa solo con --via-test, al via del protocollo (cate/PROTOCOLLO_TEST.md)")
+
+
+def gate_dir(split: str) -> Path:
+    """Cancello (oracolo, effetti veri, flotta) dello split: validation storica o test del confronto finale."""
+    return cfg.TEST_DIR / "cancello" if split == "test" else cfg.GATE_REF_DIR
+
+
+def plans_dir(split: str, n: int) -> Path:
+    return cfg.TEST_DIR / "piani" / f"n{n}" if split == "test" else cfg.MODEL_PLANS_DIR / f"n{n}"
+
+
+def run_plans(source: str, n: int, split: str = "val", via_test: bool = False, out: Path = None) -> None:
+    _check_split(split, via_test)
+    ref = gate_dir(split)
+    gate = pd.read_parquet(ref / "gate_table.parquet").sort_values("scenario_id").head(n)
+    fleet = pd.read_parquet(ref / "baselines_table.parquet").set_index("scenario_id")
+    true_plans = pd.read_parquet(ref / "plans.parquet")
     true_plans = true_plans[true_plans["method"] == "swap"]
     scen = sc.load_scenarios().set_index("scenario_id")
-    if set(scen.loc[gate["scenario_id"], "split"]) != {"val"}:
-        raise ValueError("Il passo 9b usa solo scenari di validation")
+    if set(scen.loc[gate["scenario_id"], "split"]) != {split}:
+        raise ValueError(f"Scenari del cancello non tutti dello split {split}")
     base_sim = CoverageSimulator(cfg.DATA_DIR)
     cat = SlotCatalog(cfg.DATA_DIR)
     coords = load_coordinates()
@@ -239,14 +258,14 @@ def run_plans(source: str, n: int) -> None:
               f"{seconds:.1f} s (covariate {r['sec_covariate']:.1f}, modello {r['sec_modello']:.1f})", flush=True)
 
     table = pd.DataFrame(rows)
-    out = cfg.MODEL_PLANS_DIR / f"n{n}"
+    out = Path(out) if out else plans_dir(split, n)
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / f"tabella_{source}.csv", index=False)
     pd.DataFrame(plan_rows).to_parquet(out / f"piani_{source}.parquet", index=False)
     mem = memory_gb()
     (out / f"meta_{source}.json").write_text(json.dumps({
-        "creato": datetime.now().isoformat(timespec="seconds"), "versione_codice": sc._code_version(), "split": "val", "scenari": table["scenario_id"].tolist(), "fonte": source,
-        "planner": "insieme, cicli in cate/model_planner.py", "riferimento": str(cfg.GATE_REF_DIR.relative_to(cfg.ROOT)).replace("\\", "/"), "covariate": cfg.GRF_FEATURE_SET,
+        "creato": datetime.now().isoformat(timespec="seconds"), "versione_codice": sc._code_version(), "split": split, "scenari": table["scenario_id"].tolist(), "fonte": source,
+        "planner": "insieme, cicli in cate/model_planner.py", "riferimento": str(ref.relative_to(cfg.ROOT)).replace("\\", "/"), "covariate": cfg.GRF_FEATURE_SET,
         "guadagni_negativi": "portati a zero", "secondi_caricamento": load_seconds, "memoria_dopo_caricamento_gb": mem_loaded, "memoria_finale_gb": mem,
         "secondi_totali_piani": float(table["secondi"].sum()),
     }, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -262,8 +281,9 @@ def run_plans(source: str, n: int) -> None:
 
 # -------------------- Riepilogo --------------------
 
-def summarize(n: int) -> None:
-    folder = cfg.MODEL_PLANS_DIR / f"n{n}"
+def summarize(n: int, split: str = "val", folder: Path = None, out: Path = None) -> None:
+    folder = Path(folder) if folder else plans_dir(split, n)
+    out_dir = Path(out) if out else folder
     tables = {s: pd.read_csv(folder / f"tabella_{s}.csv") for s in SOURCES if (folder / f"tabella_{s}.csv").exists()}
     low, high = cfg.BUDGET_BANDS
     bands = [f"fino a {low / 1e6:.0f} M€", f"{low / 1e6:.0f}-{high / 1e6:.0f} M€", f"oltre {high / 1e6:.0f} M€", "senza limite"]
@@ -292,7 +312,8 @@ def summarize(n: int) -> None:
                 **{f"{a}_medi": d[f"n_{a}"].mean() for a in ARMS}, **{f"{a}_veri_medi": d[f"n_{a}_veri"].mean() for a in ARMS},
             })
     out = pd.DataFrame(rows)
-    out.to_csv(folder / "riepilogo.csv", index=False)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out.to_csv(out_dir / "riepilogo.csv", index=False)
     pd.set_option("display.width", 260, "display.max_columns", 50, "display.max_rows", 100)
     print(out[["fascia", "fonte", "n_scenari", "copertura_media", "oracolo_media", "veri_media", "distanza_solver_media", "distanza_solver_mediana", "distanza_veri_media", "distanza_veri_max", "n_quota", "quota_aggregata", "quota_mediana", "violazioni"]].round(3).to_string(index=False))
     print(out[["fascia", "fonte", "stesso_tipo_a_parita_di_base", "coppie_in_comune_su_veri", "passo_stesso_tipo", "passo_stessa_coppia", "secondi_medi", "secondi_max", "scambi_medi", "aggiunte_medie", "cicli", "limiti", "mezzi_medi", "medici_medi", "budget_usato_medio"]].round(3).to_string(index=False))
@@ -300,9 +321,10 @@ def summarize(n: int) -> None:
               + [f"{a}_medi" for a in ARMS] + [f"{a}_veri_medi" for a in ARMS]].round(3).to_string(index=False))
 
 
-def compare(n: int, source: str = "cmgp_filtro") -> None:
+def compare(n: int, source: str = "cmgp_filtro", split: str = "val", folder: Path = None, out: Path = None) -> None:
     """Passo 10c: differenza di copertura (source − riferimento) scenario per scenario, con intervallo bootstrap appaiato al 95%."""
-    folder = cfg.MODEL_PLANS_DIR / f"n{n}"
+    folder = Path(folder) if folder else plans_dir(split, n)
+    out_dir = Path(out) if out else folder
     mine = pd.read_csv(folder / f"tabella_{source}.csv").set_index("scenario_id")
     low, high = cfg.BUDGET_BANDS
     bands = [f"fino a {low / 1e6:.0f} M€", f"{low / 1e6:.0f}-{high / 1e6:.0f} M€", f"oltre {high / 1e6:.0f} M€", "senza limite"]
@@ -326,16 +348,21 @@ def compare(n: int, source: str = "cmgp_filtro") -> None:
                          "ic95_min": np.percentile(boot, 2.5), "ic95_max": np.percentile(boot, 97.5), "scenari_meglio": int((d > TOL).sum()), "scenari_peggio": int((d < -TOL).sum()),
                          "scenari_pari": int((np.abs(d) <= TOL).sum()), "differenza_min": d.min(), "differenza_max": d.max()})
     out = pd.DataFrame(rows)
-    out.to_csv(folder / f"confronto_{source}.csv", index=False)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out.to_csv(out_dir / f"confronto_{source}.csv", index=False)
     pd.set_option("display.width", 260, "display.max_columns", 30, "display.max_rows", 100)
     print(out.round(3).to_string(index=False))
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Piani del planner fissato con gli effetti stimati: solo validation.")
+    ap = argparse.ArgumentParser(description="Piani del planner fissato con gli effetti stimati (validation; test solo con --via-test).")
     ap.add_argument("comando", choices=["esporta-grf", "esporta-rf", "verifica-modelli", "piani", "riepilogo", "confronto"])
     ap.add_argument("--fonte", choices=SOURCES)
     ap.add_argument("--n", type=int, default=10)
+    ap.add_argument("--split", choices=["val", "test"], default="val", help="test: confronto finale, con --via-test (cate/PROTOCOLLO_TEST.md)")
+    ap.add_argument("--via-test", action="store_true")
+    ap.add_argument("--cartella", help="riepilogo e confronto: cartella delle tabelle (predefinita: quella dello split)")
+    ap.add_argument("--out", help="Cartella di uscita (predefinita: quella dello split); per la verifica sulla validation")
     args = ap.parse_args()
     if args.comando == "esporta-grf":
         export_grf()
@@ -344,11 +371,13 @@ def main():
     elif args.comando == "verifica-modelli":
         verify_models()
     elif args.comando == "piani":
-        run_plans(args.fonte, args.n)
+        run_plans(args.fonte, args.n, args.split, args.via_test, args.out)
     elif args.comando == "confronto":
-        compare(args.n)
+        _check_split(args.split, args.via_test)
+        compare(args.n, split=args.split, folder=args.cartella, out=args.out)
     else:
-        summarize(args.n)
+        _check_split(args.split, args.via_test)
+        summarize(args.n, args.split, args.cartella, args.out)
 
 
 if __name__ == "__main__":

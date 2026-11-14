@@ -326,14 +326,15 @@ def choice_table(method: str, est: np.ndarray, tau: np.ndarray, kinds: np.ndarra
     return rows
 
 
-def option_costs() -> None:
-    """Costo sul budget dell'opzione che il planner userebbe per mettere ogni braccio in ogni base, in ogni stato della validation.
-    Gli stati si ricostruiscono con gli stessi generatori del dataset (cate/dataset.py); effetti e ammissibilità devono coincidere."""
+def option_costs(split: str = "val", target: Path = None, via_test: bool = False) -> None:
+    """Costo sul budget dell'opzione che il planner userebbe per mettere ogni braccio in ogni base, in ogni stato dello split
+    (validation; il test solo dal confronto finale, con via_test). Gli stati si ricostruiscono con gli stessi generatori del
+    dataset (cate/dataset.py); effetti e ammissibilità devono coincidere."""
     from cate.coverage import CoverageSimulator
     from cate.dataset import scenario_tools
     from cate.planner import Limits, SlotCatalog, _option, random_partial_state
     scen = sc.load_scenarios()
-    scen = scen[scen["split"] == "val"].sort_values("scenario_id")
+    scen = scen[scen["split"] == split].sort_values("scenario_id")
     base_sim, cat = CoverageSimulator(cfg.DATA_DIR), SlotCatalog(cfg.DATA_DIR)
     t0, parts = time.perf_counter(), []
     for _, s in scen.iterrows():
@@ -353,15 +354,16 @@ def option_costs() -> None:
                 table[f"tau_check_{arm}"] = gains[effects.tidx[arm]]
             parts.append(table)
     costs = pd.concat(parts, ignore_index=True)
-    val = pd.read_parquet(_path("val"), columns=["scenario_id", "state_id", "base"] + [f"tau_{a}" for a in ARMS] + [f"adm_{a}" for a in ARMS])
+    val = pd.read_parquet(_path(split, via_test), columns=["scenario_id", "state_id", "base"] + [f"tau_{a}" for a in ARMS] + [f"adm_{a}" for a in ARMS])
     both = val.merge(costs, on=["scenario_id", "state_id", "base"], how="left", validate="one_to_one")
     tau_diff = max(float(np.abs(both[f"tau_{a}"] - both[f"tau_check_{a}"]).max()) for a in ARMS)
     adm_diff = sum(int((both[f"adm_{a}"].to_numpy() != both[f"costo_{a}"].notna().to_numpy()).sum()) for a in ARMS)
     log(f"[costi] {len(costs)} righe in {time.perf_counter() - t0:.0f} s; differenza massima degli effetti {tau_diff:.2e}, ammissibilità diverse {adm_diff}")
     if tau_diff > 1e-9 or adm_diff:
         raise RuntimeError("Stati ricostruiti diversi da quelli del dataset")
-    Run.models.mkdir(parents=True, exist_ok=True)
-    costs.drop(columns=[f"tau_check_{a}" for a in ARMS]).to_parquet(Run.models / "costi_val.parquet", index=False)
+    target = Path(target) if target else Run.models / "costi_val.parquet"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    costs.drop(columns=[f"tau_check_{a}" for a in ARMS]).to_parquet(target, index=False)
     for a in ARMS:
         c = costs[f"costo_{a}"]
         log(f"  {a}: ammissibile {c.notna().mean():.3f}, costo zero {(c <= EPS).mean():.3f}, mezzo esistente {costs[f'esistente_{a}'].mean():.3f}, costi {sorted(c.dropna().unique())[:6]}")

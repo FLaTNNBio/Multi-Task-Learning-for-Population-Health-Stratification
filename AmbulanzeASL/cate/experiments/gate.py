@@ -92,15 +92,18 @@ def _plan_rows(sid: str, method: str, cat: SlotCatalog, plan: List[str]) -> List
 
 
 def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Optional[Path] = None, planner: str = cfg.PLANNER_DEFAULT,
-             reuse_oracle: bool = False) -> pd.DataFrame:
+             reuse_oracle: bool = False, split: str = "val", via_test: bool = False) -> pd.DataFrame:
     """reuse_oracle: legge i run già salvati in oracle_runs invece di rilanciare il solver, così il confronto resta
     sugli stessi piani dell'oracolo. Le cartelle storiche gate e gate_val150 non si sovrascrivono."""
-    out_dir = Path(out_dir) if out_dir else cfg.RESULTS_DIR / f"gate_val{n}_{planner}"
+    if split == "test" and not via_test:
+        raise SystemExit("Il test si usa solo con --via-test, al via del protocollo (cate/PROTOCOLLO_TEST.md)")
+    default = cfg.TEST_DIR / "cancello" if split == "test" else cfg.RESULTS_DIR / f"gate_val{n}_{planner}"
+    out_dir = Path(out_dir) if out_dir else default
     if out_dir.resolve() in (cfg.GATE_DIR.resolve(), cfg.GATE_VAL150_DIR.resolve()):
         raise ValueError(f"{out_dir} è un risultato storico: usa un'altra cartella")
     out_dir.mkdir(parents=True, exist_ok=True)
     scen = sc.load_scenarios()
-    val = scen[scen["split"] == "val"].sort_values("scenario_id").head(n)
+    val = scen[scen["split"] == split].sort_values("scenario_id").head(n)
 
     base_sim = CoverageSimulator(cfg.DATA_DIR)
     cat = SlotCatalog(cfg.DATA_DIR)
@@ -183,7 +186,7 @@ def run_gate(n: int = cfg.GATE_N_SCENARIOS, out_dir: Optional[Path] = None, plan
         "planner": planner,
         **PLANNER_DESCRIPTION[planner],
         "oracolo_riusato": reuse_oracle,
-        "split": "val",
+        "split": split,
         "oracolo_config_fissa": cfg.ORACLE_FIXED,
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -198,10 +201,12 @@ def main():
     ap.add_argument("--planner", choices=cfg.PLANNERS, default=cfg.PLANNER_DEFAULT)
     ap.add_argument("--out", help="Cartella dei risultati (predefinita: cate/results/gate_val<n>_<planner>)")
     ap.add_argument("--riusa-oracolo", action="store_true", help="Legge i run salvati in oracle_runs invece di rilanciare il solver")
+    ap.add_argument("--split", choices=["val", "test"], default="val", help="test: confronto finale, con --via-test (cate/PROTOCOLLO_TEST.md)")
+    ap.add_argument("--via-test", action="store_true")
     args = ap.parse_args()
     if args.solo_controllo:
         sys.exit(0 if check_reference(SlotCatalog(cfg.DATA_DIR), CoverageSimulator(cfg.DATA_DIR)) else 1)
-    run_gate(args.n, args.out, args.planner, args.riusa_oracolo)
+    run_gate(args.n, args.out, args.planner, args.riusa_oracolo, args.split, args.via_test)
 
 
 if __name__ == "__main__":

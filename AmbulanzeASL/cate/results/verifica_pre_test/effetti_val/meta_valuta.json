@@ -1,0 +1,31 @@
+{
+  "creato": "2026-11-14T16:50:50",
+  "versione_codice": "ccf05f9-dirty",
+  "covariate": "anelli",
+  "split": "val",
+  "metodi": [
+    "punto_medio",
+    "rf_filtro",
+    "grf_filtro",
+    "cmgp_filtro"
+  ],
+  "previsioni": "C:\\Users\\andre\\Desktop\\Ambulanze_v2\\AmbulanzeASL\\cate\\data\\modelli\\finale\\val",
+  "soglie": {
+    "rf": {
+      "AUTO_MED": 0.25,
+      "AMB_ALS": 0.5,
+      "AMB_ILS": 0.3,
+      "CMR": 0.35
+    },
+    "grf": {
+      "AUTO_MED": 0.25,
+      "AMB_ALS": 0.45,
+      "AMB_ILS": 0.3,
+      "CMR": 0.35
+    }
+  },
+  "soglie_cmgp": "rf",
+  "guadagni_negativi": "portati a zero",
+  "soglia_effetto_zero": 1e-09,
+  "riferimento_pehe_media": "media di Y per braccio sul train intero (meta di grf n700)"
+}

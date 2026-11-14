@@ -49,8 +49,11 @@ OUT = cfg.CHECKS_DIR
 RF_FILE = "foresta_curva.csv"
 
 
-def _path(split: str) -> Path:
-    """Unico punto di accesso ai dati: il test è escluso per costruzione."""
+def _path(split: str, via_test: bool = False) -> Path:
+    """Unico punto di accesso ai dati: il test si legge solo con via_test=True, che passa solo il confronto finale
+    (cate/PROTOCOLLO_TEST.md) quando gli si dà esplicitamente --via-test."""
+    if split == "test" and via_test:
+        return cfg.CATE_FULL_DIR / "dataset_test.parquet"
     if split not in ("train", "val"):
         raise ValueError(f"Il passo 8 non legge lo split {split}")
     return cfg.CATE_FULL_DIR / f"dataset_{split}.parquet"

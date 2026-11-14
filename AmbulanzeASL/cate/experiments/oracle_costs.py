@@ -12,6 +12,7 @@ Comandi (dalla cartella AmbulanzeASL):
     python -m cate.experiments.oracle_costs lancia --n 10        # run in cate/results/oracle_runs_due_fasi/<id> (fuori da git)
     python -m cate.experiments.oracle_costs valuta --n 10        # tabella per scenario e riepilogo per fascia di budget
     python -m cate.experiments.oracle_costs confronto --n 150    # costi dei piani già fatti contro il costo minimo della fase 2
+Confronto finale: --split test --via-test (cate/PROTOCOLLO_TEST.md); --run, --out, --cartella e --piani per la verifica sulla validation.
 
 Scrive in cate/results/oracolo_due_fasi/n<N>/: tabella.csv, piani.parquet, riepilogo.csv, meta.json; con confronto anche
 confronto_costi.csv e confronto_costi_scenari.csv.
@@ -22,6 +23,7 @@ import json
 import subprocess
 import time
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -37,19 +39,46 @@ TOL = 1e-6
 METHODS = ["veri", "cmgp_filtro", "rf_filtro", "grf_filtro", "punto_medio"]     # piani già fatti (passi 9b, 9c, 10c)
 
 
+class Where:
+    """Split e cartelle del lancio. Validation: cartelle storiche; test (confronto finale, cate/PROTOCOLLO_TEST.md): cancello in
+    cate/results/test/cancello, uscite in cate/results/test/oracolo_due_fasi, piani in cate/results/test/piani. Le opzioni --run,
+    --out, --cartella e --piani servono alla verifica sulla validation senza toccare i risultati storici."""
+    split, runs, out, folder, plans = "val", None, None, None, None
+
+    @classmethod
+    def runs_dir(cls) -> Path:
+        return Path(cls.runs) if cls.runs else cfg.ORACLE_TWO_PHASE_RUNS_DIR
+
+    @classmethod
+    def out_dir(cls, n: int) -> Path:
+        if cls.out:
+            return Path(cls.out)
+        return cfg.TEST_DIR / "oracolo_due_fasi" / f"n{n}" if cls.split == "test" else cfg.ORACLE_TWO_PHASE_DIR / f"n{n}"
+
+    @classmethod
+    def in_dir(cls, n: int) -> Path:
+        return Path(cls.folder) if cls.folder else cls.out_dir(n)
+
+    @classmethod
+    def plans_dir(cls, n: int) -> Path:
+        from cate.experiments.model_plans import plans_dir
+        return Path(cls.plans) if cls.plans else plans_dir(cls.split, n)
+
+
 def _scenarios(n: int) -> pd.DataFrame:
     """Gli stessi scenari, nello stesso ordine, dei piani del passo 9b (primi n del cancello per id)."""
-    gate = pd.read_parquet(cfg.GATE_REF_DIR / "gate_table.parquet").sort_values("scenario_id").head(n)
+    from cate.experiments.model_plans import gate_dir
+    gate = pd.read_parquet(gate_dir(Where.split) / "gate_table.parquet").sort_values("scenario_id").head(n)
     scen = sc.load_scenarios().set_index("scenario_id")
-    if set(scen.loc[gate["scenario_id"], "split"]) != {"val"}:
-        raise ValueError("Solo scenari di validation")
+    if set(scen.loc[gate["scenario_id"], "split"]) != {Where.split}:
+        raise ValueError(f"Scenari non tutti dello split {Where.split}")
     return gate
 
 
 def launch(n: int, again: bool = False) -> None:
     scen = sc.load_scenarios().set_index("scenario_id")
     for sid in _scenarios(n)["scenario_id"]:
-        out = cfg.ORACLE_TWO_PHASE_RUNS_DIR / sid
+        out = Where.runs_dir() / sid
         if (out / "due_fasi.json").exists() and not again:
             print(f"[{sid}] già fatto, salto")
             continue
@@ -87,7 +116,7 @@ def evaluate(n: int) -> pd.DataFrame:
     for g in gate.to_dict("records"):
         sid = g["scenario_id"]
         s = scen.loc[sid]
-        run = cfg.ORACLE_TWO_PHASE_RUNS_DIR / sid
+        run = Where.runs_dir() / sid
         info = json.loads((run / "due_fasi.json").read_text(encoding="utf-8"))
         sim = base_sim.for_scenario(sc.load_scenario_demand(sid), {k: s[f"T_{k}"] for k in CODES})
         limits = Limits.from_scenario(s)
@@ -120,7 +149,7 @@ def evaluate(n: int) -> pd.DataFrame:
         print(f"[{sid}] {r['fascia']:>13s} copertura {r['cov_fase1']:.3f} (run salvato {g['cov_oracle']:.3f}, fase 2 {r['cov_fase2']:.3f}); costo fase 1 {r['cost_fase1'] / 1e6:.2f} M€, "
               f"fase 2 {r['cost_fase2'] / 1e6:.2f} M€; tempi {r['fase1_secondi']:.1f} + {r['fase2_secondi']:.1f} s, {r['fase2_stato']}")
     t = pd.DataFrame(rows)
-    out = cfg.ORACLE_TWO_PHASE_DIR / f"n{n}"
+    out = Where.out_dir(n)
     out.mkdir(parents=True, exist_ok=True)
     t.to_csv(out / "tabella.csv", index=False)
     pd.DataFrame(plan_rows).to_parquet(out / "piani.parquet", index=False)
@@ -133,7 +162,7 @@ def evaluate(n: int) -> pd.DataFrame:
               "fase2_non_ottime": int((~t["fase2_stato"].astype(str).str.endswith("OPTIMAL")).sum()), "fase1_non_ottime": int((~t["fase1_stato"].astype(str).str.endswith("OPTIMAL")).sum()),
               "max_diff_costo_fase1_contro_oracle_runs": float((t["cost_fase1"] - t["cost_oracle_runs"]).abs().max()), "fase2_piu_cara_della_fase1": int((t["risparmio"] < -TOL).sum())}
     (out / "meta.json").write_text(json.dumps({
-        "creato": datetime.now().isoformat(timespec="seconds"), "versione_codice": sc._code_version(), "split": "val", "scenari": t["scenario_id"].tolist(),
+        "creato": datetime.now().isoformat(timespec="seconds"), "versione_codice": sc._code_version(), "split": Where.split, "scenari": t["scenario_id"].tolist(), "run": str(Where.runs_dir()),
         "solver": cfg.ORACLE_TWO_PHASE_SCRIPT.name, "opzioni": "come cate/scenarios.py oracle_command (ORACLE_FIXED + parametri dello scenario)",
         "fase2": "copertura intera (pesi round(domanda × 1000)) >= fase 1 con tolleranza 0 unità; penalità <= fase 1; minimo capex + opex dei mezzi non fissi",
         "costi": "SlotCatalog.resources: total_cost = acquisto dei non fissi + opex di tutti (come run_summary.csv)", "controlli": checks,
@@ -175,12 +204,13 @@ def _summary(t: pd.DataFrame) -> pd.DataFrame:
 def compare(n: int) -> None:
     """Costo di ogni piano già fatto contro il costo minimo della fase 2 (rapporto per scenario: media e mediana), copertura persa rispetto
     al solver (negli scenari con budget, a parità di tetto) e copertura per milione speso (punti percentuali di copertura / M€ di costo totale)."""
-    folder = cfg.ORACLE_TWO_PHASE_DIR / f"n{n}"
+    folder, out_dir = Where.in_dir(n), Where.out_dir(n)
+    out_dir.mkdir(parents=True, exist_ok=True)
     t = pd.read_csv(folder / "tabella.csv").set_index("scenario_id")
     per_scen, rows = [], []
     tables = {"oracolo_fase1": None, "oracolo_fase2": "min"}
     for m in METHODS:
-        tables[m] = pd.read_csv(cfg.MODEL_PLANS_DIR / f"n{n}" / f"tabella_{m}.csv").set_index("scenario_id").loc[t.index]
+        tables[m] = pd.read_csv(Where.plans_dir(n) / f"tabella_{m}.csv").set_index("scenario_id").loc[t.index]
     for m, d in tables.items():
         ph = {None: "fase1", "min": "fase2"}.get(d if isinstance(d, str) or d is None else "x")
         cost = t[f"cost_{ph}"] if ph else d["cost"]
@@ -190,7 +220,7 @@ def compare(n: int) -> None:
                                       "copertura_persa": t["cov_fase1"] - cov, "cost": cost, "cost_min": t["cost_fase2"], "eccesso_costo": cost - t["cost_fase2"],
                                       "rapporto_costo": cost / t["cost_fase2"], "copertura_per_milione": cov / (cost / 1e6), "budget_used": budget}))
     s = pd.concat(per_scen, ignore_index=True)
-    s.to_csv(folder / "confronto_costi_scenari.csv", index=False)
+    s.to_csv(out_dir / "confronto_costi_scenari.csv", index=False)
     gmask = _groups(t.reset_index())
     for m in tables:
         d_all = s[s["metodo"] == m].reset_index(drop=True)
@@ -209,17 +239,26 @@ def compare(n: int) -> None:
                          "copertura_per_milione_media": d["copertura_per_milione"].mean(), "copertura_per_milione_mediana": d["copertura_per_milione"].median(),
                          "scenari_sotto_il_minimo": int((d["eccesso_costo"] < -TOL).sum()), "budget_usato_medio": d["budget_used"].mean()})
     out = pd.DataFrame(rows)
-    out.to_csv(folder / "confronto_costi.csv", index=False)
+    out.to_csv(out_dir / "confronto_costi.csv", index=False)
     pd.set_option("display.width", 260, "display.max_columns", 40, "display.max_rows", 100)
     print(out.round(3).to_string(index=False))
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Oracolo in due fasi (massima copertura, poi minimo costo): solo validation.")
+    ap = argparse.ArgumentParser(description="Oracolo in due fasi (massima copertura, poi minimo costo): validation; test solo con --via-test.")
     ap.add_argument("comando", choices=["lancia", "valuta", "confronto"])
     ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--rifai", action="store_true", help="Rilancia anche gli scenari già fatti")
+    ap.add_argument("--split", choices=["val", "test"], default="val")
+    ap.add_argument("--via-test", action="store_true", help="Necessario con --split test (cate/PROTOCOLLO_TEST.md)")
+    ap.add_argument("--run", help="Cartella dei run (predefinita: cate/results/oracle_runs_due_fasi)")
+    ap.add_argument("--out", help="Cartella di uscita di valuta e confronto (predefinita: quella dello split)")
+    ap.add_argument("--cartella", help="confronto: cartella con tabella.csv (predefinita: --out)")
+    ap.add_argument("--piani", help="confronto: cartella delle tabelle dei piani (predefinita: quella dello split)")
     args = ap.parse_args()
+    if args.split == "test" and not args.via_test:
+        raise SystemExit("Il test si usa solo con --via-test, al via del protocollo (cate/PROTOCOLLO_TEST.md)")
+    Where.split, Where.runs, Where.out, Where.folder, Where.plans = args.split, args.run, args.out, args.cartella, args.piani
     if args.comando == "lancia":
         launch(args.n, args.rifai)
     elif args.comando == "valuta":

@@ -201,6 +201,16 @@ CMGP_SPARSE_POINTS = (2_000, 4_000)      # 10b: punti rappresentativi del GP spa
 CMGP_PLAN_MODEL = CMGP_DIR / "sparso_m4000_n3000.npz"   # 10c: variante migliore del 10b (ICM, iperparametri della CV, 4.000 punti)
 CMGP_PLAN_VARIANT = "fitc"
 CMGP_PLAN_THRESHOLDS = "rf"              # 10c: soglie del classificatore del 9c usate per CMGP
+
+# Confronto finale (passo 11, cate/PROTOCOLLO_TEST.md)
+TEST_DIR = RESULTS_DIR / "test"                               # risultati sul test: cancello, piani, oracolo in due fasi, effetti
+PRETEST_DIR = RESULTS_DIR / "verifica_pre_test"               # verifica della pipeline sulla validation, prima del test
+FINAL_PRED_DIR = MODELS_DIR / "finale"                        # previsioni dei modelli salvati per split: fuori da git
+FINAL_MODEL_FILES = {                                         # modelli e soglie congelati: se ne controlla l'hash prima del test
+    "rf": MODELS_DIR / "rf_C_n700", "grf": MODELS_DIR / "grf_n700", "classificatore": MODELS_DIR / "clf_C_n700",
+    "cmgp": CMGP_DIR / "sparso_m4000_n3000.npz", "soglie": RESULTS_DIR / "due_parti" / "soglie.json",
+    "media_Y_per_braccio": RESULTS_DIR / "grf" / "n700_a200_y200_gruppi" / "meta.json",
+}
 CMGP_RAM_MARGIN_GB = 0.3               # memoria libera da lasciare al sistema oltre alle due matrici n×n
 
 # Prova pilota del dataset CATE
