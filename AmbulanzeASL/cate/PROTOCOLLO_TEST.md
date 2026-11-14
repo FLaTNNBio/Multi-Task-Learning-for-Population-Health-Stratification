@@ -1,6 +1,8 @@
 # Protocollo del confronto finale sul test (passo 11)
 
-Approvato il 14 nov 2026. Commit della preparazione (sezione 5.0), da cui si lancia il test: **da inserire dopo il commit**.
+Approvato il 14 nov 2026. Commit della preparazione (sezione 5.0): **`11e9ec5`** ("feat: stabilizzazione protocollo di valutazione
+e metriche"). Il test si lancia da una copia pulita di questo commit o del commit successivo che aggiunge solo questo hash al
+protocollo: il codice è lo stesso, e la versione nei meta del test deve essere senza `-dirty`.
 Fino a questo momento nessun file del test è stato letto: `cate/data/cate_full/dataset_test.parquet` esiste (scritto al passo 7)
 ma nessuno script l'ha aperto, e nessun oracolo è stato lanciato sugli scenari di test.
 
@@ -170,7 +172,7 @@ le colonne dei tempi di calcolo e i meta:
 
 ### 5.1 Esecuzione sul test
 
-Dalla cartella `AmbulanzeASL`, in una copia pulita del commit indicato in cima, con
+Dalla cartella `AmbulanzeASL`, in una copia pulita del commit indicato in cima (`11e9ec5` o il successivo del solo protocollo), con
 `C:\Users\andre\Desktop\Ambulanze\venv\Scripts\python.exe` (sotto abbreviato `python`). Un comando alla volta (RAM: PC con circa
 6 GB). Tempi misurati sulla validation (150 scenari, o 117.000 righe) salvo dove indicato.
 
