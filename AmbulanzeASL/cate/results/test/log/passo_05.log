@@ -1,0 +1,159 @@
+[S0016]  senza limite copertura 95.208 (run salvato 95.208, fase 2 95.208); costo fase 1 10.71 M€, fase 2 4.15 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0024]    oltre 6 M€ copertura 92.473 (run salvato 92.473, fase 2 92.473); costo fase 1 4.67 M€, fase 2 3.33 M€; tempi 0.5 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0025]  senza limite copertura 95.235 (run salvato 95.235, fase 2 95.235); costo fase 1 13.94 M€, fase 2 6.88 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0048]  senza limite copertura 91.509 (run salvato 91.509, fase 2 91.509); costo fase 1 9.79 M€, fase 2 3.20 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0057]  senza limite copertura 94.661 (run salvato 94.661, fase 2 94.661); costo fase 1 13.39 M€, fase 2 6.40 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0063]  senza limite copertura 96.627 (run salvato 96.627, fase 2 96.627); costo fase 1 13.14 M€, fase 2 6.55 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0068]    oltre 6 M€ copertura 96.374 (run salvato 96.374, fase 2 96.374); costo fase 1 10.24 M€, fase 2 10.24 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0073]        3-6 M€ copertura 88.565 (run salvato 88.565, fase 2 88.565); costo fase 1 2.62 M€, fase 2 1.03 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0106]  senza limite copertura 88.284 (run salvato 88.284, fase 2 88.284); costo fase 1 7.54 M€, fase 2 1.12 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0118]  senza limite copertura 89.174 (run salvato 89.174, fase 2 89.174); costo fase 1 8.33 M€, fase 2 1.76 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0122]  senza limite copertura 96.358 (run salvato 96.358, fase 2 96.358); costo fase 1 31.77 M€, fase 2 7.99 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0134]  senza limite copertura 83.899 (run salvato 83.899, fase 2 83.899); costo fase 1 3.81 M€, fase 2 1.56 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0147]    oltre 6 M€ copertura 82.853 (run salvato 82.853, fase 2 82.853); costo fase 1 3.15 M€, fase 2 2.35 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0148]    oltre 6 M€ copertura 87.632 (run salvato 87.632, fase 2 87.632); costo fase 1 2.35 M€, fase 2 2.35 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0154]        3-6 M€ copertura 90.166 (run salvato 90.166, fase 2 90.166); costo fase 1 2.56 M€, fase 2 2.56 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0164]  senza limite copertura 95.444 (run salvato 95.444, fase 2 95.444); costo fase 1 15.40 M€, fase 2 8.38 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0171]    oltre 6 M€ copertura 91.713 (run salvato 91.713, fase 2 91.713); costo fase 1 4.04 M€, fase 2 2.56 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0173]  senza limite copertura 92.240 (run salvato 92.240, fase 2 92.240); costo fase 1 10.21 M€, fase 2 3.69 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0175]  senza limite copertura 78.126 (run salvato 78.126, fase 2 78.126); costo fase 1 4.36 M€, fase 2 0.77 M€; tempi 0.3 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0176]  senza limite copertura 84.365 (run salvato 84.365, fase 2 84.365); costo fase 1 6.87 M€, fase 2 1.74 M€; tempi 0.3 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0177]    oltre 6 M€ copertura 91.595 (run salvato 91.595, fase 2 91.595); costo fase 1 3.42 M€, fase 2 3.33 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0187]   fino a 3 M€ copertura 89.846 (run salvato 89.846, fase 2 89.846); costo fase 1 2.71 M€, fase 2 2.71 M€; tempi 0.9 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0191]   fino a 3 M€ copertura 91.671 (run salvato 91.671, fase 2 91.671); costo fase 1 2.40 M€, fase 2 2.40 M€; tempi 1.0 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0194]    oltre 6 M€ copertura 94.351 (run salvato 94.351, fase 2 94.351); costo fase 1 4.80 M€, fase 2 3.69 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0195]    oltre 6 M€ copertura 83.828 (run salvato 83.828, fase 2 83.828); costo fase 1 1.83 M€, fase 2 0.94 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0200]  senza limite copertura 93.597 (run salvato 93.597, fase 2 93.597); costo fase 1 13.52 M€, fase 2 6.55 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0209]    oltre 6 M€ copertura 94.166 (run salvato 94.166, fase 2 94.166); costo fase 1 7.00 M€, fase 2 5.12 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0212]  senza limite copertura 95.652 (run salvato 95.652, fase 2 95.652); costo fase 1 24.93 M€, fase 2 4.00 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0220]    oltre 6 M€ copertura 96.339 (run salvato 96.339, fase 2 96.339); costo fase 1 8.80 M€, fase 2 8.80 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0222]   fino a 3 M€ copertura 86.436 (run salvato 86.436, fase 2 86.436); costo fase 1 0.94 M€, fase 2 0.85 M€; tempi 0.5 + 0.3 s, CpSolverStatus.OPTIMAL
+[S0230]  senza limite copertura 96.816 (run salvato 96.816, fase 2 96.816); costo fase 1 33.05 M€, fase 2 9.45 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0246]    oltre 6 M€ copertura 93.922 (run salvato 93.922, fase 2 93.922); costo fase 1 10.51 M€, fase 2 6.55 M€; tempi 0.7 + 0.7 s, CpSolverStatus.OPTIMAL
+[S0247]   fino a 3 M€ copertura 87.640 (run salvato 87.640, fase 2 87.640); costo fase 1 1.12 M€, fase 2 1.12 M€; tempi 1.0 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0259]    oltre 6 M€ copertura 94.666 (run salvato 94.666, fase 2 94.666); costo fase 1 6.55 M€, fase 2 6.55 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0263]  senza limite copertura 94.742 (run salvato 94.742, fase 2 94.742); costo fase 1 16.32 M€, fase 2 8.96 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0273]    oltre 6 M€ copertura 90.811 (run salvato 90.811, fase 2 90.811); costo fase 1 3.87 M€, fase 2 2.62 M€; tempi 0.7 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0275]    oltre 6 M€ copertura 92.478 (run salvato 92.478, fase 2 92.478); costo fase 1 3.94 M€, fase 2 3.24 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0282]   fino a 3 M€ copertura 87.535 (run salvato 87.535, fase 2 87.535); costo fase 1 1.12 M€, fase 2 1.12 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0288]    oltre 6 M€ copertura 93.596 (run salvato 93.596, fase 2 93.596); costo fase 1 4.73 M€, fase 2 3.20 M€; tempi 0.4 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0305]   fino a 3 M€ copertura 83.225 (run salvato 83.225, fase 2 83.225); costo fase 1 1.12 M€, fase 2 1.03 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0313]  senza limite copertura 97.006 (run salvato 97.006, fase 2 97.006); costo fase 1 13.39 M€, fase 2 6.87 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0346]  senza limite copertura 91.041 (run salvato 91.041, fase 2 91.041); costo fase 1 24.92 M€, fase 2 2.56 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0348]    oltre 6 M€ copertura 95.013 (run salvato 95.013, fase 2 95.013); costo fase 1 5.65 M€, fase 2 4.63 M€; tempi 0.5 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0350]  senza limite copertura 95.738 (run salvato 95.738, fase 2 95.738); costo fase 1 17.00 M€, fase 2 9.45 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0359]  senza limite copertura 92.062 (run salvato 92.062, fase 2 92.062); costo fase 1 23.04 M€, fase 2 3.15 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0360]  senza limite copertura 94.474 (run salvato 94.474, fase 2 94.474); costo fase 1 11.01 M€, fase 2 4.63 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0361]    oltre 6 M€ copertura 85.739 (run salvato 85.739, fase 2 85.739); costo fase 1 2.20 M€, fase 2 1.65 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0366]  senza limite copertura 94.947 (run salvato 94.947, fase 2 94.947); costo fase 1 12.05 M€, fase 2 5.43 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0379]  senza limite copertura 91.299 (run salvato 91.299, fase 2 91.299); costo fase 1 23.70 M€, fase 2 3.84 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0380]    oltre 6 M€ copertura 94.993 (run salvato 94.993, fase 2 94.993); costo fase 1 5.92 M€, fase 2 5.28 M€; tempi 0.6 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0389]  senza limite copertura 91.836 (run salvato 91.836, fase 2 91.836); costo fase 1 11.26 M€, fase 2 4.48 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0393]    oltre 6 M€ copertura 94.714 (run salvato 94.714, fase 2 94.714); costo fase 1 10.12 M€, fase 2 6.87 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0394]    oltre 6 M€ copertura 95.649 (run salvato 95.649, fase 2 95.649); costo fase 1 8.16 M€, fase 2 8.16 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0395]        3-6 M€ copertura 94.392 (run salvato 94.392, fase 2 94.392); costo fase 1 4.63 M€, fase 2 4.63 M€; tempi 0.8 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0398]        3-6 M€ copertura 93.886 (run salvato 93.886, fase 2 93.886); costo fase 1 3.23 M€, fase 2 3.20 M€; tempi 0.6 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0406]  senza limite copertura 98.590 (run salvato 98.590, fase 2 98.590); costo fase 1 18.34 M€, fase 2 11.40 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0413]    oltre 6 M€ copertura 96.073 (run salvato 96.073, fase 2 96.073); costo fase 1 7.71 M€, fase 2 7.68 M€; tempi 0.8 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0418]    oltre 6 M€ copertura 91.836 (run salvato 91.836, fase 2 91.836); costo fase 1 5.28 M€, fase 2 5.12 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0426]    oltre 6 M€ copertura 91.880 (run salvato 91.880, fase 2 91.880); costo fase 1 2.56 M€, fase 2 2.40 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0429]  senza limite copertura 95.989 (run salvato 95.989, fase 2 95.989); costo fase 1 34.03 M€, fase 2 9.60 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0430]  senza limite copertura 97.822 (run salvato 97.822, fase 2 97.822); costo fase 1 16.75 M€, fase 2 9.60 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0433]   fino a 3 M€ copertura 87.280 (run salvato 87.280, fase 2 87.280); costo fase 1 1.12 M€, fase 2 1.12 M€; tempi 0.5 + 0.3 s, CpSolverStatus.OPTIMAL
+[S0440]  senza limite copertura 91.899 (run salvato 91.899, fase 2 91.899); costo fase 1 23.95 M€, fase 2 1.83 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0441]        3-6 M€ copertura 89.950 (run salvato 89.950, fase 2 89.950); costo fase 1 3.20 M€, fase 2 3.20 M€; tempi 0.8 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0442]  senza limite copertura 78.586 (run salvato 78.586, fase 2 78.586); costo fase 1 4.48 M€, fase 2 0.77 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0452]  senza limite copertura 89.733 (run salvato 89.733, fase 2 89.733); costo fase 1 9.12 M€, fase 2 2.71 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0472]  senza limite copertura 97.501 (run salvato 97.501, fase 2 97.501); costo fase 1 17.79 M€, fase 2 10.71 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0485]   fino a 3 M€ copertura 87.658 (run salvato 87.658, fase 2 87.658); costo fase 1 1.12 M€, fase 2 1.12 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0491]    oltre 6 M€ copertura 96.481 (run salvato 96.481, fase 2 96.481); costo fase 1 9.23 M€, fase 2 8.32 M€; tempi 0.6 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0496]  senza limite copertura 95.548 (run salvato 95.548, fase 2 95.548); costo fase 1 22.96 M€, fase 2 5.12 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0498]  senza limite copertura 94.664 (run salvato 94.664, fase 2 94.664); costo fase 1 14.23 M€, fase 2 7.53 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0509]  senza limite copertura 94.970 (run salvato 94.970, fase 2 94.970); costo fase 1 16.03 M€, fase 2 5.61 M€; tempi 0.3 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0516]  senza limite copertura 96.720 (run salvato 96.720, fase 2 96.720); costo fase 1 29.68 M€, fase 2 7.99 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0519]  senza limite copertura 92.160 (run salvato 92.160, fase 2 92.160); costo fase 1 7.54 M€, fase 2 2.54 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0527]  senza limite copertura 95.515 (run salvato 95.515, fase 2 95.515); costo fase 1 15.28 M€, fase 2 8.32 M€; tempi 0.3 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0528]  senza limite copertura 97.669 (run salvato 97.669, fase 2 97.669); costo fase 1 14.73 M€, fase 2 7.99 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0529]    oltre 6 M€ copertura 97.312 (run salvato 97.312, fase 2 97.312); costo fase 1 9.19 M€, fase 2 7.99 M€; tempi 0.5 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0532]  senza limite copertura 93.181 (run salvato 93.181, fase 2 93.181); costo fase 1 9.12 M€, fase 2 2.71 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0534]    oltre 6 M€ copertura 97.390 (run salvato 97.390, fase 2 97.390); costo fase 1 9.73 M€, fase 2 9.12 M€; tempi 0.4 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0538]    oltre 6 M€ copertura 94.444 (run salvato 94.444, fase 2 94.444); costo fase 1 7.99 M€, fase 2 7.99 M€; tempi 0.5 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0542]  senza limite copertura 97.674 (run salvato 97.674, fase 2 97.674); costo fase 1 29.07 M€, fase 2 8.80 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0544]        3-6 M€ copertura 85.537 (run salvato 85.537, fase 2 85.537); costo fase 1 2.40 M€, fase 2 1.56 M€; tempi 0.5 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0556]  senza limite copertura 92.252 (run salvato 92.252, fase 2 92.252); costo fase 1 11.93 M€, fase 2 5.12 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0560]  senza limite copertura 96.369 (run salvato 96.369, fase 2 96.369); costo fase 1 16.75 M€, fase 2 9.66 M€; tempi 0.2 + 0.7 s, CpSolverStatus.OPTIMAL
+[S0564]  senza limite copertura 87.859 (run salvato 87.859, fase 2 87.859); costo fase 1 6.99 M€, fase 2 3.24 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0568]    oltre 6 M€ copertura 92.733 (run salvato 92.733, fase 2 92.733); costo fase 1 6.54 M€, fase 2 6.07 M€; tempi 0.7 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0570]    oltre 6 M€ copertura 93.455 (run salvato 93.455, fase 2 93.455); costo fase 1 10.24 M€, fase 2 9.12 M€; tempi 0.6 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0575]  senza limite copertura 90.753 (run salvato 90.753, fase 2 90.753); costo fase 1 6.99 M€, fase 2 2.44 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0580]    oltre 6 M€ copertura 95.896 (run salvato 95.896, fase 2 95.896); costo fase 1 10.24 M€, fase 2 10.24 M€; tempi 0.7 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0590]  senza limite copertura 95.579 (run salvato 95.579, fase 2 95.579); costo fase 1 17.25 M€, fase 2 9.76 M€; tempi 0.3 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0591]  senza limite copertura 97.170 (run salvato 97.170, fase 2 97.170); costo fase 1 17.16 M€, fase 2 10.55 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0599]   fino a 3 M€ copertura 90.200 (run salvato 90.200, fase 2 90.200); costo fase 1 2.56 M€, fase 2 2.56 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0612]  senza limite copertura 95.384 (run salvato 95.384, fase 2 95.384); costo fase 1 25.83 M€, fase 2 5.61 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0618]  senza limite copertura 94.131 (run salvato 94.131, fase 2 94.131); costo fase 1 11.01 M€, fase 2 4.33 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0626]  senza limite copertura 88.069 (run salvato 88.069, fase 2 88.069); costo fase 1 25.79 M€, fase 2 2.54 M€; tempi 0.2 + 0.7 s, CpSolverStatus.OPTIMAL
+[S0633]  senza limite copertura 94.528 (run salvato 94.528, fase 2 94.528); costo fase 1 13.27 M€, fase 2 6.25 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0640]    oltre 6 M€ copertura 97.891 (run salvato 97.891, fase 2 97.891); costo fase 1 9.12 M€, fase 2 9.12 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0643]    oltre 6 M€ copertura 84.150 (run salvato 84.150, fase 2 84.150); costo fase 1 1.41 M€, fase 2 0.85 M€; tempi 0.4 + 0.3 s, CpSolverStatus.OPTIMAL
+[S0655]    oltre 6 M€ copertura 94.268 (run salvato 94.268, fase 2 94.268); costo fase 1 5.43 M€, fase 2 5.43 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0657]    oltre 6 M€ copertura 96.009 (run salvato 96.009, fase 2 96.009); costo fase 1 8.22 M€, fase 2 8.16 M€; tempi 0.6 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0668]  senza limite copertura 95.608 (run salvato 95.608, fase 2 95.608); costo fase 1 29.20 M€, fase 2 7.68 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0672]  senza limite copertura 95.831 (run salvato 95.831, fase 2 95.831); costo fase 1 17.41 M€, fase 2 10.09 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0673]   fino a 3 M€ copertura 90.360 (run salvato 90.360, fase 2 90.360); costo fase 1 1.92 M€, fase 2 1.92 M€; tempi 1.0 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0687]        3-6 M€ copertura 89.937 (run salvato 89.937, fase 2 89.937); costo fase 1 3.20 M€, fase 2 3.20 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0693]  senza limite copertura 90.798 (run salvato 90.798, fase 2 90.798); costo fase 1 8.33 M€, fase 2 2.62 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0701]    oltre 6 M€ copertura 86.347 (run salvato 86.347, fase 2 86.347); costo fase 1 2.35 M€, fase 2 1.65 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0717]  senza limite copertura 93.204 (run salvato 93.204, fase 2 93.204); costo fase 1 11.26 M€, fase 2 4.48 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0721]  senza limite copertura 97.221 (run salvato 97.221, fase 2 97.221); costo fase 1 18.34 M€, fase 2 10.72 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0730]    oltre 6 M€ copertura 95.229 (run salvato 95.229, fase 2 95.229); costo fase 1 9.60 M€, fase 2 9.60 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0734]  senza limite copertura 95.314 (run salvato 95.314, fase 2 95.314); costo fase 1 12.35 M€, fase 2 5.76 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0743]  senza limite copertura 96.834 (run salvato 96.834, fase 2 96.834); costo fase 1 14.19 M€, fase 2 7.04 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0747]  senza limite copertura 95.239 (run salvato 95.239, fase 2 95.239); costo fase 1 16.32 M€, fase 2 8.80 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0748]   fino a 3 M€ copertura 88.245 (run salvato 88.245, fase 2 88.245); costo fase 1 2.35 M€, fase 2 2.35 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0753]  senza limite copertura 96.706 (run salvato 96.706, fase 2 96.706); costo fase 1 18.59 M€, fase 2 11.04 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0755]  senza limite copertura 96.992 (run salvato 96.992, fase 2 96.992); costo fase 1 15.70 M€, fase 2 9.12 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0773]  senza limite copertura 94.854 (run salvato 94.854, fase 2 94.854); costo fase 1 29.75 M€, fase 2 6.88 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0775]  senza limite copertura 85.672 (run salvato 85.672, fase 2 85.672); costo fase 1 5.40 M€, fase 2 1.65 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0777]    oltre 6 M€ copertura 95.791 (run salvato 95.791, fase 2 95.791); costo fase 1 11.54 M€, fase 2 9.76 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0794]    oltre 6 M€ copertura 93.959 (run salvato 93.959, fase 2 93.959); costo fase 1 7.96 M€, fase 2 5.92 M€; tempi 0.6 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0807]  senza limite copertura 87.591 (run salvato 87.591, fase 2 87.591); costo fase 1 5.82 M€, fase 2 0.94 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0810]    oltre 6 M€ copertura 85.003 (run salvato 85.003, fase 2 85.003); costo fase 1 2.35 M€, fase 2 2.35 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0816]    oltre 6 M€ copertura 96.532 (run salvato 96.532, fase 2 96.532); costo fase 1 6.45 M€, fase 2 5.43 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0818]  senza limite copertura 88.771 (run salvato 88.771, fase 2 88.771); costo fase 1 7.96 M€, fase 2 1.92 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0825]    oltre 6 M€ copertura 93.598 (run salvato 93.598, fase 2 93.598); costo fase 1 3.94 M€, fase 2 3.94 M€; tempi 0.4 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0829]    oltre 6 M€ copertura 96.526 (run salvato 96.526, fase 2 96.526); costo fase 1 13.01 M€, fase 2 10.55 M€; tempi 0.6 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0830]  senza limite copertura 92.455 (run salvato 92.455, fase 2 92.455); costo fase 1 10.46 M€, fase 2 3.69 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0835]    oltre 6 M€ copertura 88.757 (run salvato 88.757, fase 2 88.757); costo fase 1 4.57 M€, fase 2 1.65 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0858]  senza limite copertura 92.982 (run salvato 92.982, fase 2 92.982); costo fase 1 11.68 M€, fase 2 5.28 M€; tempi 0.3 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0866]  senza limite copertura 95.081 (run salvato 95.081, fase 2 95.081); costo fase 1 16.82 M€, fase 2 9.58 M€; tempi 0.3 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0878]  senza limite copertura 97.013 (run salvato 97.013, fase 2 97.013); costo fase 1 18.96 M€, fase 2 10.72 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0886]    oltre 6 M€ copertura 96.035 (run salvato 96.035, fase 2 96.035); costo fase 1 10.24 M€, fase 2 10.09 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0905]  senza limite copertura 72.035 (run salvato 72.035, fase 2 72.035); costo fase 1 4.36 M€, fase 2 0.77 M€; tempi 0.3 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0910]  senza limite copertura 94.334 (run salvato 94.334, fase 2 94.334); costo fase 1 11.13 M€, fase 2 4.48 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0918]  senza limite copertura 95.001 (run salvato 95.001, fase 2 95.001); costo fase 1 12.47 M€, fase 2 6.07 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0921]    oltre 6 M€ copertura 94.803 (run salvato 94.803, fase 2 94.803); costo fase 1 7.04 M€, fase 2 7.04 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0924]  senza limite copertura 86.434 (run salvato 86.434, fase 2 86.434); costo fase 1 6.74 M€, fase 2 1.03 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0938]  senza limite copertura 87.383 (run salvato 87.383, fase 2 87.383); costo fase 1 5.95 M€, fase 2 2.35 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0941]  senza limite copertura 94.928 (run salvato 94.928, fase 2 94.928); costo fase 1 30.36 M€, fase 2 7.04 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0947]  senza limite copertura 93.069 (run salvato 93.069, fase 2 93.069); costo fase 1 12.85 M€, fase 2 5.76 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0959]  senza limite copertura 85.972 (run salvato 85.972, fase 2 85.972); costo fase 1 6.20 M€, fase 2 0.94 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0961]    oltre 6 M€ copertura 96.726 (run salvato 96.726, fase 2 96.726); costo fase 1 11.44 M€, fase 2 9.45 M€; tempi 0.5 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0970]  senza limite copertura 93.430 (run salvato 93.430, fase 2 93.430); costo fase 1 12.85 M€, fase 2 5.61 M€; tempi 0.2 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0977]  senza limite copertura 95.127 (run salvato 95.127, fase 2 95.127); costo fase 1 15.15 M€, fase 2 8.16 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0980]  senza limite copertura 95.713 (run salvato 95.713, fase 2 95.713); costo fase 1 13.14 M€, fase 2 6.40 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0982]    oltre 6 M€ copertura 94.147 (run salvato 94.147, fase 2 94.147); costo fase 1 6.25 M€, fase 2 6.25 M€; tempi 0.7 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0984]  senza limite copertura 84.942 (run salvato 84.942, fase 2 84.942); costo fase 1 6.07 M€, fase 2 2.44 M€; tempi 0.2 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0985]  senza limite copertura 93.201 (run salvato 93.201, fase 2 93.201); costo fase 1 8.46 M€, fase 2 2.62 M€; tempi 0.2 + 0.4 s, CpSolverStatus.OPTIMAL
+[S0991]    oltre 6 M€ copertura 93.977 (run salvato 93.977, fase 2 93.977); costo fase 1 6.06 M€, fase 2 3.35 M€; tempi 0.5 + 0.6 s, CpSolverStatus.OPTIMAL
+[S0992]    oltre 6 M€ copertura 97.455 (run salvato 97.455, fase 2 97.455); costo fase 1 10.21 M€, fase 2 9.75 M€; tempi 0.6 + 0.5 s, CpSolverStatus.OPTIMAL
+[S0995]    oltre 6 M€ copertura 86.027 (run salvato 86.027, fase 2 86.027); costo fase 1 3.88 M€, fase 2 2.54 M€; tempi 0.6 + 0.6 s, CpSolverStatus.OPTIMAL
+      fascia  n_scenari  copertura_media  costo_fase1_medio  costo_fase2_medio  risparmio_medio  risparmio_quota_media  risparmio_max  budget_fase1_medio  budget_fase2_medio  medici_fase1_medi  medici_fase2_medi  mezzi_fase1_medi  mezzi_fase2_medi  AUTO_MED_fase1_medi  AMB_ALS_fase1_medi  AMB_ILS_fase1_medi  CMR_fase1_medi  AUTO_MED_fase2_medi  AMB_ALS_fase2_medi  AMB_ILS_fase2_medi  CMR_fase2_medi  secondi_fase1_medi  secondi_fase2_medi  secondi_fase2_max
+       tutti        150           92.444       10639633.333        5227400.000      5412233.333                  0.397     24430000.0        10549633.333         5137400.000             98.360             98.360            25.767            22.393                7.713               2.833               9.373           3.847                4.307               8.120                 6.0           1.967               0.379               0.494              0.741
+  con limite         68           92.002        5472720.588        4796176.471       676544.118                  0.130      3955000.0         5382720.588         4706176.471             93.441             93.441            21.691            21.574                5.250               6.250               6.118           2.074                4.353               7.309                 6.0           1.912               0.569               0.475              0.683
+  sotto 6 M€         18           89.029        2243055.556        2096388.889       146666.667                  0.063      1590000.0         2153055.556         2006388.889             69.667             69.667            17.611            17.611                3.833               4.111               6.000           1.667                3.722               4.000                 6.0           1.889               0.644               0.459              0.595
+ fino a 3 M€         11           88.190        1684090.909        1667727.273        16363.636                  0.016        90000.0         1594090.909         1577727.273             66.000             66.000            17.000            17.000                3.545               3.727               6.000           1.727                3.545               3.545                 6.0           1.909               0.664               0.449              0.595
+      3-6 M€          7           90.347        3121428.571        2770000.000       351428.571                  0.138      1590000.0         3031428.571         2680000.000             75.429             75.429            18.571            18.571                4.286               4.714               6.000           1.571                4.000               4.714                 6.0           1.857               0.613               0.475              0.529
+  oltre 6 M€         50           93.073        6635400.000        5768100.000       867300.000                  0.153      3955000.0         6545400.000         5678100.000            102.000            102.000            23.160            23.000                5.760               7.020               6.160           2.220                4.580               8.500                 6.0           1.920               0.542               0.481              0.683
+senza limite         82           92.810       14924390.244        5585000.000      9339390.244                  0.619     24430000.0        14834390.244         5495000.000            102.439            102.439            29.146            23.073                9.756               0.000              12.073           5.317                4.268               8.793                 6.0           2.012               0.221               0.510              0.741
+[CONTROLLI] {'max_diff_copertura_fase1_contro_oracle_runs_punti': 0.0, 'max_diff_copertura_fase2_contro_fase1_punti': 0.0, 'max_diff_chiamate_scoperte_fase2_contro_fase1': 1.1368683772161603e-13, 'violazioni': 0, 'fase2_non_ottime': 0, 'fase1_non_ottime': 0, 'max_diff_costo_fase1_contro_oracle_runs': 1915000.0, 'fase2_piu_cara_della_fase1': 0}

@@ -1,0 +1,6 @@
+[costi] 117000 righe in 22 s; differenza massima degli effetti 0.00e+00, ammissibilità diverse 0
+  AUTO_MED: ammissibile 0.866, costo zero 0.000, mezzo esistente 0.458, costi [np.float64(45000.0), np.float64(795000.0)]
+  AMB_ALS: ammissibile 0.886, costo zero 0.000, mezzo esistente 0.709, costi [np.float64(90000.0), np.float64(640000.0)]
+  AMB_ILS: ammissibile 0.989, costo zero 0.868, mezzo esistente 0.868, costi [np.float64(0.0), np.float64(490000.0)]
+  CMR: ammissibile 0.871, costo zero 0.436, mezzo esistente 0.436, costi [np.float64(0.0), np.float64(670000.0)]
+[costi test] 22 s

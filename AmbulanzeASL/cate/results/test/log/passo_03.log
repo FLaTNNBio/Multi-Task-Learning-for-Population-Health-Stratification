@@ -1,0 +1,43 @@
+[FLOTTA] 17 mezzi: {'AMB_ILS': 6, 'AMB_ALS': 4, 'AUTO_MED': 3, 'PSAUT': 2, 'CMR': 2}
+         medici 66, infermieri 25, costo sul budget 1,035,000 €, costo totale 1,125,000 €
+[FLOTTA] scenario di riferimento: copertura 77.722%, violazioni nessuna
+
+Copertura media (%), per ammissibilità della flotta
+          cov_fleet  cov_random_mean  cov_greedy  cov_swap  cov_oracle    n
+fleet_ok                                                                   
+False         78.59            71.24       83.65     85.25       85.52   28
+True          77.05            80.72       93.04     93.82       94.03  122
+
+Riepilogo copertura su tutti i 150
+       cov_fleet  cov_random_mean  cov_greedy  cov_swap  cov_oracle
+count     150.00           150.00      150.00    150.00      150.00
+mean       77.34            78.95       91.28     92.22       92.44
+std         4.98             6.44        4.98      4.61        4.50
+min        64.00            56.85       70.78     71.92       72.03
+25%        73.37            74.59       88.11     89.57       90.00
+50%        77.75            79.69       92.77     93.97       93.97
+75%        81.08            83.68       95.11     95.54       95.64
+max        87.12            91.30       98.18     98.37       98.59
+
+Quota recuperata
+                gruppo        metodo  n_scenari  n_quota_definita  quota_media  quota_mediana  quota_p10  quota_min  quota_aggregata
+    flotta ammissibile        greedy        122               122        0.934          0.950      0.864      0.700            0.941
+    flotta ammissibile greedy+scambi        122               122        0.985          0.994      0.964      0.880            0.987
+flotta NON ammissibile        greedy         28                27        0.679          0.733      0.502     -0.232            0.743
+flotta NON ammissibile greedy+scambi         28                27        0.950          0.975      0.891      0.645            0.961
+                 tutti        greedy        150               149        0.888          0.938      0.735     -0.232            0.924
+                 tutti greedy+scambi        150               149        0.979          0.993      0.931      0.645            0.985
+
+Violazioni della flotta: 28 scenari; oltre l'oracolo: 1 ; violazioni per motivo:
+fleet_violations
+medici N > N    28
+
+Flotta peggiore del casuale: 94 scenari  |  deviazione std media del casuale: 3.08  |  greedy peggiore della flotta (ammissibile): 0
+Peggiori 5 per quota con scambi (flotta ammissibile):
+scenario_id  budget_total  cov_fleet  cov_swap  cov_oracle  recovered_greedy  recovered_swap
+      S0247     1543000.0     75.700    86.206      87.640             0.848           0.880
+      S0485     1138000.0     73.081    85.910      87.658             0.856           0.880
+      S0191     2334000.0     80.081    90.358      91.671             0.787           0.887
+      S0433     1193000.0     73.025    85.723      87.280             0.891           0.891
+      S0106           NaN     74.381    87.044      88.284             0.878           0.911
+[OK] Risultati in C:\Users\andre\Desktop\Ambulanze_v2_test11\AmbulanzeASL\cate\results\test\cancello

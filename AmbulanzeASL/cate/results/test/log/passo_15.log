@@ -1,0 +1,22 @@
+      fascia       fonte riferimento  n_scenari  differenza_media  differenza_mediana  ic95_min  ic95_max  scenari_meglio  scenari_peggio  scenari_pari  differenza_min  differenza_max
+       tutti cmgp_filtro punto_medio        150             0.265               0.235     0.148     0.380              97              52             1          -2.448           2.737
+  con limite cmgp_filtro punto_medio         68             0.213               0.211     0.066     0.361              39              28             1          -1.278           2.428
+  sotto 6 M€ cmgp_filtro punto_medio         18            -0.028              -0.158    -0.270     0.220               6              12             0          -1.278           1.042
+ fino a 3 M€ cmgp_filtro punto_medio         11            -0.132              -0.234    -0.475     0.213               3               8             0          -1.278           1.042
+      3-6 M€ cmgp_filtro punto_medio          7             0.135              -0.052    -0.118     0.401               3               4             0          -0.195           0.716
+  oltre 6 M€ cmgp_filtro punto_medio         50             0.300               0.312     0.128     0.482              33              16             1          -1.189           2.428
+senza limite cmgp_filtro punto_medio         82             0.309               0.289     0.142     0.472              58              24             0          -2.448           2.737
+       tutti cmgp_filtro   rf_filtro        150             0.366               0.234     0.256     0.481             108              41             1          -1.501           3.367
+  con limite cmgp_filtro   rf_filtro         68             0.291               0.159     0.150     0.431              43              24             1          -0.926           2.295
+  sotto 6 M€ cmgp_filtro   rf_filtro         18            -0.006              -0.098    -0.219     0.232               7              11             0          -0.926           1.377
+ fino a 3 M€ cmgp_filtro   rf_filtro         11             0.023              -0.179    -0.295     0.400               5               6             0          -0.926           1.377
+      3-6 M€ cmgp_filtro   rf_filtro          7            -0.053              -0.091    -0.268     0.143               2               5             0          -0.513           0.324
+  oltre 6 M€ cmgp_filtro   rf_filtro         50             0.398               0.243     0.241     0.565              36              13             1          -0.701           2.295
+senza limite cmgp_filtro   rf_filtro         82             0.428               0.285     0.262     0.598              65              17             0          -1.501           3.367
+       tutti cmgp_filtro  grf_filtro        150             0.254               0.166     0.155     0.355             104              45             1          -1.865           2.461
+  con limite cmgp_filtro  grf_filtro         68             0.310               0.237     0.184     0.439              51              17             0          -0.704           1.850
+  sotto 6 M€ cmgp_filtro  grf_filtro         18             0.490               0.321     0.185     0.811              14               4             0          -0.478           1.850
+ fino a 3 M€ cmgp_filtro  grf_filtro         11             0.559               0.494     0.172     0.959               9               2             0          -0.464           1.850
+      3-6 M€ cmgp_filtro  grf_filtro          7             0.382               0.233    -0.070     0.918               5               2             0          -0.478           1.787
+  oltre 6 M€ cmgp_filtro  grf_filtro         50             0.246               0.163     0.111     0.374              37              13             0          -0.704           1.301
+senza limite cmgp_filtro  grf_filtro         82             0.207               0.142     0.058     0.357              53              28             1          -1.865           2.461

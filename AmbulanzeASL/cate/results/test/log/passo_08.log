@@ -1,0 +1,15 @@
+--- r2 per braccio, tutti gli stati
+braccio      AUTO_MED  AMB_ALS  AMB_ILS    CMR
+metodo                                        
+punto_medio     0.871    0.844    0.836  0.857
+rf_filtro       0.958    0.963    0.954  0.964
+grf_filtro      0.946    0.956    0.940  0.958
+cmgp_filtro     0.965    0.969    0.949  0.970
+--- pehe per braccio, tutti gli stati
+braccio      AUTO_MED  AMB_ALS  AMB_ILS      CMR
+metodo                                          
+punto_medio   218.925  211.658  119.517  196.327
+rf_filtro     125.781  103.459   63.320   98.287
+grf_filtro    141.940  111.709   72.547  106.302
+cmgp_filtro   113.963   94.479   66.926   90.553
+[valuta test] tabelle in C:\Users\andre\Desktop\Ambulanze_v2_test11\AmbulanzeASL\cate\results\test\effetti

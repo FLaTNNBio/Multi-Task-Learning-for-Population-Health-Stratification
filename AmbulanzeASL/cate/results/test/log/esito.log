@@ -1,0 +1,33 @@
+[1] 17:21:01 inizio: python -m cate.experiments.final_effects hash --controlla
+[1] 17:21:08 fine: codice 0, 7 s
+[2] 17:21:13 inizio: python -m cate.experiments.gate --split test --via-test --n 150
+[2] 17:28:14 fine: codice 0, 421 s
+[3] 17:28:19 inizio: python -m cate.experiments.baselines --split test --via-test
+[3] 17:28:42 fine: codice 0, 23 s
+[4] 17:28:47 inizio: python -m cate.experiments.oracle_costs lancia --split test --via-test --n 150
+[4] 17:37:00 fine: codice 0, 493 s
+[5] 17:37:04 inizio: python -m cate.experiments.oracle_costs valuta --split test --via-test --n 150
+[5] 17:37:15 fine: codice 0, 11 s
+[6] 17:37:19 inizio: python -m cate.experiments.final_effects prevedi --split test --via-test
+[6] 17:41:57 fine: codice 0, 278 s
+[7] 17:42:03 inizio: python -m cate.experiments.final_effects costi --split test --via-test
+[7] 17:42:29 fine: codice 0, 26 s
+[8] 17:42:33 inizio: python -m cate.experiments.final_effects valuta --split test --via-test
+[8] 17:43:04 fine: codice 0, 31 s
+[9] 17:43:08 inizio: python -m cate.experiments.model_plans piani --split test --via-test --fonte veri --n 150
+[9] 17:43:30 fine: codice 0, 22 s
+[10] 17:43:34 inizio: python -m cate.experiments.model_plans piani --split test --via-test --fonte punto_medio --n 150
+[10] 17:51:43 fine: codice 0, 489 s
+[11] 17:51:48 inizio: python -m cate.experiments.model_plans piani --split test --via-test --fonte cmgp_filtro --n 150
+[11] 18:04:49 fine: codice 0, 781 s
+[12] 18:04:54 inizio: python -m cate.experiments.model_plans piani --split test --via-test --fonte rf_filtro --n 150
+[12] 19:30:39 fine: codice 0, 5145 s
+[13] 19:30:46 inizio: python -m cate.experiments.model_plans piani --split test --via-test --fonte grf_filtro --n 150
+[13] 20:06:17 fine: codice 0, 2131 s
+[14] 20:06:22 inizio: python -m cate.experiments.model_plans riepilogo --split test --via-test --n 150
+[14] 20:06:25 fine: codice 0, 3 s
+[15] 20:06:30 inizio: python -m cate.experiments.model_plans confronto --split test --via-test --n 150
+[15] 20:06:33 fine: codice 0, 3 s
+[16] 20:06:38 inizio: python -m cate.experiments.oracle_costs confronto --split test --via-test --n 150
+[16] 20:06:42 fine: codice 0, 4 s
+[OK] tutti i 16 comandi finiti

@@ -214,4 +214,14 @@ Ogni meta riporta versione del codice, split letto ("test") e scenari; le previs
 
 ## 7. Registro delle deviazioni
 
-Vuoto. Ogni bug corretto durante il test va annotato qui: data, comando, sintomo, causa, correzione, commit, rilancio completo.
+Ogni bug corretto durante il test va annotato qui: data, comando, sintomo, causa, correzione, commit, rilancio completo.
+
+**Guasti: nessuno.** Il test è stato lanciato il 14 nov 2026 (17:21–20:06) da una copia pulita del commit `ae36f59`, con i 16
+comandi della sezione 5.1 nell'ordine e l'hash dei modelli ricontrollato prima di ognuno: tutti finiti senza errori, versione
+nei meta `ae36f59` senza `-dirty`, nessuna violazione dei vincoli, copertura della fase 1 e della fase 2 uguale a quella
+dell'oracolo originale. Log dei comandi in `cate/results/test/log/`.
+
+**Osservazione (non è un guasto), punto 9.** I piani con effetti veri di `model_plans piani --fonte veri` riproducono quelli del
+cancello in 148 scenari su 150: in S0924 stessa copertura, con un AUTO_MED al posto di un ALS; in S0442 copertura più bassa di
+0,056 punti. Sulla validation erano 149 su 150 (S0798, stessa copertura). Nessuna correzione e nessun rilancio; non tocca la
+domanda principale.
