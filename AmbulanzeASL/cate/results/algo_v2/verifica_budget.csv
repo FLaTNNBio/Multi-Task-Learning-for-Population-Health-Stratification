@@ -1,0 +1,2 @@
+scenario_id,budget_purchase,costo_fissi,budget_all,budget_convertito,piani_casuali,margine_identico,stesso_piano_purchase_all,margine_piano_all,margine_piano_convertito,esito
+S0002,10596000.0,90000.0,10686000.0,10596000.0,20000,True,True,5946000.0,5946000.0,IDENTICO

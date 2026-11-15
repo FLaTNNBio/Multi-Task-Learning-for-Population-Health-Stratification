@@ -694,9 +694,12 @@ def coverage_stats(pb: Problem, covered_matrix: np.ndarray) -> Dict[str, float]:
 
 
 # INIZIO MODELLO ---------------------------------------------------------------------------------------------
-# -------------------- Solver CP-SAT --------------------
+# -------------------- Modello v2: CMGP filtrato + planner "insieme" (passo 12) --------------------
+# Al posto del solve CP-SAT: piano costruito con il modello multi-task congelato nel protocollo (cate/PROTOCOLLO_TEST.md)
+# e il planner fissato. Stessa firma e stesso dizionario `best` di solve_mip dell'oracolo, così export_results, run_summary.csv
+# e la web app restano invariati. Tutta la logica è in cate/algo_v2.py.
 
-from ortools.sat.python import cp_model
+from cate import algo_v2 as _algo_v2
 
 
 def solve_mip(
@@ -710,297 +713,23 @@ def solve_mip(
         time_limit_sec: Optional[float] = None,
         verbose: bool = True,
         doctors_total: Optional[float] = None,
-        doctors_budget_mode: str = "absolute",  # (per compatibilità, qui gestiamo solo 'absolute')
+        doctors_budget_mode: str = "absolute",
         relax_weights: Optional[Dict[str, float]] = None,
         budget_total: Optional[float] = None,
         budget_mode: str = "purchase",
         objective: str = "max_cover_budget",
         lambda_cost: float = 1.0,
         turnoff_doctor_families: bool = False,
-        nurses_total: Optional[float] = None,  # NUOVO
-        auto_med_transport: str = "off",  # NUOVO
-        auto_transport_delay: float = 5.0,  # <— NUOVO
+        nurses_total: Optional[float] = None,
+        auto_med_transport: str = "off",
+        auto_transport_delay: float = 5.0,
 ):
-    model = cp_model.CpModel()
-    S = len(pb.slots)
-    C = len(pb.communes)
-    K = 4
-
-    relax_weights = dict(relax_weights or {})
-    relax_weights.setdefault("COV", int(1e9))
-    relax_weights.setdefault("DOC", int(8e8))
-    relax_weights.setdefault("PSAUT", int(8e8))
-    relax_weights.setdefault("DOCTORS", int(8e8))
-    relax_weights.setdefault("NURSES", int(8e8))
-    relax_weights.setdefault("BUDGET", int(8e8))
-
-    # x[i]: attivazione slot (fissi forzati a 1)
-    x: List[cp_model.IntVar] = []
-    for i, sl in enumerate(pb.slots):
-        xi = model.NewIntVar(1, 1, f"x_{i}") if sl.is_fixed else model.NewIntVar(0, 1, f"x_{i}")
-        x.append(xi)
-
-    # famiglie di rilocazione
-    # famiglie di rilocazione
-    for fam_id, idxs in pb.families.items():
-        if not idxs:
-            continue
-        is_doc_family = any(pb.doctors_need[i] > 0 for i in idxs)
-        if turnoff_doctor_families and is_doc_family:
-            for i in idxs:
-                model.Add(x[i] == 0)  # spegni famiglia medica
-            continue
-        # Con budget medici finito: la famiglia medica può anche NON essere attivata
-        if is_doc_family and (doctors_total is not None):
-            model.Add(sum(x[i] for i in idxs) <= 1)
-        else:
-            model.Add(sum(x[i] for i in idxs) == 1)
-
-    # Coupling AUTO_MED ↔ AMBULANZA (comportamento esistente: base/global)
-    if auto_med_transport in ("base", "global"):
-        def is_auto(i: int) -> bool:
-            return pb.slots[i].tipo == "AUTO_MED"
-
-        def is_amb(i: int) -> bool:
-            return pb.slots[i].tipo in ("AMB_ALS", "AMB_ILS")
-
-        if auto_med_transport == "base":
-            by_base: Dict[str, List[int]] = {}
-            for i, sl in enumerate(pb.slots):
-                by_base.setdefault(sl.base, []).append(i)
-            for base, idxs in by_base.items():
-                A = [i for i in idxs if is_auto(i)]
-                B = [i for i in idxs if is_amb(i)]
-                if A and B:
-                    model.Add(sum(x[i] for i in A) <= sum(x[i] for i in B))
-        else:
-            A = [i for i in range(S) if is_auto(i)]
-            B = [i for i in range(S) if is_amb(i)]
-            if A and B:
-                model.Add(sum(x[i] for i in A) <= sum(x[i] for i in B))
-
-    # PSAUT min/exact (con slack)
-    psaut_idx = [i for i, sl in enumerate(pb.slots) if sl.tipo == "PSAUT"]
-    if psaut_min is not None and psaut_min > 0:
-        slack_under = model.NewIntVar(0, S, "psaut_under_min")
-        model.Add(sum(x[i] for i in psaut_idx) + slack_under >= int(psaut_min))
-    if psaut_exact is not None:
-        psaut_sum = sum(x[i] for i in psaut_idx)
-        slack_under = model.NewIntVar(0, S, "psaut_exact_under")
-        slack_over = model.NewIntVar(0, S, "psaut_exact_over")
-        model.Add(psaut_sum + slack_under >= int(psaut_exact))
-        model.Add(psaut_sum - slack_over <= int(psaut_exact))
-
-    # Budget medici/infermieri
-    # Medici HARD
-    d_over = None  # << inizializzato per evitare NameError più avanti
-    if doctors_total is not None:
-        SCALE = 1000
-        coeff = [int(round(float(pb.doctors_need[i]) * SCALE)) for i in range(S)]
-        expr = sum(coeff[i] * x[i] for i in range(S))
-        limit = int(round(float(doctors_total) * SCALE))
-        model.Add(expr <= limit)  # vincolo duro
-
-    # Infermieri (soft con slack, come da tuo codice)
-    n_over = None
-    if nurses_total is not None:
-        SCALE = 1000
-        coeff = [int(round(float(pb.nurses_need[i]) * SCALE)) for i in range(S)]
-        expr = sum(coeff[i] * x[i] for i in range(S))
-        limit = int(round(float(nurses_total) * SCALE))
-        n_over = model.NewIntVar(0, 10 ** 9, "nurses_overrun")
-        model.Add(expr <= limit + n_over)
-
-    # Budget costi
-    b_over = None
-    if budget_total is not None:
-        SCALE = 1000
-        if budget_mode == "purchase":
-            coeff_cost = []
-            for i in range(S):
-                purch = (not pb.slots[i].is_fixed)
-                cost = (pb.capex[i] + pb.opex[i]) if purch else 0.0
-                coeff_cost.append(int(round(cost * SCALE)))
-        else:
-            coeff_cost = [int(round((pb.capex[i] + pb.opex[i]) * SCALE)) for i in range(S)]
-        expr = sum(coeff_cost[i] * x[i] for i in range(S))
-        limit = int(round(float(budget_total) * SCALE))
-
-        model.Add(expr <= limit)
-
-    # Copertura (ANY + DOC)
-    thr = [float(t) for t in pb.thr_vec]  # [R,G,V,B]
-    cover_ik = [[[] for _ in range(K)] for __ in range(C)]
-    cover_doc_ik = [[[] for _ in range(K)] for __ in range(C)]
-    code_list = CODES
-    doc_codes = {code_list[i] for i, need in enumerate(doctor_codes_req) if need}
-
-    for i in range(S):
-        for c in range(C):
-            t_min = pb.times[i, c]
-            for k in range(K):
-                if t_min <= thr[k]:
-                    cover_ik[c][k].append(i)
-                    if pb.doctors_need[i] > 0:
-                        cover_doc_ik[c][k].append(i)
-
-    y_any = [[model.NewBoolVar(f"y_any_c{c}_k{k}") for k in range(K)] for c in range(C)]
-    y_doc = [[model.NewBoolVar(f"y_doc_c{c}_k{k}") for k in range(K)] for c in range(C)]
-
-    for c in range(C):
-        for k in range(K):
-            Sck = cover_ik[c][k]
-            if Sck:
-                model.Add(sum(x[i] for i in Sck) >= y_any[c][k])
-            else:
-                model.Add(y_any[c][k] == 0)
-
-    if doctor_cover_mode in ("strict", "feasible-only"):
-        for c in range(C):
-            for k in range(K):
-                code_name = code_list[k]
-                if code_name in doc_codes:
-                    Sdck = cover_doc_ik[c][k]
-                    if Sdck:
-                        model.Add(sum(x[i] for i in Sdck) >= y_doc[c][k])
-                        if doctor_cover_mode == "strict":
-                            model.Add(y_any[c][k] <= y_doc[c][k])
-                    else:
-                        model.Add(y_doc[c][k] == 0)
-                        if doctor_cover_mode == "strict":
-                            model.Add(y_any[c][k] == 0)
-                else:
-                    model.Add(y_doc[c][k] == 0)
-    else:
-        for c in range(C):
-            for k in range(K):
-                model.Add(y_doc[c][k] == 0)
-
-    # ====== Regola di TRASPORTO: AUTO_MED richiede ILS entro T[k] + Δ ======
-    # Attiva solo se dall'index è selezionato "vincolo globale" (auto_med_transport == "global").
-    # ====== Regola di TRASPORTO: AUTO_MED richiede AMB (ILS o ALS) entro T[k] + Δ
-    # Attiva solo se "auto_med_transport == 'global'".
-    if auto_med_transport == "global":
-        for c in range(C):
-            for k in range(K):
-                thr_with_delay = thr[k] + float(auto_transport_delay)
-                # AUTO_MED attive che arrivano entro T[k] (per c)
-                A = [i for i in range(S)
-                     if pb.slots[i].tipo == "AUTO_MED" and pb.times[i, c] <= thr[k]]
-                # Mezzi di TRASPORTO validi: ILS **o** ALS entro T[k]+Δ
-                L = [i for i in range(S)
-                     if pb.slots[i].tipo in ("AMB_ILS", "AMB_ALS")
-                     and pb.times[i, c] <= thr_with_delay]
-
-                # b_auto = 1 se c'è almeno una AUTO_MED ATTIVA (tra quelle in A)
-                if A:
-                    M_A = len(A)
-                    sA = sum(x[i] for i in A)
-                    b_auto = model.NewBoolVar(f"b_auto_c{c}_k{k}")
-                    model.Add(sA >= b_auto)
-                    model.Add(sA <= M_A * b_auto)
-                else:
-                    b_auto = None
-
-                # b_amb = 1 se c'è almeno una AMB (ILS o ALS) ATTIVA (tra quelle in L)
-                if L:
-                    M_L = len(L)
-                    sL = sum(x[i] for i in L)
-                    b_amb = model.NewBoolVar(f"b_amb_c{c}_k{k}")
-                    model.Add(sL >= b_amb)
-                    model.Add(sL <= M_L * b_amb)
-                else:
-                    b_amb = None
-
-                # Se c'è automedica attiva per (c,k), deve esserci anche almeno una AMB (ILS/ALS)
-                if b_auto is not None:
-                    if b_amb is not None:
-                        one_minus_auto = model.NewIntVar(0, 1, f"one_minus_auto_c{c}_k{k}")
-                        model.Add(one_minus_auto == 1 - b_auto)
-                        # b_amb >= b_auto  <=>  b_amb + (1 - b_auto) >= 1
-                        model.Add(b_amb + one_minus_auto >= 1)
-                    else:
-                        # Nessun mezzo valido entro T[k]+Δ -> vieta lo "y_any=1 con AUTO_MED"
-                        model.Add(b_auto == 0)
-
-    # Obiettivo
-    SCALE = 1000
-    benefit_terms = []
-    for c in range(C):
-        for k in range(K):
-            w = int(round(float(pb.demand[c, k]) * SCALE))
-            if w > 0:
-                benefit_terms.append(w * y_any[c][k])
-
-    cost_terms = []
-    for i in range(S):
-        cost = pb.capex[i] + pb.opex[i]
-        if budget_mode == "purchase" and pb.slots[i].is_fixed:
-            cost = 0.0
-        cost_terms.append(int(round(lambda_cost * cost * SCALE)) * x[i])
-
-    pen_terms = []
-    if d_over is not None:
-        pen_terms.append(int(relax_weights["DOCTORS"]) * d_over)
-    if n_over is not None:
-        pen_terms.append(int(relax_weights["NURSES"]) * n_over)
-    if b_over is not None:
-        pen_terms.append(int(relax_weights["BUDGET"]) * b_over)
-    for name in ("psaut_under_min", "psaut_exact_under", "psaut_exact_over"):
-        try:
-            v = model.GetVarFromProtoName(name)
-            pen_terms.append(int(relax_weights["PSAUT"]) * v)
-        except Exception:
-            pass
-
-    model.Maximize(sum(benefit_terms) - sum(cost_terms) - sum(pen_terms))
-
-    solver = cp_model.CpSolver()
-    solver.parameters.num_search_workers = int(threads or 8)
-    if time_limit_sec:
-        solver.parameters.max_time_in_seconds = float(time_limit_sec)
-    if not verbose:
-        solver.parameters.log_search_progress = False
-
-    result = solver.Solve(model)
-    ok = result in (cp_model.OPTIMAL, cp_model.FEASIBLE)
-
-    # Costruisci soluzione
-    bits = np.zeros((S,), dtype=int)
-    if ok:
-        for i in range(S):
-            bits[i] = int(solver.Value(x[i]))
-
-    # KPI + covered_matrix
-    active_idx = np.where(bits == 1)[0]
-    purchase_cost = float(np.sum(pb.capex[active_idx] * (1 - pb.fixed_mask[active_idx])))
-    opex_cost = float(np.sum(pb.opex[active_idx]))
-    total_cost = purchase_cost + opex_cost
-
-    doctors_used = float(np.sum(pb.doctors_need[active_idx]))
-    nurses_used = float(np.sum(pb.nurses_need[active_idx]))
-
-    covered_matrix = np.zeros((C, K), dtype=bool)
-    for c in range(C):
-        for k in range(K):
-            covered_matrix[c, k] = bool(ok and solver.Value(y_any[c][k]) == 1)
-
-    uncov = float(np.sum(pb.demand * (~covered_matrix)))
-
-    best = {
-        "bits": bits,
-        "purchase_cost": purchase_cost,
-        "opex_cost": opex_cost,
-        "total_cost": total_cost,
-        "doctors_used": doctors_used,
-        "nurses_used": nurses_used,
-        "covered_matrix": covered_matrix,
-        "uncov": uncov,
-        "status": str(result),
-    }
-    info = {"objective": float(solver.ObjectiveValue()) if ok else None,
-            "runtime_sec": float(solver.WallTime())}
-    return best, info
+    # full_mode, threads, time_limit_sec, relax_weights e objective riguardano solo il solver CP-SAT; lo spegnimento automatico
+    # delle famiglie con medico scatta quando i medici non bastano per un mezzo, e il limite dei medici del planner le esclude già
+    return _algo_v2.plan_problem(
+        pb, doctor_codes_req=doctor_codes_req, doctor_cover_mode=doctor_cover_mode, psaut_min=psaut_min,
+        psaut_exact=psaut_exact, doctors_total=doctors_total, nurses_total=nurses_total, budget_total=budget_total,
+        budget_mode=budget_mode, auto_med_transport=auto_med_transport, lambda_cost=lambda_cost)
 
 
 # FINE MODELLO ----------------------------------------------------------------------------------------------

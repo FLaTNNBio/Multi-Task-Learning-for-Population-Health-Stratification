@@ -2656,7 +2656,7 @@ async function init() {
     btnRun && (btnRun.onclick = runAlgorithm);
 
     const btnRun2 = document.getElementById('btnRun2');
-    btnRun2 && (btnRun2.onclick = () => runAlgorithm({alg: 2}));
+    btnRun2 && (btnRun2.onclick = () => runAlgorithm({algo: 2}));
 
     // Filtri lista/mappa
     document.querySelectorAll('.flt').forEach(chk => {
@@ -2695,6 +2695,11 @@ async function init() {
 
 // accendi quando premi Esegui/Valuta (se presenti i bottoni)
     document.getElementById('btnRun')?.addEventListener('click', async () => {
+        if (critTg && !critTg.checked) critTg.checked = true;
+        await renderCriticita();
+    });
+    // stesso livello delle criticità per il bottone dell'algoritmo 2
+    document.getElementById('btnRun2')?.addEventListener('click', async () => {
         if (critTg && !critTg.checked) critTg.checked = true;
         await renderCriticita();
     });
@@ -2847,8 +2852,8 @@ async function runAlgorithm(opts = {}) {
     // body.bases = 'ALL';
     // body.reloc_psaut = 'on';
 
-    // set parametro algoritmo scelto
-    body.alg = (opts.alg === 2) ? 2 : 1;
+    // set parametro algoritmo scelto (server.py: _script_for legge "algo"; 2 = allocator_v2.py, CMGP filtrato)
+    body.algo = (opts.algo === 2) ? 2 : 1;
 
     // DEBUG: vedi esattamente cosa invii al backend
     console.log('[DEBUG /api/run payload]', body);
