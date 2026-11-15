@@ -1,3 +1,4 @@
+import os
 import shlex
 import subprocess
 import sys
@@ -17,6 +18,10 @@ from flask import Flask, request, jsonify, redirect, send_from_directory
 
 # Path base del progetto (cartella di server.py + index.html)
 BASE_DIR = Path(__file__).resolve().parent
+
+# Uscita dei processi figli (allocator_cp_sat.py e allocator_v2.py) in utf-8: su Windows, in una pipe,
+# Python userebbe cp1252, che non sa scrivere "≈" e storpia gli accenti letti dalla web app
+CHILD_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 SCRIPT = BASE_DIR / "allocator_cp_sat.py"
 SCRIPT2 = BASE_DIR / "allocator_v2.py"
 
@@ -80,7 +85,8 @@ def _script_for(p: dict) -> Path:
 def has_flag(flag: str, script: Path = SCRIPT) -> bool:
     try:
         r = subprocess.run([_which_py(), str(script), "-h"],
-                           cwd=BASE_DIR, capture_output=True, text=True)
+                           cwd=BASE_DIR, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=CHILD_ENV)
         h = (r.stdout or "") + "\n" + (r.stderr or "")
         return flag in h
     except Exception:
@@ -249,7 +255,9 @@ def api_run():
         )
 
     try:
-        proc = subprocess.run(args, cwd=BASE_DIR, capture_output=True, text=True)
+        # stesso run per i due bottoni (algo 1 e 2): uscita del figlio in utf-8 e letta in utf-8
+        proc = subprocess.run(args, cwd=BASE_DIR, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", env=CHILD_ENV)
         # path relativo per link web
         rel = out_dir.relative_to(BASE_DIR)
         out_web = "/" + rel.as_posix()
