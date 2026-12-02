@@ -1,245 +1,340 @@
-# AmbulanzeASL 
+# AmbulanzeASL
 
-Pianificazione ottima di ambulanze/presìdi su base territoriale con **OR-Tools CP-SAT**, vincoli di **budget**, **medici 24/7**, **PSAUT**, copertura per **codici ROSSO/GIALLO/VERDE/BIANCO** e interfaccia web (`index.html`).
+Pianificazione dei mezzi di soccorso del 118 della provincia di Benevento: dove basare ambulanze e automediche per coprire
+le chiamate entro le soglie di tempo dei codici ROSSO, GIALLO, VERDE e BIANCO, con vincoli di budget, medici e infermieri.
 
----
+Il progetto contiene due algoritmi, entrambi lanciabili dalla web app:
 
-## Cos’è
+| | Algoritmo 1: oracolo | Algoritmo 2: CMGP filtrato + planner |
+| --- | --- | --- |
+| File | `allocator_cp_sat.py` | `allocator_v2.py` → `cate/algo_v2.py` |
+| Metodo | modello a variabili intere risolto con OR-Tools CP-SAT | modello CATE multi-task (CMGP) che stima il guadagno di ogni tipo di mezzo in ogni base; un planner greedy con scambi costruisce il piano |
+| Ruolo | piano ottimo, riferimento | modello della tesi |
 
-Questo progetto costruisce un **modello di ottimizzazione** che:
-
-* sceglie **quali mezzi attivare/spostare/comprare** e **dove** basarli;
-* massimizza la **copertura delle chiamate** entro **soglie di tempo** (per colore);
-* rispetta vincoli di **medici disponibili** e **PSAUT** richiesti;
-* rispetta un **budget** (CAPEX/OPEX) configurabile;
-* esporta CSV e report leggibili dalla dashboard web.
-
-Core: `allocator_cp_sat.py` (modello + CLI).
-UI: `index.html` (dashboard) + eventuale `server.py` per lanciare il backend locale.
+Il secondo algoritmo è il risultato di un dataset costruito come un trial randomizzato
+emulato, quattro fonti di stime degli effetti (random forest, causal forest di `grf`, CMGP, regola del punto medio), un planner
+fissato e un confronto finale con l'oracolo su 150 scenari di test mai usati prima.
 
 ---
 
-## Requisiti
+## Indice
 
-* Python 3.9+
-* Librerie: `ortools`, `numpy`, `pandas`
-
-  ```bash
-  pip install ortools numpy pandas
-  ```
-
----
-
-## Struttura dati (cartella `--data-dir`)
-
-File minimi/riconosciuti (CSV):
-
-* `comuni.csv`
-
-  * **comune**
-* `od_time_min.csv` (tempi origine→destinazione in minuti)
-
-  * opzione A: **origin_comune**, **dest_comune**, **travel_time_min**
-  * opzione B: **from_site_id**, **to_comune**, **time_min** (mappa tramite `sites.csv`)
-* Domanda:
-
-  * `weighted_demand_by_comune_code.csv` **oppure** `demand_by_comune_code.csv`
-  * colonne: **comune**, **codice_invio**/**codice**, **n_missioni_pesate**/**n_missioni**
-* Siti/presìdi (almeno uno fra):
-
-  * `sites.csv` (consigliato)
-
-    * **site_id**, **tipo**, **is_fixed** (0/1), **fixed_commune**
-    * opz.: **capex**, **opex** (se non presenti, si usano i valori passati a CLI)
-  * `presidi_attuali.csv` (fallback)
-
-    * **comune**, **tipo_presidio**
-  * `presidi_potenziali.csv` (fallback)
-
-    * **comune**
-
-**Tipi supportati**: `AUTO_MED`, `AMB_ALS`, `AMB_ILS`, `PSAUT`
-(Sinonimi comuni come “AUTOMEDICA”, “ALS”, “ILS”… vengono normalizzati.)
+1. [Ambiente](#1-ambiente)
+2. [Uso rapido: la web app](#2-uso-rapido-la-web-app)
+3. [L'oracolo da riga di comando](#3-loracolo-da-riga-di-comando)
+4. [Riproducibilità](#4-riproducibilità)
+5. [Struttura del progetto](#5-struttura-del-progetto)
 
 ---
 
-## Output (cartella `--out-dir`)
+## 1. Ambiente
 
-* `chosen_slots.csv` – elenco slot attivi (fissi/esistenti/acquisti), base, costi.
-* `coverage_summary.csv` – copertura “ANY” aggregata per codice + totale.
-* `uncovered_by_comune_code.csv` – dettagli non coperti (ANY).
-* `doctor_coverage_summary.csv` / `doctor_uncovered_by_comune_code.csv` – copertura con **mezzo con medico**.
-* `feasibility_report.txt` – riepilogo leggibile delle violazioni (se presenti).
-* `feasibility_summary.csv` – metrica numerica violazioni (slack).
-* `doctors_summary.txt` – medici richiesti dagli slot attivi.
-* `run_summary.csv` – KPI sintetici del run.
-* (multi-case/sweep) `cases_summary.csv`.
+### Software
 
----
+| Componente | Versione usata | A cosa serve |
+| --- | --- | --- |
+| Python | 3.12.10 (64 bit) | tutto il progetto |
+| OR-Tools (CP-SAT) | 9.15 | oracolo |
+| numpy / scipy | 2.5.3 / 1.18.1 | simulatore di copertura, CMGP |
+| pandas / pyarrow | 3.0.5 / 26.0.0 | dati in formato parquet |
+| scikit-learn | 1.9.1 | random forest, classificatori del filtro |
+| Flask | 3.1.3 | web app |
+| matplotlib | 3.11.2 | solo figure |
+| R | 4.6.2 | solo per `grf` |
+| `grf` / `arrow` (pacchetti R) | 2.6.1 / 26.0.0 | causal forest multi-braccio |
 
-## Come funziona (in breve)
+- **GP senza librerie:** CMGP non usa librerie di processi gaussiani. È scritto in numpy/scipy (`cate/models/cmgp.py`), con
+  iperparametri ottimizzati da L-BFGS di scipy e gradienti analitici. Il pacchetto `cmgp` di PyPI non è usabile: gestisce solo 2
+  bracci e richiede GPy.
+- **grf da Python:** si lancia R con `Rscript --vanilla` e i dati passano in file parquet. Non servono rpy2 né econml.
+  Il percorso di `Rscript.exe` è in `cate/config.py` (`RSCRIPT_EXE`).
 
-1. **Costruzione slot**
+### Installazione
 
-   * Presìdi **fissi** (non disattivabili).
-   * Presìdi **esistenti rilocabili**: si creano “famiglie” di cloni (una per possibile base).
-   * Presìdi/mezzi **acquistabili**.
-
-2. **Tempi di risposta**
-
-   * Matrice OD (minuti) × **type-speed** per tipo (es. `AUTO_MED=0.90` per velocità/pista prioritaria).
-
-3. **Copertura**
-
-   * Soglie `T` per codice (**ROSSO=8**, **GIALLO=20**, **VERDE=30**, **BIANCO=45** min di default).
-   * Modalità **full-coverage**:
-
-     * `strict`: richiede copertura dove c’è domanda (se impossibile, si passa internamente a “feasible-only” per quelle coppie).
-     * `feasible-only`: richiede copertura solo dove è tecnicamente raggiungibile.
-     * `off`: non impone copertura come vincolo (valutata solo in obiettivo se usi `max_cover_budget`).
-
-4. **Medici / PSAUT**
-
-   * **staff-per-type**: medici 24/7 per slot (es.: `PSAUT=6, AUTO_MED=3, AMB_ALS=3`, ILS=0).
-   * **doctors-total**: tetto totale medici.
-   * **doctors-budget-mode**:
-
-     * `absolute`: conta **tutti** gli slot attivi (fissi + esistenti + nuovi).
-     * `incremental`: solo acquistabili, sottraendo fissi e una clone per famiglia (compat. vecchia).
-   * **doctor-cover** + **doctor-codes**: richiedi copertura **con medico** per specifici codici.
-   * **psaut-min** / **psaut-exact**: vincoli sul numero di PSAUT attivi.
-
-5. **Budget**
-
-   * `--budget-total`: tetto monetario.
-   * `--budget-mode`:
-
-     * `purchase`: considera **solo costi degli acquistabili** (default).
-     * `all`: considera costi di **tutti** gli slot attivi (utile se hai OPEX/costi anche per esistenti).
-
-6. **Obiettivo**
-
-   * `min_cost`: minimizza (violazioni pesate + costo).
-   * `max_cover_budget`: **massimizza copertura (domanda pesata)** − λ·costo − penalità violazioni.
-
-     > Consigliato se vuoi “sempre massimizzare la copertura entro budget”.
-
-7. **Relax/Slack (sempre attivo)**
-
-   * Ogni vincolo ha una variabile di “sforamento” con pesi configurabili (`--relax-weights COV,DOC,PSAUT,DOCTORS,BUDGET`).
-   * Pesi grandi ⇒ il solver preferisce soddisfare i vincoli prima di spendere.
-
-8. **Famiglie che richiedono medico**
-
-   * Opzione `--turnoff-doctor-families` (se implementi la versione “AUTO” come da discussioni):
-
-     * `auto`: spegne automaticamente le famiglie “doctor-capable” quando i medici **non bastano** (compra solo mezzi senza medico, es. ILS).
-     * `on`: spegne sempre le famiglie con medico (nessuna clone scelta).
-     * `off`: comportamento originale (scegli **esattamente una** clone per famiglia).
-   * **Nota importante**: assicurati che il flag arrivi fino a `solve_mip(...)`. Se chiami `run_single_case` dalla CLI, propaga il parametro (vedi “Note d’integrazione” sotto).
-
----
-
-## Esempi CLI
-
-### 1) Massimizza copertura entro budget (acquisto) — **consigliato**
-
-```bash
-python allocator_cp_sat.py ^
-  --data-dir "C:\...\dataset\data" ^
-  --out-dir "C:\...\runs\run_YYYYMMDD_HHMMSS" ^
-  --T ROSSO=8,GIALLO=20,VERDE=30,BIANCO=45 ^
-  --type-speed AUTO_MED=0.90,AMB_ALS=0.98,AMB_ILS=1.00,PSAUT=1.00 ^
-  --purchase-costs AUTO_MED=500000,AMB_ALS=350000,AMB_ILS=250000,PSAUT=0 ^
-  --opex-costs      AUTO_MED=250000,AMB_ALS=200000,AMB_ILS=150000,PSAUT=0 ^
-  --bases ATT_POT --limit-bases 0 ^
-  --full-coverage strict ^
-  --doctor-cover off ^
-  --staff-per-type PSAUT=6,AUTO_MED=3,AMB_ALS=3 ^
-  --doctors-total 12 --doctors-budget-mode absolute ^
-  --psaut-min 2 --psaut-exact 2 ^
-  --budget-total 90000000 --budget-mode purchase ^
-  --objective max_cover_budget ^
-  --turnoff-doctor-families auto ^
-  --threads 8 --verbose
+```powershell
+python -m venv venv
+venv\Scripts\python.exe -m pip install ortools numpy scipy pandas pyarrow scikit-learn flask matplotlib
 ```
 
-### 2) Sweep sulla disponibilità medici
+Per `grf` (serve solo per riaddestrarlo, non per usare la web app):
 
-```bash
-python allocator_cp_sat.py ... ^
-  --sweep-doctors-total "0,6,9,12,15"
+```r
+install.packages(c("grf", "arrow"))
 ```
 
-### 3) Multi-scenario da CSV (colonna `label` + eventuali override)
+### Hardware usato
 
-```bash
-python allocator_cp_sat.py ... ^
-  --cases-csv "C:\...\miei_casi.csv"
+La RAM ha guidato alcune scelte:
+
+- **Dataset:** covariate in float32.
+- **Foreste:** RF e grf addestrate a gruppi di alberi e poi unite.
+- **CMGP:** versione esatta limitata a qualche migliaio di righe (costo O(n³)), previsione su tutto il train con un GP
+  sparso a 4.000 punti.
+
+---
+
+## 2. Uso rapido: la web app
+
+```powershell
+cd AmbulanzeASL
+..\venv\Scripts\python.exe server.py
 ```
 
----
+Poi aprire <http://127.0.0.1:8001>: il server reindirizza a `index_modular.html`.
 
-## Dashboard web (`index.html`)
+- **Esegui algoritmo:** lancia l'oracolo CP-SAT (`allocator_cp_sat.py`).
+- **Esegui algoritmo 2:** lancia CMGP filtrato + planner (`allocator_v2.py`). Servono i file del modello in `cate/data/modelli/`
+  (fuori da git, vedi sezione 5): prima di caricarli se ne controlla l'impronta SHA-256.
 
-* Puoi aprirla direttamente (doppio click) **oppure** servire la cartella con un server locale:
+Entrambi i bottoni usano gli stessi parametri della pagina, scrivono i risultati in `runs/run_AAAAMMGG_HHMMSS/` con gli
+stessi file e la pagina li rilegge per mappa e tabelle. Il secondo algoritmo scrive anche `algo_v2_info.json`: modello,
+impronte, tempi, numero di scambi e aggiunte.
 
-  ```bash
-  # alternativa generica
-  python -m http.server 8000
-  # poi vai su http://localhost:8000/index.html
-  ```
-* La UI costruisce e lancia il comando Python (lo vedi loggato in pagina).
-* **Per “massimizzare copertura entro budget”** assicurati che l’UI passi:
+Con i valori predefiniti della pagina: oracolo 95,7% di copertura e 14,07 M€; algoritmo 2 95,17% e 11,28 M€, in circa 16 s.
 
-  * `--objective max_cover_budget`
-  * `--budget-total ...` e (di solito) `--budget-mode purchase`
-  * `--doctor-cover off` (se vuoi che l’assenza di medici non blocchi la copertura “ANY”)
-  * `--turnoff-doctor-families auto` (se hai integrato la modalità AUTO)
+### Avvisi e limiti dell'algoritmo 2
 
-> Gli output CSV generati finiscono nella cartella `--out-dir` e la dashboard li legge/visualizza (mappe, tabelle, KPI).
+Il modello è addestrato su un intervallo preciso di situazioni. Il log segnala con `[AVVISO] [ALGO v2]`:
 
----
+- **Parametri fuori dagli intervalli di addestramento:** medici e infermieri 40–160, budget 1–15 M€, soglie pari a 8/20/30/45 per
+  un fattore 0,8–1,2, missioni 15.000–25.000.
+- **Budget assente:** senza limite il planner spende circa 1,7–1,8 volte il costo minimo dell'oracolo (limite dichiarato nella tesi).
+- **Parametri numerici diversi dall'addestramento:** costi, velocità, personale per mezzo.
 
-## Troubleshooting
-
-* **`[WARN] Nessuna soluzione CP-SAT; esporto fallback...`**
-  Cause tipiche:
-
-  * `full-coverage strict` con coppie (comune, codice) **irraggiungibili** (manca OD o basi).
-    → Usa `feasible-only` oppure completa `od_time_min.csv`.
-  * `doctors-total` troppo basso con `doctor-cover strict` o con vincoli `psaut-exact` stringenti.
-    → Aumenta medici, disattiva `doctor-cover` o abilita `turnoff-doctor-families auto`.
-  * `budget-total` troppo piccolo.
-    → Alza budget o riduci costi.
-* **`Manca type-speed per: PSAUT` (WARN)**
-  Non blocca: si usa 1.0. Aggiungi `PSAUT=1.00` se vuoi esplicitarlo.
-* **`Mancano costi per tipi acquistabili` (ERROR)**
-  Aggiungi CAPEX/OPEX mancanti a `--purchase-costs` e `--opex-costs` (es.: includi PSAUT=0 se non si compra).
-* **Basi senza OD**
-  Log: “Mancano tempi OD per queste basi: …” → completa `od_time_min.csv` per tutte le origini.
+Si ferma con un errore chiaro sui parametri strutturali non gestiti: `--bases ALL`, `--reloc-psaut on`, `--limit-bases` diverso
+da 0, `--auto-med-transport` diverso da `off`, numero di PSAUT diverso da 2.
 
 ---
 
-## Suggerimenti pratici
+## 3. L'oracolo da riga di comando
 
-* Vuoi “comprare ILS se mancano medici”?
+`allocator_cp_sat.py` è il modello di ottimizzazione. Non va modificato: è il riferimento di tutta la tesi.
+`allocator_v2.py` è una sua copia in cui cambia solo la funzione `solve_mip`, tra i marcatori `INIZIO MODELLO v2` e
+`FINE MODELLO v2`. `allocator_due_fasi.py` è un'altra copia, che dopo la massima copertura cerca il piano di costo minimo a
+parità di copertura (serve al confronto dei costi).
 
-  * Metti `AMB_ILS` con **staff 0** in `--staff-per-type` e usa `--turnoff-doctor-families auto` + `doctor-cover off`.
-  * L’obiettivo `max_cover_budget` selezionerà ILS finché migliorano la copertura entro budget.
-* Vuoi rispettare **rigidamente** il budget/medici?
+### Dati di ingresso (`--data-dir`, di solito `dataset/data`)
 
-  * Tieni pesi `BUDGET`/`DOCTORS` molto alti nei `--relax-weights` (comportano penalità enorme sugli sforamenti).
-* Performance: aumenta `--threads`, usa `--limit-bases` per scenari di test, e (se opportuno) un `--time-limit-sec`.
+- `comuni.csv`: colonna **comune**.
+- `od_time_min.csv`: tempi in minuti, nel formato **origin_comune**, **dest_comune**, **travel_time_min** oppure
+  **from_site_id**, **to_comune**, **time_min** (con `sites.csv`).
+- Domanda: `weighted_demand_by_comune_code.csv` (usato se presente, colonna `n_missioni_pesate`) oppure
+  `demand_by_comune_code.csv`; colonne **comune**, **codice_invio**/**codice**, **n_missioni_pesate**/**n_missioni**.
+- Siti: `sites.csv` se presente, altrimenti `presidi_attuali.csv` (**comune**, **tipo_presidio**) e `presidi_potenziali.csv`
+  (**comune**).
+
+Tipi di mezzo: `AUTO_MED`, `AMB_ALS`, `AMB_ILS`, `CMR`, `PSAUT`. Sinonimi come "AUTOMEDICA", "ALS", "ILS" vengono normalizzati.
+
+**Provenienza dei dati.** Comuni, flotta attuale, tempi stradali (OSRM) e coordinate sono reali. La domanda per comune e
+codice e la fascia di gravità sono **sintetiche**, generate da `dataset/build_severita_comuni.py` (seed 118, 20.000 missioni).
+
+### Uscite (`--out-dir`)
+
+| File | Contenuto |
+| --- | --- |
+| `chosen_slots.csv` | mezzi attivi (fissi, esistenti, acquistati), base, costi |
+| `coverage_summary.csv` | copertura per codice e totale (qualsiasi mezzo) |
+| `doctor_coverage_summary.csv` | copertura con mezzo con medico |
+| `uncovered_by_comune_code.csv`, `doctor_uncovered_by_comune_code.csv` | domanda non coperta per comune e codice |
+| `doctors_summary.txt` | medici richiesti dai mezzi attivi |
+| `feasibility_report.txt`, `feasibility_summary.csv` | eventuali sforamenti dei vincoli |
+| `run_summary.csv` | indicatori sintetici del run, compresi i costi (fonte da usare nei confronti) |
+
+### Come funziona
+
+1. **Slot.** Ogni "mezzo in una base" è uno slot che il solver accende o spegne. I PSAUT non rilocabili sono sempre accesi;
+   ogni mezzo esistente ha una "famiglia" di cloni, uno per base candidata, di cui se ne accende al massimo uno; i mezzi
+   acquistabili sono slot a parte.
+2. **Tempi.** Tempo stradale × velocità del tipo (per esempio `AUTO_MED=0.90`, più veloce).
+3. **Copertura.** Uno slot copre un comune per un codice se ci arriva entro la soglia (default 8, 20, 30, 45 minuti).
+   Con `--doctor-cover strict` (sempre attivo dalla web app), per i codici in `--doctor-codes` (ROSSO e GIALLO) una chiamata
+   conta come coperta solo se arriva un mezzo con medico.
+4. **Vincoli.** Medici e budget sono vincoli rigidi; gli infermieri hanno uno sforamento penalizzato (8e8). Ogni mezzo
+   esistente va piazzato esattamente una volta, salvo le famiglie con medico quando c'è un tetto ai medici o quando
+   `--turnoff-doctor-families auto` le spegne.
+5. **Obiettivo.** Chiamate pesate coperte − `lambda_cost` × costi − penalità. La web app manda `lambda_cost = 0`:
+   si massimizza la copertura senza curarsi del costo, quindi i costi dell'oracolo vanno confrontati con quelli
+   dell'oracolo in due fasi.
+
+**Opzioni senza effetto.** Si possono passare ma non cambiano il risultato: `--psaut-min`, `--psaut-exact`,
+`--full-coverage`, `--doctors-budget-mode`, `--objective min_cost`. `--bases` accetta solo `ATT_POT` e `ALL`.
+
+### Esempio: configurazione di riferimento
+
+Sono i valori fissati in `cate/config.py` (`ORACLE_FIXED`) e usati per tutti gli scenari:
+
+```powershell
+python allocator_cp_sat.py `
+  --data-dir dataset\data --out-dir runs\run_prova `
+  --T ROSSO=8,GIALLO=20,VERDE=30,BIANCO=45 `
+  --type-speed AUTO_MED=0.90,AMB_ALS=0.98,AMB_ILS=1.00,CMR=1.00,PSAUT=0.90 `
+  --purchase-costs AUTO_MED=500000,AMB_ALS=350000,AMB_ILS=250000,PSAUT=0,CMR=450000 `
+  --opex-costs AUTO_MED=250000,AMB_ALS=200000,AMB_ILS=150000,PSAUT=0,CMR=220000 `
+  --bases ATT_POT --limit-bases 0 `
+  --doctor-codes ROSSO,GIALLO --doctor-cover strict `
+  --staff-per-type PSAUT=6,AUTO_MED=6,AMB_ALS=6,CMR=6 `
+  --nurses-per-type PSAUT=1,AUTO_MED=1,AMB_ALS=2,AMB_ILS=2 --nurse-unit-opex 45000 `
+  --doctors-total 120 --nurses-total 120 `
+  --objective max_cover_budget --lambda-cost 0 `
+  --turnoff-doctor-families auto --threads 8 --verbose
+```
+
+Per un limite di spesa aggiungere `--budget-total 5000000 --budget-mode purchase`; per fermare il solver dopo un tempo
+massimo, `--time-limit-sec 60`.
 
 ---
 
-## Contatti
+### Comandi, nell'ordine
 
-Per dubbi su dati, vincoli o UI, condividi:
+**1. Scenari e verifiche dell'oracolo**
 
-* il comando completo lanciato (copiato dalla dashboard),
-* `feasibility_report.txt` e `run_summary.csv`,
-* eventuali warning printed (OD mancanti, costi mancanti, ecc.).
+```powershell
+python -m cate.scenarios genera --n 1000      # 1.000 scenari + REF, split 700 / 150 / 150 per scenario
+python -m cate.scenarios verifica-domanda     # seed 118: domanda identica byte per byte ai file originali
+python -m cate.scenarios verifica-oracolo     # REF: stesso risultato del run di riferimento
+python -m cate.scenarios oracolo S0030        # cartella dati e comando dell'oracolo per un singolo scenario
+```
 
-Buon lavoro! 🚑
+**2. Cancello e riferimenti bassi** (oracolo e planner con effetti veri sui 150 scenari di validation)
+
+```powershell
+python -m cate.experiments.gate --n 150       # lancia l'oracolo; poi si può usare --riusa-oracolo
+python -m cate.experiments.baselines          # flotta attuale e piano casuale
+```
+
+**3. Dataset e controllo**
+
+```powershell
+python -m cate.dataset genera --completo      # cate/data/cate_full, 780.000 righe
+python -m cate.dataset verifica --completo --rif cate/data/cate_pilot
+python -m cate.checks bilancio                # bracci e covariate bilanciati
+python -m cate.checks esiti                   # quota di esiti nulli
+python -m cate.checks punto                   # riferimento senza apprendimento
+python -m cate.checks foresta                 # random forest per braccio: deve imparare
+```
+
+**4. Modelli**
+
+```powershell
+# random forest e grf, salvate in formato compatto interrogabile da Python
+python -m cate.experiments.model_plans esporta-rf
+python -m cate.experiments.model_plans esporta-grf
+python -m cate.experiments.model_plans verifica-modelli
+
+# filtro "c'è guadagno?" (classificatore per braccio + soglia scelta con validazione incrociata sul train)
+python -m cate.experiments.two_part incrociata
+python -m cate.experiments.two_part scegli
+python -m cate.experiments.two_part addestra
+python -m cate.experiments.two_part valuta
+
+# CMGP: modelli esatti candidati (uno per processo), scelta degli iperparametri con validazione incrociata per scenario,
+# GP sparso a 4.000 punti con gli iperparametri scelti (modello finale: ICM su 3.000 righe)
+python -m cate.experiments.cmgp_effects adatta --righe 1000
+python -m cate.experiments.cmgp_effects adatta --righe 3000
+python -m cate.experiments.cmgp_effects adatta --righe 6000
+python -m cate.experiments.cmgp_effects adatta --righe 3000 --rango 2
+python -m cate.experiments.cmgp_effects adatta --righe 6000 --rango 2
+python -m cate.experiments.cmgp_effects candidati
+python -m cate.experiments.cmgp_effects sparso --punti 4000
+```
+
+Il passo 9a di grf (valutazione sulla validation) si riproduce con `python -m cate.experiments.grf_effects grf --scenari 700
+--alberi 200 --alberi-y 200 --gruppo 50 --gruppo-y 20`.
+
+**5. Piani sulla validation**
+
+```powershell
+python -m cate.experiments.model_plans piani --fonte cmgp_filtro --n 150   # una fonte per processo
+python -m cate.experiments.model_plans riepilogo --n 150
+python -m cate.experiments.model_plans confronto --n 150
+python -m cate.experiments.oracle_costs lancia --n 150                      # oracolo in due fasi (costo minimo)
+python -m cate.experiments.oracle_costs valuta --n 150
+```
+
+Fonti: `veri`, `punto_medio`, `rf_filtro`, `grf_filtro`, `cmgp_filtro` (e, solo storiche, `rf`, `grf`).
+
+**6. Prima del test**
+
+```powershell
+python -m cate.experiments.final_effects hash              # impronte SHA-256 dei modelli congelati
+python -m cate.experiments.final_effects riferimento-val
+python -m cate.experiments.final_effects verifica-val      # la pipeline deve ridare la validation identica
+```
+
+**7. Test (una sola volta, già fatto il 14 novembre 2026)**
+
+I 16 comandi sono in `cate/results/test/log/run_test.sh`, con il controllo delle impronte prima di ognuno. Lo schema è:
+
+```powershell
+python -m cate.experiments.final_effects hash --controlla
+python -m cate.experiments.gate --split test --via-test --n 150
+python -m cate.experiments.model_plans piani --split test --via-test --fonte cmgp_filtro --n 150
+# ... gli altri comandi del file
+```
+
+Il test si apre solo con `--via-test`; i risultati sono in `cate/results/test/`.
+
+**8. Verifica dell'algoritmo 2 della web app**
+
+```powershell
+python -m cate.experiments.verify_algo_v2 piani --n 5   # piani identici a quelli della pipeline
+python -m cate.experiments.verify_algo_v2 budget
+```
+
+
+## 4. Riproducibilità
+
+### Seed
+
+Tutti in `cate/config.py`, l'unico file da cui gli altri moduli li leggono.
+
+| Seed | Valore |
+| --- | --- |
+| domanda di riferimento | 118 |
+| parametri degli scenari (`SCENARIO_SEED`) | 20261031 |
+| split train / validation / test (`SPLIT_SEED`) | 20261101 |
+| piani casuali (`RANDOM_PLAN_SEED`) | 20261103 |
+| stati del piano (`CATE_STATE_SEED`) | 20261104 |
+| sorteggio del mezzo W (`CATE_W_SEED`) | 20261105 |
+| curva di apprendimento (`CURVE_SEED`) | 20261108 |
+| bootstrap delle varianti del planner (`PLANNER_BOOT_SEED`) | 20261109 |
+| grf (`GRF_SEED`) | 20261110 |
+| CMGP: righe e punti del GP sparso | 20261111, 20261112 |
+
+**CP-SAT non è deterministico con 8 thread.** La copertura ottima non cambia, ma tra lanci diversi può cambiare la
+soluzione tra quelle di pari copertura (per esempio S0030: costo di fase 1 di 3,56, 2,23 o 13,13 M€, copertura sempre
+82,089%). Dall'oracolo si usano quindi solo la **copertura** e il **costo minimo della fase 2**.
+
+
+### Protocollo del test
+
+Metodi, planner, metriche e domanda principale sono scritti in `cate/PROTOCOLLO_TEST.md` prima di aprire il test, e
+tutte le scelte sono state fatte su train e validation. Il test è stato aperto una volta; dopo, modelli, planner e
+metriche non sono stati modificati.
+
+
+## 5. Struttura del progetto
+
+```
+AmbulanzeASL/
+├── allocator_cp_sat.py        # oracolo (non modificare)
+├── allocator_v2.py            # algoritmo 2: solve_mip chiama cate/algo_v2.py
+├── allocator_due_fasi.py      # oracolo in due fasi: massima copertura, poi costo minimo
+├── server.py                  # Flask, porta 8001
+├── index_modular.html, assets/   # web app
+├── dataset/                   # dati di ingresso e script che li hanno prodotti
+├── runs/                      # run della web app (fuori da git)
+└── cate/
+    ├── config.py              # bracci, covariate, intervalli, seed, percorsi, configurazione dell'oracolo
+    ├── coverage.py            # simulatore di copertura con le regole del solver
+    ├── scenarios.py           # 1.000 scenari e split
+    ├── features.py, dataset.py   # covariate X e dataset (X, W, Y, effetti veri)
+    ├── checks.py              # controllo del dataset
+    ├── planner.py, model_planner.py   # planner greedy + scambi ("insieme")
+    ├── algo_v2.py             # algoritmo 2 della web app
+    ├── models/                # RF compatta, grf (R), CMGP, effetti veri
+    ├── experiments/           # uno script per passo del lavoro
+    ├── PROTOCOLLO_TEST.md     # regole del confronto finale
+    ├── data/                  # scenari, dataset, modelli
+    └── results/               # tabelle e metadati di ogni passo; test in results/test/
+```
